@@ -10,24 +10,25 @@ const mix = (a, b, v) => a + (b - a) * v;
 const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
-const DURATION = 36.4;
+const DURATION = 33.8;
 const AWAY = 2; // back from the terminal
 const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
-const BACK = 7.7; // the agents have been waiting
-const SHOUT = 10.3; // X is a lot
-const HUSH = 12.8; // the finger goes up
-const NAME = 14.6; // introducing
-const PAGE = 17.2; // the page comes in, asking how long
-const PICK = 19; // 2 minutes
-const UP = 24.8; // time is up
-const LEFT = 26.5; // back to work
-const DAY = 28.9; // nine to six
-const NIGHT = 31.1; // after six
-const END = 33;
+const SHOUT = 7.7; // X is a lot
+const HUSH = 10.2; // the finger goes up
+const NAME = 12.0; // introducing
+const PAGE = 14.6; // the page comes in, asking how long
+const PICK = 16.4; // 2 minutes
+const UP = 22.2; // time is up
+const LEFT = 23.9; // back to the terminal
+const DONE = LEFT + 0.75; // Claude is done
+const ASK = LEFT + 1.5; // and gets something else to do
+const DAY = 26.3; // nine to six
+const NIGHT = 28.5; // after six
+const END = 30.4;
 
 const BEAT = 60 / 131; // of the busy song
-const beat = (n) => 19.05 + n * BEAT;
+const beat = (n) => 16.45 + n * BEAT;
 
 // [when, what the label says, which parts go]
 const STEPS = [
@@ -40,7 +41,6 @@ const STEPS = [
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
-  [BACK + 0.5, SHOUT, 'They finished\nat 9:04.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
   [SHOUT, HUSH, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
   [NAME + 0.55, PAGE - 0.3, 'Introducing', 'mid', 40, 600, { soft: true }],
@@ -49,7 +49,6 @@ const WORDS = [
   [PAGE + 0.2, PICK + 0.3, 'Say how\nlong.', '', 130, 410, { left: 96 }],
   [PICK + 0.55, UP - 0.75, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
   [UP + 0.1, LEFT, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
-  [LEFT + 0.35, DAY - 0.2, 'Right\non time.', 'white', 130, 300, { left: 110 }],
   [DAY + 0.2, NIGHT - 0.05, 'Quiet from\nnine to six.', '', 118, 330, { left: 96 }],
   [NIGHT + 0.2, END - 0.15, 'After six,\njust no ads.', 'white', 118, 330, { left: 96 }],
   [END + 0.75, 99, BRAND, 'mid white', 170, 560, {}],
@@ -147,23 +146,12 @@ const paint = (canvas, img, { zoom = 1, x = 0, y = 0, tint, how = 'multiply' }) 
 const turns = (u) => 0.35 * u + 3.6 * u ** 3.4;
 
 const film = async (t) => {
-  const race = t >= FEED && t < BACK;
-  const waited = t >= BACK && t < SHOUT;
-  const back = t >= LEFT && t < DAY + 0.5;
-  const on = race || waited || back;
-  show($('#film'), on ? 1 : 0);
-  $('#film').style.clipPath = $('#scrim').style.clipPath = back ? `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)` : '';
-  show($('#scrim'), waited || back ? 1 : 0);
-  for (const el of [$('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
-  if (back) paint($('#film'), await frame(`desk/${number((t - LEFT) * FPS)}.jpg`), { zoom: 1.12, x: 330, y: -70 });
-  if (waited) {
-    const zoom = 1.2 + 0.03 * (t - BACK);
-    paint($('#film'), await frame(`back/${number((23.8 + t - BACK) * FPS)}.jpg`), { zoom, x: 210, y: -1080 * (zoom - 1) * 0.4, tint: [168, 166, 168] });
-  }
+  const race = t >= FEED && t < SHOUT;
+  for (const el of [$('#film'), $('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
   if (!race) return;
 
   // The morning goes by while he looks at his phone.
-  const u = clamp((t - FEED) / (BACK - FEED));
+  const u = clamp((t - FEED) / (SHOUT - FEED));
   const n = number((0.5 + 22.5 * (0.35 * u + 0.65 * u ** 2)) * FPS);
   const day = u ** 1.5;
   const [room, person] = await Promise.all([frame(`back/${n}.jpg`), frame(`back/${n}.png`)]);
@@ -177,7 +165,7 @@ const film = async (t) => {
   $('#racing').style.opacity = at(t, FEED + 0.1, 0.3);
 
   const come = at(t, FEED, 0.8, out);
-  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (BACK - FEED); // turns a second
+  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (SHOUT - FEED); // turns a second
   $('#speed feGaussianBlur').setAttribute('stdDeviation', `${Math.min(34, Math.max(0, speed - 0.35) * 17)} 0`);
   for (const el of rings) el.style.filter = speed > 0.4 ? 'url(#speed)' : '';
   RINGS.forEach((middle, r) => {
@@ -283,23 +271,42 @@ const LOG = [
 $('#term .log').innerHTML = `<p class="you"></p>${LOG.map(([, line]) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
 $('#say').innerHTML = 'Just gonna scroll\nfor a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
 $('#app div').innerHTML = Xhale.logoMark('x');
+const NEXT = 'now add the tests';
+$('#term .log').insertAdjacentHTML('beforeend', '<p class="done"><b class="ok">●</b> Done. What’s next?</p><p class="busy"><b>✻</b> <em>Worked for 1m 59s</em></p>');
 const desk = (t) => {
-  show($('#desk'), t < FEED ? 1 : 0);
-  if (t >= FEED) return;
-  // Nothing but the terminal first, then quickly back to see what is next to it.
-  const near = 1 - at(t, AWAY, 0.55);
+  const back = t >= LEFT && t < DAY + 0.5;
+  show($('#desk'), t < FEED || back ? 1 : 0);
+  $('#desk').style.clipPath = back ? `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)` : '';
+  if (t >= FEED && !back) return;
+  for (const id of ['#say', '#app', '#name']) $(id).style.display = back ? 'none' : '';
+
+  // Nothing but the terminal first, then quickly away to see what is next to it. Later into it again, up to what Claude says.
+  const near = back ? at(t, LEFT, 0.5) : 1 - at(t, AWAY, 0.55);
   const zoom = 1 + (1 / 0.56 - 1) * near;
-  $('#desk').style.transform = `translate(${-90 * near * zoom}px, ${-237 * near * zoom}px) scale(${zoom})`;
+  const closer = back ? 1 + 0.9 * at(t, DONE - 0.1, 0.65) : 1;
+  const line = back ? at(t, DONE - 0.1, 0.65) * (540 - 759) : 0;
+  const x = -90 * near * zoom, y = -237 * near * zoom;
+  $('.cam').style.transform = `translate(${x * closer}px, ${(y - 759) * closer + 759 + line}px) scale(${zoom * closer})`;
   $('#term').style.borderRadius = `${50 * (1 - near)}px`;
-  const typed = ASKED.slice(0, Math.floor(clamp((t - 0.2) / 0.6) * ASKED.length));
+
   const [you, ...lines] = $('#term .log').children;
+  const [busy, done, worked] = lines.slice(LOG.length);
+  const finished = back && t >= DONE;
+  const typed = ASKED.slice(0, Math.floor(clamp((t - 0.2) / 0.6) * ASKED.length));
   you.innerHTML = `<em>❯</em> ${typed}${t < 0.85 ? '▌' : ''}`;
-  lines.forEach((el, i) => { el.style.display = t >= (LOG[i]?.[0] ?? 0.9) ? '' : 'none'; });
+  LOG.forEach(([when], i) => { lines[i].style.display = t >= when ? '' : 'none'; });
+  for (const el of [you, ...lines.slice(0, LOG.length)]) el.style.opacity = back ? 1 - 0.6 * at(t, DONE, 0.4) : 1;
+  busy.style.display = t >= 0.9 && !finished ? '' : 'none';
+  done.style.display = worked.style.display = finished ? '' : 'none';
   const doing = 'Fixing the login bug…';
   const lit = Math.floor(t * 16) % (doing.length + 8);
   const letters = [...doing].map((c, i) => `<s${Math.abs(i - lit) < 2 ? ' class="lit"' : ''}>${c}</s>`).join('');
-  lines.at(-1).innerHTML = `<b>${'·✢✳✶✻✽✻✶✳✢'[Math.floor(t * 9) % 10]}</b> ${letters} <em>(${Math.floor(9 + t)}s · ↓ ${(0.4 + t * 0.31).toFixed(1)}k tokens · esc to interrupt)</em>`;
-  $('#term .ask u').style.opacity = t % 1 < 0.5 ? 1 : 0;
+  const status = back ? '1m 58s · ↓ 6.2k' : `${Math.floor(9 + t)}s · ↓ ${(0.4 + t * 0.31).toFixed(1)}k`;
+  busy.innerHTML = `<b>${'·✢✳✶✻✽✻✶✳✢'[Math.floor(t * 9) % 10]}</b> ${letters} <em>(${status} tokens · esc to interrupt)</em>`;
+  const next = back ? NEXT.slice(0, Math.floor(clamp((t - ASK) / 0.6) * NEXT.length)) : '';
+  $('#term .ask span').textContent = next;
+  $('#term .ask u').style.opacity = next || t % 1 < 0.5 ? 1 : 0;
+  if (back) return;
 
   [...$('#say').children].forEach((w, i) => {
     const v = at(t, AWAY + 0.35 + i * 0.08, 0.45, out);
@@ -328,24 +335,6 @@ const cursor = (t) => {
   const down = 1 - Math.min(1, Math.abs(t - press) / 0.12);
   $('#cursor').style.transform = `translate(${mix(1500, button.x + button.width * 0.6, come)}px, ${mix(1080, button.y + button.height * 0.5, come)}px) scale(${1 - down * 0.16})`;
   $('#over').shadowRoot.querySelector('.main').style.transform = `scale(${1 - down * 0.06})`;
-};
-
-const agents = (t) => {
-  const waited = t >= BACK && t < SHOUT;
-  const back = t >= LEFT && t < DAY + 0.5;
-  show($('#dark'), t < SHOUT || back ? 1 : 0);
-  $('#dark').style.clipPath = `inset(0 0 ${(back ? at(t, DAY - 0.1, 0.55) : 0) * 100}% 0)`;
-  show($('#agents'), waited ? 1 : back ? 1 - at(t, DAY - 0.25, 0.2) : 0);
-  [...$('#agents').children].forEach((el, i) => {
-    // Back at the desk, they finish one after the other.
-    const done = waited || (back && t >= LEFT + 0.35 + i * 0.45);
-    const fresh = back && done ? Math.exp(-(t - LEFT - 0.35 - i * 0.45) * 9) : 0;
-    el.style.transform = `scale(${1 + fresh * 0.05})`;
-    el.querySelector('span').textContent = done ? ['Login bug fixed', 'Tests written, all pass'][i] : ['Fixing the login bug', 'Writing the tests'][i] + '.'.repeat(1 + (Math.floor(t * 4) % 3));
-    const side = el.querySelector('i');
-    side.textContent = waited ? '3 h 3 min ago' : done ? '✓ now' : ['1m 58s', '1m 53s'][i];
-    side.style.color = waited ? '#ff3385' : done ? '#32beff' : '';
-  });
 };
 
 const dial = (t) => {
@@ -380,7 +369,7 @@ const hours = (t) => {
 };
 
 window.seek = async (t) => {
-  for (const scene of [words, face, page, cursor, desk, dial, agents, hours]) scene(t);
+  for (const scene of [words, face, page, cursor, desk, dial, hours]) scene(t);
   await film(t);
 };
 window.DURATION = DURATION;

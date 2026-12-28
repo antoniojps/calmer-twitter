@@ -7,16 +7,16 @@ under the names Epidemic Sound gives them. README.md lists them.
 import glob, os, subprocess, sys, wave
 import numpy as np
 
-SR, LEN = 48000, 36.4
+SR, LEN = 48000, 33.8
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
 time = np.arange(N) / SR
-FEED, BACK, SHOUT, HUSH, NAME = 3.8, 7.7, 10.3, 12.8, 14.6  # as in trailer.js
-PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 17.2, 19.0, 24.8, 26.5, 28.9, 31.1, 33.0
+FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js
+PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 14.6, 16.4, 22.2, 23.9, 26.3, 28.5, 30.4
 
 BUSY, BUSY_BAR, BUSY_BEAT = "Trick Shot Trap", 51.07, 60 / 131  # where a bar starts, and how long a beat is
 CALM, CALM_BAR = "A Little More Shine to That", 4 * 60 / 72
-NOISE = 19.05  # the page gets loud on this beat, and loses a layer on each beat from the third on
+NOISE = 16.45  # the page gets loud on this beat, and loses a layer on each beat from the third on
 STEPS = [NOISE + BUSY_BEAT * k for k in range(3, 9)]  # ads, Grok, bait, news, menu, numbers
 QUIET = END - 3 * CALM_BAR  # the calm song is back, three bars before it ends on the logo
 
@@ -83,11 +83,12 @@ def busy(tr, stem, t, end, bars, db):
 
 calm = lambda stem, start, length: edges(load(f"{CALM} STEMS {stem}", start, length), 0.02, 0.25)
 
-# The feed. It starts far away and comes closer the longer it goes on, until it stops dead.
+# The feed. It starts far away and comes closer the longer it goes on, until X is shouting. It lands on the first beat of that.
 loud = track()
 for stem in STEMS:
-    busy(loud, stem, FEED, BACK, (0, 1, 21), -4)
-near = np.clip((time - FEED) / (BACK - FEED), 0, 1)[:, None]
+    busy(loud, stem, SHOUT - 12 * BUSY_BEAT, SHOUT, (0, 8, 21), -5)
+loud *= np.clip((time - FEED) / 0.02, 0, 1)[:, None]
+near = np.clip((time - FEED) / (SHOUT - FEED), 0, 1)[:, None]
 loud = band(loud, 20, 420) * (1 - near**2) * 1.3 + loud * near**1.7
 # X shouting: the part of the song with all the bass.
 for stem in STEMS:
@@ -145,29 +146,26 @@ put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
 put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
 # The clock runs on the beat, then twice as fast.
 second = effect("Clocks, Tick, Antique Desk Clock, Ticking Fast", 0, 0.09, 0.02)
-t = FEED + BUSY_BEAT
-while t < BACK - 0.05:
-    late = t > FEED + 4 * BUSY_BEAT
-    put(fx, t, second, -11 + 5 * (t - FEED) / (BACK - FEED), 0.25 if round((t - FEED) / BUSY_BEAT * 4) % 2 else -0.25)
+t = SHOUT - 8 * BUSY_BEAT
+while t < SHOUT - 0.05:
+    late = t > SHOUT - 4.1 * BUSY_BEAT
+    put(fx, t, second, -11 + 5 * (t - FEED) / (SHOUT - FEED), 0.25 if round((SHOUT - t) / BUSY_BEAT * 4) % 2 else -0.25)
     t += BUSY_BEAT / (4 if late else 2)
 # Every half turn, some of the posts pass right in front of him. The turns are as in trailer.js.
 u = np.linspace(0, 1, 4000)
 turned = 0.35 * u + 3.6 * u**3.4
 for k in range(1, int(turned[-1] * 2) + 1):
-    when = FEED + np.interp(k / 2, turned, u) * (BACK - FEED)
+    when = FEED + np.interp(k / 2, turned, u) * (SHOUT - FEED)
     put(fx, at_peak(when, flyby), past(flyby, 0.25), -13 + 0.7 * k)
 # Notifications, faster and faster.
 t, i = FEED + 0.35, 0
-while t < BACK - 0.05:
-    u = (t - FEED) / (BACK - FEED)
+while t < SHOUT - 0.05:
+    u = (t - FEED) / (SHOUT - FEED)
     put(fx, t, notes[i % 3], -19 + 7 * u, rng.uniform(-0.8, 0.8))
     t, i = t + 0.62 * (1 - u) ** 1.3 + 0.055, i + 1
 riser = effect("Designed, Riser, Short, Fast, Build Up, Suspenseful", 0, 2.6)
-put(fx, BACK - 2.6, riser, -8)
-fx *= np.clip((BACK - time) / 0.004, 0, 1)[:, None]  # and it all stops at once
-put(fx, BACK + 0.5, chime, -7)  # the agents were done long ago
-crickets = edges(load("Ambience, Insect, Crickets Singing at Night", 4, SHOUT - BACK - 0.3), 0.5, 0.01)
-put(fx, BACK + 0.3, crickets / np.abs(crickets).max(), -20)
+put(fx, SHOUT - 2.6, riser, -8)
+fx *= np.clip((SHOUT - time) / 0.004, 0, 1)[:, None]  # and it all stops for this
 # Everybody at once, until the finger goes up.
 put(fx, SHOUT, effect("Cartoon, Vocal, Cartoon Character, Voice, Male, Gibberish, Whacky", 0.08, HUSH - SHOUT - 0.13), 0)
 put(fx, SHOUT, effect("Crowds, Angry, Teens, Large, Riot, Protest 02", 30, HUSH - SHOUT), -3)
@@ -186,8 +184,9 @@ for k in range(5):  # the last seconds of the countdown
     put(fx, UP - 1.45 + k * 0.29, tick, -16 + 1.5 * k, 0.3)
 put(fx, UP, chime, -11)
 put(fx, at_peak(LEFT - 0.15, click), click, -7, 0.1)
-for k in range(2):  # Claude is done, then Codex
-    put(fx, LEFT + 0.35 + k * 0.45, chime, -10 + 2 * k, -0.3)
+put(fx, at_peak(LEFT + 0.22, swish), swish, -15)  # into the terminal
+put(fx, LEFT + 0.75, chime, -7)  # Claude is done
+put(fx, LEFT + 1.46, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.72, 0.05), -9, -0.2)
 put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
 put(fx, NIGHT, lamp, -9)
 put(fx, END, thud, -13)

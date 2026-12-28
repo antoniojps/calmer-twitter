@@ -4,7 +4,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fff; 
 body > * { position: absolute; }
 .bg { inset: 0; }
 #day { background: var(--sky); }
-#night, #dark { background: var(--ink); }
+#night { background: var(--ink); }
 
 /* Every line of text. The look comes from the scene it is in. */
 #words { inset: 0; }
@@ -16,8 +16,9 @@ body > * { position: absolute; }
 .pill { left: 50%; background: #fff; color: var(--ink); padding: 26px 46px 30px; border-radius: 99px; }
 
 /* The start: a terminal that looks like Claude Code and fills the screen, and X next to it. All flat. */
-#desk { inset: 0; transform-origin: 0 0; background: var(--sky); }
-#desk > * { position: absolute; margin: 0; }
+#desk { inset: 0; overflow: hidden; background: var(--sky); }
+#desk .cam { position: absolute; inset: 0; transform-origin: 0 0; }
+#desk .cam > * { position: absolute; margin: 0; }
 #term { left: 90px; top: 237px; width: 1920px; height: 1080px; transform: scale(.56); transform-origin: 0 0; background: #17171c; color: #e9e9ec; font: 500 44px/62px ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; }
 #term header { display: flex; align-items: center; gap: 20px; height: 100px; padding: 0 44px; background: #24242c; }
 #term header i { width: 28px; height: 28px; border-radius: 50%; background: #ff5f57; }
@@ -34,7 +35,8 @@ body > * { position: absolute; }
 #term .log p.you { margin: 0 -20px 24px; padding: 8px 20px; border-radius: 12px; background: #2d2d36; }
 #term .log p b { font-weight: 500; }
 #term .log .ok { color: #4eba65; }
-#term .log .busy { margin-top: 24px; }
+#term .log .busy, #term .log .done { margin-top: 24px; }
+#term .log .done { font-weight: 700; color: #fff; }
 #term .busy b, #term .busy s { text-decoration: none; font-weight: 500; color: #d97757; }
 #term .busy s.lit { color: #ffc9b3; }
 #term .ask { position: absolute; left: 80px; right: 80px; bottom: 40px; padding: 18px 0; border: solid #3a3a45; border-width: 3px 0; }
@@ -49,7 +51,6 @@ body > * { position: absolute; }
 
 /* The filmed parts. */
 #film, #person { left: 0; top: 0; }
-#scrim { background: linear-gradient(90deg, #0c0c10 18%, #0c0c10d0 32%, #0c0c1066 48%, #0c0c1000 66%); }
 /* Posts going around him. There are two of these, one behind him and one in front. */
 .ring { inset: 0; overflow: hidden; }
 .ring .card { position: absolute; left: -200px; top: -130px; width: 400px; display: block; container-type: normal; overflow: visible; background: none; --bg: #fff; --ink: #0c0c10; --soft: #5b606c; --line: #e2e5ea; }
@@ -84,11 +85,3 @@ body > * { position: absolute; }
 /* The real card and countdown from src/card.js, over the page. */
 #over { position: absolute; inset: 0; overflow: hidden; border-radius: 24px 24px 0 0; --zoom: 1.75; --up: 80px; }
 
-#agents { left: 110px; top: 640px; width: 790px; display: grid; gap: 18px; color: #fff; }
-#agents div { display: flex; align-items: center; gap: 26px; padding: 22px 34px 22px 22px; border-radius: 30px; background: #24242c; }
-#agents img { width: 92px; height: 92px; border-radius: 22px; background: #f5f0e8; }
-#agents div:first-child img { padding: 17px; }
-#agents p { flex: 1; margin: 0; line-height: 1.2; letter-spacing: -.02em; }
-#agents b { display: block; font-size: 38px; font-weight: 700; }
-#agents span { font-size: 31px; color: #a9afbb; }
-#agents i { font-style: normal; font-size: 31px; font-weight: 600; font-variant-numeric: tabular-nums; color: #a9afbb; letter-spacing: -.02em; }

@@ -61,7 +61,7 @@ node trailer/render.js 60   # needs ffmpeg, python3 with numpy, and the sounds a
 
 The trailer's music and effects come from [Epidemic Sound](https://www.epidemicsound.com). The finished video may be shared, the files themselves may not, so `trailer/sounds/` is not in the repo. To render it again, download the stems of "Trick Shot Trap" by Bonkers Beat Club and "A Little More Shine to That" by Auxjack, and the effects named in `trailer/sound.py`, and keep their file names.
 
-The filmed parts are two stock clips, named in `trailer/footage.js`. They are not in the repo either. `node trailer/footage.js <folder with the clips>` turns them into frames in `trailer/footage/`, and cuts the man out of the one filmed from behind so the posts can go around him. That step needs a Mac.
+The filmed part is a stock clip, named in `trailer/footage.js`. It is not in the repo either. `node trailer/footage.js <folder with the clip>` turns it into frames in `trailer/footage/`, and cuts the man out so the posts can go around him. That step needs a Mac.
 
 ## Before publishing
 

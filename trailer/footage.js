@@ -6,8 +6,7 @@ const from = process.argv[2] ?? path.join(require('os').homedir(), 'Downloads');
 const to = path.join(__dirname, 'footage');
 // [name, clip, first second, seconds]. Frames are 25 a second, as filmed.
 const CLIPS = [
-  ['back', '7594966-hd_1920_1080_25fps.mp4', 0, 26.5],
-  ['desk', '14970194_3840_2160_25fps.mp4', 8, 3.2],
+  ['back', '7594966-hd_1920_1080_25fps.mp4', 0, 24],
 ];
 for (const [name, clip, start, length] of CLIPS) {
   const dir = path.join(to, name);

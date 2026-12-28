@@ -24,14 +24,17 @@ const DAY = 28.9; // nine to six
 const NIGHT = 31.1; // after six
 const END = 33;
 
+const BEAT = 60 / 131; // of the busy song
+const beat = (n) => 19.05 + n * BEAT;
+
 // [when, what the label says, which parts go]
 const STEPS = [
-  [20.1, 'Ads', ['ads', 'premium']],
-  [20.65, 'Grok', ['grok']],
-  [21.2, 'Bait and AI posts', ['bait', 'ai']],
-  [21.75, 'News and trends', ['news', 'trends', 'suggestions', 'footer', 'chatButton']],
-  [22.3, 'Menu clutter', ['navFollow', 'navCalls', 'navStudio', 'navArticles']],
-  [22.85, 'Numbers', ['counts', 'views', 'badges']],
+  [beat(3), 'Ads', ['ads', 'premium']],
+  [beat(4), 'Grok', ['grok']],
+  [beat(5), 'Bait and AI posts', ['bait', 'ai']],
+  [beat(6), 'News and trends', ['news', 'trends', 'suggestions', 'footer', 'chatButton']],
+  [beat(7), 'Menu clutter', ['navFollow', 'navCalls', 'navStudio', 'navArticles']],
+  [beat(8), 'Numbers', ['counts', 'views', 'badges']],
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
@@ -51,7 +54,7 @@ const WORDS = [
   [NIGHT + 0.2, END - 0.15, 'After six,\njust no ads.', 'white', 118, 330, { left: 96 }],
   [END + 0.75, 99, BRAND, 'mid white', 170, 560, {}],
   [END + 1.15, 99, 'Quick looks that stay quick.', 'mid dim', 50, 755, { soft: true, white: 2 }],
-  [END + 1.6, 99, 'For Chrome', 'pill', 36, 870, { soft: true }],
+  [END + 1.6, 99, 'For Chrome and Firefox', 'pill', 36, 870, { soft: true }],
 ];
 const ALWAYS = Xhale.PRESETS[0].hide; // the junk
 
@@ -126,8 +129,8 @@ const feeds = (t) => {
   $('#racing').style.transform = `translateX(-50%) scale(${v * (1 + 0.12 * u ** 3)})`;
 };
 
-/** How wide the mouth is: it goes with the voice in sound.py. */
-const voice = (t) => Math.abs(Math.sin(((t - SHOUT) * Math.PI) / 0.275)) ** 0.7;
+/** How wide the mouth is: twice a beat. */
+const voice = (t) => Math.abs(Math.sin(((t - SHOUT) * Math.PI) / (BEAT / 2))) ** 0.7;
 
 const face = (t) => {
   // A whole screen of sky that shrinks into the icon, then the icon again at the end.

@@ -1,172 +1,171 @@
-"""Soundtrack for the trailer, made from scratch. The feed gets loud and stops dead, X shouts until a finger goes up, then six busy layers leave one by one."""
-import sys, wave
+"""Soundtrack for the trailer: python3 trailer/sound.py out.wav
+
+Two songs and some effects from Epidemic Sound. A busy one for the feed that loses a layer with everything Xhale hides,
+and a calm one that was waiting under it. The files are licensed, so they stay out of the repo: put them in trailer/sounds
+under the names Epidemic Sound gives them. README.md lists them.
+"""
+import glob, os, subprocess, sys, wave
 import numpy as np
 
-SR, LEN, BEAT, START = 48000, 36.4, 0.55, 19.05
+SR, LEN = 48000, 36.4
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
-hz = lambda midi: 440 * 2 ** ((midi - 69) / 12)
-STEPS = dict(ads=20.1, grok=20.65, bait=21.2, news=21.75, menu=22.3, numbers=22.85)
+time = np.arange(N) / SR
 FEED, BACK, SHOUT, HUSH, NAME = 3.8, 7.7, 10.3, 12.8, 14.6  # as in trailer.js
 PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 17.2, 19.0, 24.8, 26.5, 28.9, 31.1, 33.0
+
+BUSY, BUSY_BAR, BUSY_BEAT = "Trick Shot Trap", 51.07, 60 / 131  # where a bar starts, and how long a beat is
+CALM, CALM_BAR = "A Little More Shine to That", 4 * 60 / 72
+NOISE = 19.05  # the page gets loud on this beat, and loses a layer on each beat from the third on
+STEPS = [NOISE + BUSY_BEAT * k for k in range(3, 9)]  # ads, Grok, bait, news, menu, numbers
+QUIET = END - 3 * CALM_BAR  # the calm song is back, three bars before it ends on the logo
+
+
+def load(name, start=0.0, length=None):
+    found = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds", f"ES_{glob.escape(name)} - *"))
+    if not found:
+        sys.exit(f"Missing trailer/sounds/ES_{name} - ... Download it from Epidemic Sound, see README.md.")
+    cut = ["-ss", str(start)] + (["-t", str(length)] if length else [])
+    raw = subprocess.run(["ffmpeg", "-v", "error", *cut, "-i", found[0], "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
 
 
 def track():
     return np.zeros((N, 2))
 
 
-def put(tr, t, sound, gain=1.0, pan=0.0):
+def put(tr, t, sound, db=0.0, pan=0.0):
     i = int(t * SR)
-    if i >= N or i < 0:
-        return
-    s = sound[: N - i] * gain
-    tr[i : i + len(s), 0] += s * np.sqrt((1 - pan) / 2)
-    tr[i : i + len(s), 1] += s * np.sqrt((1 + pan) / 2)
+    if i < 0:
+        sound, i = sound[-i:], 0
+    s = sound[: N - i] * 10 ** (db / 20)
+    tr[i : i + len(s)] += s * [min(1, 1 - pan), min(1, 1 + pan)]
 
 
-def env(d, attack=0.004, decay=6.0):
-    t = np.arange(int(d * SR)) / SR
-    return t, np.minimum(t / attack, 1) * np.exp(-t * decay) * np.minimum((d - t) / 0.01, 1).clip(0)
+def edges(x, fade_in=0.004, fade_out=0.01):
+    t = np.arange(len(x)) / SR
+    return x * (np.clip(t / fade_in, 0, 1) * np.clip((len(x) / SR - t) / fade_out, 0, 1))[:, None]
 
 
-def tone(f, d, partials=(1,), attack=0.004, decay=6.0):
-    t, e = env(d, attack, decay)
-    return sum(a * np.sin(2 * np.pi * f * (k + 1) * t) for k, a in enumerate(partials)) * e
-
-
-def key(midi, d=2.4, decay=2.2):  # soft felt piano
-    t, _ = env(d)
-    f = hz(midi)
-    s = sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * decay * (0.7 + 0.5 * k)) for k, a in ((1, 1), (2, 0.35), (3, 0.12), (4, 0.05)))
-    return s * np.minimum(t / 0.012, 1) * np.minimum((d - t) / 0.05, 1).clip(0)
+def effect(name, start=0.0, length=None, fade_out=0.01):
+    """An effect with its loudest point at 0 dB, so the levels below can be compared."""
+    x = edges(load(name, start, length), 0.002, fade_out)
+    return x / np.abs(x).max()
 
 
 def band(x, lo, hi):
     f = np.fft.rfftfreq(len(x), 1 / SR)
-    X = np.fft.rfft(x, axis=0)
     g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
-    return np.fft.irfft(X * (g if x.ndim == 1 else g[:, None]), len(x), axis=0)
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * g[:, None], len(x), axis=0)
 
 
-def leave(tr, when, fade=0.35):
-    t = np.arange(N) / SR
-    return tr * (0.5 + 0.5 * np.cos(np.pi * np.clip((t - when) / fade, 0, 1)))[:, None]
+def ramp(points):
+    """A volume over time from (second, level) points."""
+    return np.interp(time, *zip(*points))[:, None]
 
 
-# The noise plays three times: under the racing feed, under the shouting, and once the page is open.
-beats = np.concatenate([np.arange(SHOUT - 12 * BEAT, HUSH - 0.1, BEAT), np.arange(START, 23.4, BEAT)])
-layers = {k: track() for k in STEPS}
-chords = [(57, 60, 64, 67), (53, 57, 60, 64), (60, 64, 67, 71), (55, 59, 62, 66)]  # Am7 F C G, all too fast
-for i, b in enumerate(beats):
-    c = chords[(i // 2) % 4]
-    # Ads: brash saw stabs.
-    for off in (0, 0.75):
-        put(layers["ads"], b + off * BEAT, tone(hz(c[0] + 12), 0.26, [1 / k for k in range(1, 14)], decay=9) + tone(hz(c[2] + 12) * 1.006, 0.26, [1 / k for k in range(1, 14)], decay=9), 0.17, 0.2)
-    # Grok: glassy machine arpeggio.
-    for k in range(8):
-        put(layers["grok"], b + k * BEAT / 8, tone(hz(c[(k * 3) % 4] + 24), 0.16, (1, 0, 0.5, 0, 0.3), decay=22), 0.12, 0.7 * (-1) ** k)
-    # Bait: a rubbery bass that will not stop talking.
-    for k in (0, 1, 1.5, 2.5, 3):
-        t, e = env(0.2, decay=13)
-        put(layers["bait"], b + k * BEAT / 4, np.tanh(2.5 * np.sin(2 * np.pi * hz(c[0] - 12) * t + 3 * np.sin(2 * np.pi * hz(c[0]) * t) * np.exp(-t * 14))) * e, 0.26)
-    # News: chatter.
-    for k in range(6):
-        d = rng.uniform(0.03, 0.09)
-        put(layers["news"], b + rng.uniform(0, BEAT), band(rng.normal(size=int(d * SR)), rng.uniform(500, 1200), rng.uniform(1600, 3200)) * np.hanning(int(d * SR)), 0.4, rng.uniform(-0.9, 0.9))
-    # Menu: hats.
-    for k in range(4):
-        t, e = env(0.06, 0.001, 70 if k % 2 == 0 else 45)
-        put(layers["menu"], b + k * BEAT / 4, band(rng.normal(size=len(t)), 7000, 15000) * e, 0.3, 0.3)
-    # Numbers: kick and pings.
-    t, e = env(0.3, 0.002, 11)
-    put(layers["numbers"], b, np.sin(2 * np.pi * (48 * t + 5.5 * (1 - np.exp(-t * 32)))) * e, 0.6)
-    if i % 2:
-        put(layers["numbers"], b + BEAT / 2, tone(1568, 0.3, (1, 0.3), decay=13) + np.pad(tone(2093, 0.22, (1, 0.3), decay=13), (int(0.08 * SR), 0))[: int(0.3 * SR)], 0.13, 0.6)
-time = np.arange(N) / SR
-rush = np.clip((time - FEED) / (BACK - FEED), 0, 1)
-first = (time >= FEED) & (time < HUSH)
-swell = np.where(first, 0.12 + 0.88 * rush**1.6, 1.0) * np.where(time < FEED, 0, 1)
-busy = sum(leave(layers[k], STEPS[k]) for k in layers) * swell[:, None]
-stop = np.clip((HUSH - time) / 0.012, 0, 1) * np.where((time > BACK) & (time < SHOUT), 0, 1) + (time > START - 0.05) * np.clip((time - START + 0.05) / 0.05, 0, 1)
-busy *= stop[:, None]
+STEMS = ["DRUMS", "BASS", "MELODY", "INSTRUMENTS"]
 
-# The feed speeding up: wind that rises with it.
-wind = band(rng.normal(size=(N, 2)), 300, 1400) * (rush**2 * (time < BACK))[:, None]
-wind += band(rng.normal(size=(N, 2)), 2500, 8000) * (rush**4 * (time < BACK))[:, None]
-busy += wind * 0.9
 
-# X shouting: a buzzing voice through two mouth shapes, one shout per mouth flap.
-shout = track()
-for k in range(9):
-    t0 = SHOUT + k * BEAT / 2
-    if t0 > HUSH - 0.15:
-        break
-    t = np.arange(int(0.262 * SR)) / SR
-    u = t / t[-1]
-    f = 175 * [1, 1.12, 0.94, 1.19, 1.05][k % 5] * (1 + 0.22 * np.sin(np.pi * u)) * (1 + 0.02 * np.sin(2 * np.pi * 31 * t))
-    ph = np.cumsum(f) / SR
-    buzz = 2 * (ph % 1) - 1
-    mouth = np.sin(np.pi * u)
-    v = band(buzz, 520, 950) + 0.8 * band(buzz, 1000, 1700) + 0.3 * band(buzz, 2300, 3400)
-    put(shout, t0, np.tanh(3 * v) * mouth**0.7, 0.62)
-busy += shout
+def busy(tr, stem, t, end, bars, db):
+    """Plays these bars of the busy song one after another. Every other bar of it is thin, so the full ones are picked."""
+    for k, bar in enumerate(bars):
+        at = t + k * 4 * BUSY_BEAT
+        put(tr, at, edges(load(f"{BUSY} STEMS {stem}", BUSY_BAR + bar * 4 * BUSY_BEAT, min(4 * BUSY_BEAT + 0.01, end - at))), db)
 
-# What was under it all along.
-calm = track()
-for start, end, notes, rise in ((NAME, 20.0, (48, 55, 60, 64, 67), 0.8), (20.0, UP + 0.4, (48, 55, 60, 64, 71), 3.0), (UP, LEFT + 0.5, (45, 52, 60, 64, 67), 0.4), (LEFT, DAY + 0.3, (48, 55, 60, 64, 67), 0.4), (DAY - 0.1, NIGHT + 0.3, (41, 53, 57, 60, 64), 0.7), (NIGHT - 0.1, END + 0.4, (43, 50, 59, 62, 69), 0.7), (END - 0.1, LEN, (48, 55, 60, 64, 67), 0.7)):
-    e = np.clip((time - start) / rise, 0, 1) * np.clip((end - time) / 0.9, 0, 1)
-    for j, m in enumerate(notes):
-        for det, pan in ((0.998, -0.6), (1.002, 0.6)):
-            s = np.sin(2 * np.pi * hz(m) * det * time + j) + 0.25 * np.sin(4 * np.pi * hz(m) * det * time)
-            put(calm, 0, s * e**1.5 * (1 + 0.12 * np.sin(2 * np.pi * 0.3 * time + j)), 0.045, pan)
-melody = [(0.3, 64), (0.9, 67), (2.2, 71), (2.9, 69), (BACK + 0.06, 45), (BACK + 0.5, 57), (BACK + 1.1, 56),
-          (NAME + 0.05, 72), (NAME + 0.35, 76), (NAME + 0.65, 79), (NAME + 1.1, 84), (PAGE + 0.2, 67), (PAGE + 0.8, 72), (PICK + 0.05, 79),
-          (23.4, 76), (23.95, 72), (UP, 81), (UP + 0.22, 76), (LEFT, 72), (LEFT + 0.2, 76), (LEFT + 0.4, 79), (LEFT + 0.6, 84), (LEFT + 1.4, 79),
-          (DAY + 0.2, 69), (DAY + 0.75, 72), (DAY + 1.4, 76), (NIGHT + 0.1, 74), (NIGHT + 0.65, 79), (NIGHT + 1.2, 71),
-          (END + 0.3, 72), (END + 0.3, 64), (END + 0.6, 79), (END + 0.9, 84), (END + 1.6, 88)]
-for t, m in melody:
-    put(calm, t, key(m), 0.2, np.clip((m - 76) / 24, -0.8, 0.8))
+
+calm = lambda stem, start, length: edges(load(f"{CALM} STEMS {stem}", start, length), 0.02, 0.25)
+
+# The feed. It starts far away and comes closer the longer it goes on, until it stops dead.
+loud = track()
+for stem in STEMS:
+    busy(loud, stem, FEED, BACK, (0, 1, 21), -4)
+near = np.clip((time - FEED) / (BACK - FEED), 0, 1)[:, None]
+loud = band(loud, 20, 420) * (1 - near**2) * 1.3 + loud * near**1.7
+# X shouting: the part of the song with all the bass.
+for stem in STEMS:
+    busy(loud, stem, SHOUT, HUSH, (21, 13), -6)
+
+# The page, as loud as that until Xhale takes it apart.
+gone = lambda x, when: x * (0.5 + 0.5 * np.cos(np.pi * np.clip((time - when) / 0.12, 0, 1)))[:, None]
+layer = {}
+for stem in STEMS:
+    layer[stem] = track()
+    busy(layer[stem], stem, NOISE, QUIET, (21, 17, 19), -5)
+drums = layer["DRUMS"]
+kick = band(drums, 20, 170)
+voices = track()
+put(voices, NOISE, edges(load("Cartoon, Vocal, Cartoon Character, Voice, Male, Gibberish, Whacky"), 0.02), -7)
+crowd = track()
+put(crowd, NOISE, edges(load("Crowds, Angry, Teens, Large, Riot, Protest 02", 20, 5), 0.2), -4)
+for part, when in zip((layer["MELODY"], voices, layer["BASS"], crowd + layer["INSTRUMENTS"], drums - kick, kick), STEPS):
+    loud += gone(part, when)
+
+# What was under it all along. Only its melody at first, the whole song once there is a name, its own ending on the logo.
+soft = track()
+for stem in ("MELODY", "INSTRUMENTS"):
+    put(soft, 0.3, calm(stem, 39.18, FEED - 0.3), 6)
+for stem, db in zip(STEMS, (6, 1, 9, 7)):
+    put(soft, NAME, calm(stem, 11.30, NOISE - NAME), db)
+    put(soft, QUIET, calm(stem, 101.30 - 3 * CALM_BAR, LEN - QUIET), db)
+soft = soft * ramp([(0, 1), (PAGE, 1), (PAGE + 0.5, 0.75), (NOISE, 0.6), (NOISE + 0.1, 1), (99, 1)])
+# It holds its breath while the time is up, and at night it is in the next room.
+away = ramp([(0, 0), (UP - 0.05, 0), (UP + 0.1, 1), (LEFT - 0.2, 1), (LEFT - 0.12, 0), (NIGHT - 0.1, 0), (NIGHT + 0.1, 0.85), (END - 0.2, 0.85), (END, 0), (99, 0)])
+soft = soft * (1 - away) + band(soft, 20, 500) * away * 0.6
 
 fx = track()
-for k in [a + i * 0.14 for a, n in ((0.3, 4), (2.2, 4), (BACK + 0.5, 4)) for i in range(n)]:  # one tick a word
-    put(fx, k, tone(900, 0.03, (1, 0.4), 0.001, 130), 0.1)
-# The finger goes up: a quick whoosh, a soft tap, and a long shhh.
-def shh(d, attack, gain):
-    t = np.arange(int(d * SR)) / SR
-    n = band(rng.normal(size=len(t)), 2300, 6500) + 0.5 * band(rng.normal(size=len(t)), 3000, 4200)
-    return n * np.clip(t / attack, 0, 1) ** 1.5 * np.clip((d - t) / (d * 0.6), 0, 1) ** 1.6 * gain
+click = effect("Computers, Keyboard & Mouse, Mouse, Apple, Mighty Mouse, Click")
+pop = effect("User Interface, Click, UI Buttons, Bubbly, Option")
+tick = effect("Mechanical, Click, Tick, Slow, Loopable, Clocks 01", 0, 0.12)
+chime = effect("User Interface, Alert, Tonal, Soft Confirm Chime")
+shh = effect("Voices, Reaction, Shh, Male 02", fade_out=0.15)
+breath = effect("Human, Breath, Female 01, Sigh, Exhale, Bored, Dissapointed, Relieved 02", 0, 0.72, 0.1)
+swish = effect("Swooshes, Swish, Short, Bright, Fast, Flyby")
+whoosh = effect("Designed, Whoosh, Medium Transition")
+lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
+notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
+at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-
-t = np.arange(int(0.3 * SR)) / SR
-put(fx, HUSH - 0.3, band(rng.normal(size=len(t)), 500, 2400) * (t / 0.3) ** 2.5, 0.35)
-put(fx, HUSH, tone(95, 0.25, (1, 0.5), 0.002, 18), 0.6)
-put(fx, HUSH + 0.1, shh(1.25, 0.09, 0.42), 1)
-for t in STEPS.values():
-    put(fx, t - 0.03, tone(hz(84), 0.09, (1, 0.4), 0.001, 50), 0.14)
-for t in (PICK, LEFT - 0.15):  # the two clicks
-    put(fx, t, tone(620, 0.05, (1, 0.5), 0.001, 90), 0.4)
+put(fx, 0.2, effect("Computers, Keyboard & Mouse, Keyboard, Apple Magic, Typing, Fast", 5, FEED - 0.4, 0.2), -15, -0.3)
+put(fx, at_peak(FEED - 0.12, click), click, -9, 0.3)
+put(fx, at_peak(FEED + 0.1, whoosh), whoosh, -14)
+# Notifications, faster and faster.
+t, i = FEED + 0.35, 0
+while t < BACK - 0.05:
+    u = (t - FEED) / (BACK - FEED)
+    put(fx, t, notes[i % 3], -19 + 7 * u, rng.uniform(-0.8, 0.8))
+    t, i = t + 0.62 * (1 - u) ** 1.3 + 0.055, i + 1
+riser = effect("Designed, Riser, Short, Fast, Build Up, Suspenseful", 0, 2.6)
+put(fx, BACK - 2.6, riser, -8)
+put(fx, BACK + 0.5, chime, -7)  # the agent was done long ago
+# Everybody at once, until the finger goes up.
+put(fx, SHOUT, effect("Cartoon, Vocal, Cartoon Character, Voice, Male, Gibberish, Whacky", 0.08, HUSH - SHOUT - 0.13), 0)
+put(fx, SHOUT, effect("Crowds, Angry, Teens, Large, Riot, Protest 02", 30, HUSH - SHOUT), -3)
+put(fx, at_peak(HUSH - 0.02, swish), swish, -8)
+put(fx, HUSH + 0.1, shh, -5)
+put(fx, NAME + 0.6, breath, -13)
+put(fx, at_peak(PAGE + 0.1, whoosh), whoosh, -20)
+put(fx, at_peak(PICK, click), click, -7, 0.1)
+for t in STEPS:
+    put(fx, t, pop, -10, -0.2)
 for k in range(5):  # the last seconds of the countdown
-    put(fx, UP - 1.45 + k * 0.29, tone(1250, 0.04, (1, 0.4), 0.001, 90), 0.12 + 0.03 * k)
-put(fx, UP + 0.05, shh(0.7, 0.07, 0.2), 1)
-for k in range(12):  # the day runs by
-    put(fx, DAY + 0.8 + k * 0.1, tone(1400, 0.03, (1, 0.4), 0.001, 120), 0.07, 0.4 * (-1) ** k)
-put(fx, NIGHT, tone(hz(84), 0.5, (1, 0.3), 0.002, 9) + tone(hz(79), 0.5, (1, 0.3), 0.002, 9), 0.1)
-put(fx, END + 0.32, tone(110, 0.35, (1, 0.4), 0.002, 14), 0.35)
-put(fx, END + 2.2, shh(0.5, 0.06, 0.12), 1)
+    put(fx, UP - 1.45 + k * 0.29, tick, -16 + 1.5 * k, 0.3)
+put(fx, UP, chime, -11)
+put(fx, at_peak(LEFT - 0.15, click), click, -7, 0.1)
+put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
+put(fx, NIGHT, lamp, -9)
+put(fx, END + 0.32, pop, -10)
+put(fx, END + 0.95, breath, -14)
+put(fx, END + 2.2, shh, -19)
 
-# A room for the calm parts.
-d = int(2.4 * SR)
-ir = rng.normal(size=(d, 2)) * np.exp(-np.arange(d) / SR * 2.6)[:, None]
-ir = band(ir, 200, 5200)
-ir /= np.sqrt((ir**2).sum(0))
-wet = calm + fx * 1.4 + busy * 0.05
-n = N + d
-room = np.fft.irfft(np.fft.rfft(wet, n, axis=0) * np.fft.rfft(ir, n, axis=0), n, axis=0)[:N]
-
-mix = busy * 1.15 + calm * 0.62 + fx * 0.8 + room * 0.26
-mix = np.tanh(mix * 1.1)
-mix *= 0.75 / np.abs(mix).max()
-mix *= (np.minimum(time / 0.05, 1) * np.clip((LEN - time) / 1.0, 0, 1))[:, None]
+mix = loud + soft + fx
+if len(sys.argv) > 2:  # for listening to one part of it
+    mix = {"loud": loud, "soft": soft, "fx": fx}[sys.argv[2]]
+top = 0.84  # nothing goes over this, and what is under 60% of it stays as it was
+knee = 0.6 * top
+over = np.abs(mix) - knee
+mix = np.where(over > 0, np.sign(mix) * (knee + (top - knee) * np.tanh(over / (top - knee))), mix)
+mix *= (np.minimum(time / 0.05, 1) * np.clip((LEN - time) / 0.8, 0, 1))[:, None]
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())

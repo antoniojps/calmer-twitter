@@ -1,4 +1,4 @@
-// Renders the trailer: node trailer/render.js [fps] [out.mp4]. Needs ffmpeg, python3 with numpy and playwright-core.
+// Renders the trailer: node trailer/render.js [fps] [out.mp4]. Needs ffmpeg, python3 with numpy, playwright-core, and the frames footage.js makes.
 // `node trailer/render.js stills <folder> 1 4.2 9` saves single frames instead.
 const { chromium } = require('playwright-core');
 const { execFileSync } = require('child_process');
@@ -6,7 +6,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 
 (async () => {
   const [mode = '60', target = path.join(__dirname, 'xhale.mp4'), ...times] = process.argv.slice(2);
-  const browser = await chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chromium', executablePath: process.env.CHROME_PATH });
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], channel: process.env.CHROME_PATH ? undefined : 'chromium', executablePath: process.env.CHROME_PATH });
   const open = async () => {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     page.on('pageerror', (e) => console.error(e.message));

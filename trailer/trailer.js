@@ -12,7 +12,7 @@ const BRAND = 'Xhale';
 // Keep these in step with sound.py.
 const DURATION = 36.4;
 const FEED = 3.8; // the feed takes over
-const BACK = 7.7; // the agent has been waiting
+const BACK = 7.7; // the agents have been waiting
 const SHOUT = 10.3; // X is a lot
 const HUSH = 12.8; // the finger goes up
 const NAME = 14.6; // introducing
@@ -38,9 +38,9 @@ const STEPS = [
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
-  [0.3, 2.2, 'Your agent\nis running.', 'white', 130, 390, { left: 110, word: 0.14, cut: true }],
-  [2.2, FEED, 'Just a\nquick look.', 'white', 130, 390, { left: 110, word: 0.14, cut: true }],
-  [BACK + 0.5, SHOUT, 'It finished\nat 9:04.', 'white', 130, 390, { left: 110, word: 0.14, cut: true }],
+  [0.3, 2.2, 'Your agents\nare running.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
+  [2.2, FEED, 'Just a\nquick look.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
+  [BACK + 0.5, SHOUT, 'They finished\nat 9:04.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
   [SHOUT, HUSH, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
   [NAME + 0.55, PAGE - 0.3, 'Introducing', 'mid', 40, 600, { soft: true }],
@@ -49,7 +49,7 @@ const WORDS = [
   [PAGE + 0.2, PICK + 0.3, 'Say how\nlong.', '', 130, 410, { left: 96 }],
   [PICK + 0.55, UP - 0.75, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
   [UP + 0.1, LEFT, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
-  [LEFT + 0.35, DAY - 0.2, 'Right\non time.', 'white', 130, 390, { left: 110 }],
+  [LEFT + 0.35, DAY - 0.2, 'Right\non time.', 'white', 130, 300, { left: 110 }],
   [DAY + 0.2, NIGHT - 0.05, 'Quiet from\nnine to six.', '', 118, 330, { left: 96 }],
   [NIGHT + 0.2, END - 0.15, 'After six,\njust no ads.', 'white', 118, 330, { left: 96 }],
   [END + 0.75, 99, BRAND, 'mid white', 170, 560, {}],
@@ -69,15 +69,12 @@ $('#words').innerHTML = WORDS.map(([, , text, look, size, top, o]) => {
   return `<p class="${look}" style="font-size:${size}px;top:${top}px;${o.left ? `left:${o.left}px;` : ''}${o.soft ? 'letter-spacing:-.03em;font-weight:600;' : ''}">${words}</p>`;
 }).join('');
 
-// The wall of feeds.
+// The posts that go around him, twice: once for when they are behind him, once for in front.
 const posts = [...document.querySelectorAll('#mock main > .fold:not(.note)')].map((el) => el.outerHTML);
-const COLS = 4;
-$('#feeds').innerHTML = Array.from({ length: COLS }, (_, c) => {
-  const run = posts.map((_, i) => posts[(i * 3 + c * 2) % posts.length]).join('');
-  return `<div class="mock col" style="left:${11 + c * 480}px">${run}${run}</div>`;
-}).join('');
-for (const el of document.querySelectorAll('#feeds [data-part]')) el.removeAttribute('data-part');
-const cols = [...document.querySelectorAll('#feeds .col')];
+const RINGS = [430, 760]; // how high each ring is, in the middle
+const rings = [...document.querySelectorAll('.ring')];
+for (const el of rings) el.innerHTML = RINGS.map((_, r) => posts.map((_, i) => `<div class="mock card">${posts[(i * 3 + r * 2) % posts.length]}</div>`).join('')).join('');
+for (const el of document.querySelectorAll('.ring [data-part]')) el.removeAttribute('data-part');
 
 const parts = [...document.querySelectorAll('#mock [data-part]')].map((el) => {
   const step = STEPS.find((s) => s[2].includes(el.dataset.part));
@@ -110,23 +107,100 @@ const words = (t) =>
     });
   });
 
-const feeds = (t) => {
+// The filmed parts, frame by frame. footage.js makes the frames.
+const FPS = 25;
+const frames = {};
+const frame = async (name) => {
+  if (!frames[name]) {
+    const img = new Image();
+    img.src = `footage/${name}`;
+    frames[name] = img.decode().then(() => img);
+    const names = Object.keys(frames);
+    if (names.length > 40) delete frames[names[0]];
+  }
+  return frames[name];
+};
+const number = (n) => String(Math.floor(n)).padStart(3, '0');
+/** The colour of the light, from morning to night. */
+const LIGHT = [[0, [255, 255, 255]], [0.4, [255, 240, 214]], [0.66, [255, 158, 96]], [0.84, [74, 70, 128]], [1, [20, 23, 48]]];
+const light = (u) => {
+  const i = Math.max(1, LIGHT.findIndex(([at]) => at >= u));
+  const [[a, from], [b, to]] = [LIGHT[i - 1], LIGHT[i]];
+  return from.map((v, k) => mix(v, to[k], clamp((u - a) / (b - a))));
+};
+/** Draws a picture on a canvas: zoomed, moved sideways and tinted. */
+const paint = (canvas, img, { zoom = 1, x = 0, y = 0, tint, how = 'multiply' }) => {
+  const c = canvas.getContext('2d');
+  c.globalCompositeOperation = 'source-over';
+  c.clearRect(0, 0, 1920, 1080);
+  c.drawImage(img, x, y, 1920 * zoom, 1080 * zoom);
+  if (!tint) return;
+  c.globalCompositeOperation = how;
+  c.fillStyle = `rgb(${tint.map(Math.round)})`;
+  c.fillRect(x, y, 1920 * zoom, 1080 * zoom);
+  if (how !== 'multiply' || !img.src.endsWith('.png')) return;
+  c.globalCompositeOperation = 'destination-in'; // the tint goes only where the picture is
+  c.drawImage(img, x, y, 1920 * zoom, 1080 * zoom);
+};
+
+/** How far the posts have gone around, in turns. */
+const turns = (u) => 0.35 * u + 3.6 * u ** 3.4;
+
+const film = async (t) => {
+  const start = t < FEED;
+  const race = t >= FEED && t < BACK;
+  const waited = t >= BACK && t < SHOUT;
+  const back = t >= LEFT && t < DAY + 0.5;
+  const on = start || race || waited || back;
+  show($('#film'), on ? (start ? at(t, 0, 0.4) : 1) : 0);
+  $('#film').style.clipPath = $('#scrim').style.clipPath = back ? `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)` : '';
+  show($('#scrim'), start || waited || back ? 1 : 0);
+  for (const el of [$('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
+  if (start) {
+    const zoom = 1.12 + 0.05 * (t / FEED);
+    paint($('#film'), await frame(`phone/${number(t * FPS)}.jpg`), { zoom, x: 1920 * (1 - zoom) + 150, y: -60 * (zoom - 1) * 10, tint: [150, 158, 178] });
+  }
+  if (back) paint($('#film'), await frame(`desk/${number((t - LEFT) * FPS)}.jpg`), { zoom: 1.12, x: 330, y: -70 });
+  if (waited) {
+    const zoom = 1.2 + 0.03 * (t - BACK);
+    paint($('#film'), await frame(`back/${number((23.8 + t - BACK) * FPS)}.jpg`), { zoom, x: 210, y: -1080 * (zoom - 1) * 0.4, tint: [58, 64, 112] });
+  }
+  if (!race) return;
+
+  // The day goes by while he looks at his phone.
   const u = clamp((t - FEED) / (BACK - FEED));
-  const on = t >= FEED && t < BACK;
-  show($('#feeds'), on ? 1 : 0);
-  show($('#racing'), on ? 1 : 0);
-  if (!on) return;
-  const rise = (1 - at(t, FEED, 0.6, out)) * 1080;
-  cols.forEach((el, c) => {
-    const pos = (260 * u + 10500 * u ** 3.2) * [1, 1.25, 0.9, 1.15][c] + c * 330;
-    el.style.transform = `translateY(${rise * (1 + c * 0.25) - (pos % (el.offsetHeight / 2))}px)`;
+  const n = number((0.5 + 22.5 * (0.35 * u + 0.65 * u ** 2)) * FPS);
+  const day = u ** 1.5;
+  const [room, person] = await Promise.all([frame(`back/${n}.jpg`), frame(`back/${n}.png`)]);
+  const zoom = 1.02 + 0.05 * u;
+  const place = { zoom, x: -960 * (zoom - 1), y: -540 * (zoom - 1) };
+  paint($('#film'), room, { ...place, tint: light(day) });
+  paint($('#person'), person, { ...place, tint: light(day).map((v) => mix(v, 255, 0.12)) });
+  const [h, m] = time(9 * 60 + 2 + 585 * u ** 2.2).split(':');
+  $('#racing b').textContent = h;
+  $('#racing b:last-child').textContent = m;
+  $('#racing').style.color = day > 0.74 ? '#fff' : '#0c0c10';
+  $('#racing').style.opacity = at(t, FEED + 0.1, 0.3);
+
+  const come = at(t, FEED, 0.8, out);
+  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (BACK - FEED); // turns a second
+  $('#speed feGaussianBlur').setAttribute('stdDeviation', `${Math.min(34, Math.max(0, speed - 0.35) * 17)} 0`);
+  for (const el of rings) el.style.filter = speed > 0.4 ? 'url(#speed)' : '';
+  RINGS.forEach((middle, r) => {
+    posts.forEach((_, i) => {
+      const angle = 2 * Math.PI * ((i + r * 0.5) / posts.length + turns(u) * (r ? 1 : 0.86));
+      const near = Math.cos(angle); // 1 in front of him, -1 behind
+      const x = 960 + Math.sin(angle) * mix(2100, 840, come);
+      const y = middle + near * 300;
+      const turn = Math.atan(Math.tan(angle)) * 0.86;
+      rings.forEach((el, front) => {
+        const card = el.children[r * posts.length + i];
+        card.style.visibility = near > 0 === Boolean(front) ? '' : 'hidden';
+        card.style.transform = `translate(${x}px, ${y}px) perspective(1500px) rotateY(${turn}rad) scale(${1 / (1.12 - near * 0.36)})`;
+        card.style.zIndex = Math.round(near * 100) + 100;
+      });
+    });
   });
-  const speed = (260 + 33600 * u ** 2.2) / (BACK - FEED) / 60;
-  $('#feeds').style.filter = speed > 12 ? 'url(#speed)' : '';
-  $('#speed feGaussianBlur').setAttribute('stdDeviation', `0 ${speed * 0.4}`);
-  const v = at(t, FEED + 0.3, 0.5, spring);
-  $('#racing').textContent = time(9 * 60 + 2 + 105 * u ** 2.6);
-  $('#racing').style.transform = `translateX(-50%) scale(${v * (1 + 0.12 * u ** 3)})`;
 };
 
 /** How wide the mouth is: twice a beat. */
@@ -216,17 +290,26 @@ const cursor = (t) => {
   $('#over').shadowRoot.querySelector('.main').style.transform = `scale(${1 - down * 0.06})`;
 };
 
-const terminal = (t) => {
+const agents = (t) => {
   const running = t < FEED;
   const waited = t >= BACK && t < SHOUT;
   const back = t >= LEFT && t < DAY + 0.5;
-  const wipe = back ? at(t, DAY - 0.1, 0.55) : 0;
   show($('#dark'), t < SHOUT || back ? 1 : 0);
-  $('#dark').style.clipPath = `inset(0 0 ${wipe * 100}% 0)`;
-  show($('#term'), running ? at(t, 0, 0.4) : waited ? 1 : back ? 1 - at(t, DAY - 0.25, 0.2) : 0);
-  $('#job').innerHTML = running ? `<b>${'◐◓◑◒'[Math.floor(t * 8) % 4]}</b> Working… ${12 + Math.floor(t)}s` : '<b>✓</b> Fixed. All tests pass.';
-  $('#when').textContent = running ? '' : waited ? 'Waiting for you for 1 h 43 min' : 'Finished a few seconds ago';
-  $('#when').style.color = waited ? '#ff3385' : '';
+  $('#dark').style.clipPath = `inset(0 0 ${(back ? at(t, DAY - 0.1, 0.55) : 0) * 100}% 0)`;
+  show($('#agents'), running || waited ? 1 : back ? 1 - at(t, DAY - 0.25, 0.2) : 0);
+  [...$('#agents').children].forEach((el, i) => {
+    const come = running ? at(t, 0.5 + i * 0.15, 0.6, out) : 1;
+    // Back at the desk, they finish one after the other.
+    const done = waited || (back && t >= LEFT + 0.35 + i * 0.45);
+    const fresh = back && done ? Math.exp(-(t - LEFT - 0.35 - i * 0.45) * 9) : 0;
+    el.style.opacity = come;
+    el.style.transform = `translateY(${(1 - come) * 40}px) scale(${1 + fresh * 0.05})`;
+    el.querySelector('span').textContent = done ? ['Login bug fixed', 'Tests written, all pass'][i] : ['Fixing the login bug', 'Writing the tests'][i] + '.'.repeat(1 + (Math.floor(t * 4) % 3));
+    const side = el.querySelector('i');
+    side.textContent = waited ? '9 h 43 min ago' : done ? '✓ now' : `${[12, 7][i] + Math.floor(t)}s`;
+    if (back && !done) side.textContent = ['1m 58s', '1m 53s'][i];
+    side.style.color = waited ? '#ff3385' : done ? '#32beff' : '';
+  });
 };
 
 const dial = (t) => {
@@ -260,13 +343,14 @@ const hours = (t) => {
   $('#clock i').style.width = `${day * 100}%`;
 };
 
-window.seek = (t) => {
-  for (const scene of [words, feeds, face, page, cursor, dial, terminal, hours]) scene(t);
+window.seek = async (t) => {
+  for (const scene of [words, face, page, cursor, dial, agents, hours]) scene(t);
+  await film(t);
 };
 window.DURATION = DURATION;
 seek(Number(new URLSearchParams(location.search).get('t')) || 0);
 if (new URLSearchParams(location.search).has('play')) {
   const start = performance.now();
-  const loop = () => { seek(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  const loop = () => seek(((performance.now() - start) / 1000) % DURATION).then(() => requestAnimationFrame(loop));
   loop();
 }

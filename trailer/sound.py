@@ -137,7 +137,7 @@ while t < BACK - 0.05:
     t, i = t + 0.62 * (1 - u) ** 1.3 + 0.055, i + 1
 riser = effect("Designed, Riser, Short, Fast, Build Up, Suspenseful", 0, 2.6)
 put(fx, BACK - 2.6, riser, -8)
-put(fx, BACK + 0.5, chime, -7)  # the agent was done long ago
+put(fx, BACK + 0.5, chime, -7)  # the agents were done long ago
 # Everybody at once, until the finger goes up.
 put(fx, SHOUT, effect("Cartoon, Vocal, Cartoon Character, Voice, Male, Gibberish, Whacky", 0.08, HUSH - SHOUT - 0.13), 0)
 put(fx, SHOUT, effect("Crowds, Angry, Teens, Large, Riot, Protest 02", 30, HUSH - SHOUT), -3)
@@ -152,6 +152,8 @@ for k in range(5):  # the last seconds of the countdown
     put(fx, UP - 1.45 + k * 0.29, tick, -16 + 1.5 * k, 0.3)
 put(fx, UP, chime, -11)
 put(fx, at_peak(LEFT - 0.15, click), click, -7, 0.1)
+for k in range(2):  # Claude is done, then Codex
+    put(fx, LEFT + 0.35 + k * 0.45, chime, -10 + 2 * k, -0.3)
 put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
 put(fx, NIGHT, lamp, -9)
 put(fx, END + 0.32, pop, -10)

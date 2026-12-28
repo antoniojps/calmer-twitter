@@ -26,5 +26,5 @@ copy('icons/32.png', 'site/icon-32.png');
 
 const film = path.join(root, 'trailer/xhale.mp4');
 run('ffmpeg', '-v', 'error', '-y', '-i', film, '-vf', 'scale=1280:-2,fps=30', '-c:v', 'libx264', '-crf', '25', '-pix_fmt', 'yuv420p', '-c:a', process.platform === 'darwin' ? 'aac_at' : 'aac', '-b:a', '128k', '-movflags', '+faststart', to('site/trailer.mp4'));
-run('ffmpeg', '-v', 'error', '-y', '-ss', '13.8', '-i', film, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '3', to('site/trailer.jpg'));
+run('ffmpeg', '-v', 'error', '-y', '-ss', '11.95', '-i', film, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '3', to('site/trailer.jpg'));
 run(process.execPath, 'scripts/store/render.js');

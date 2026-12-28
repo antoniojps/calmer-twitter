@@ -11,6 +11,7 @@ SR, LEN = 48000, 33.8
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
 time = np.arange(N) / SR
+START = 1.85  # the video begins here, as in trailer.js. The times below count from 0
 FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js
 PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 14.6, 16.4, 22.2, 23.9, 26.3, 28.5, 30.4
 
@@ -138,9 +139,6 @@ lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
 notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-put(fx, 0.14, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.86, 0.05), -7, -0.2)
-for t in (1.0, 1.35, 1.7):  # what the terminal says
-    put(fx, t, tick, -22, -0.3)
 put(fx, at_peak(2.27, swish), swish, -15)  # away from the terminal
 put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
 put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
@@ -201,7 +199,8 @@ top = 0.76  # nothing goes over this, and what is under 60% of it stays as it wa
 knee = 0.6 * top
 over = np.abs(mix) - knee
 mix = np.where(over > 0, np.sign(mix) * (knee + (top - knee) * np.tanh(over / (top - knee))), mix)
-mix *= (np.minimum(time / 0.05, 1) * np.clip((LEN - time) / 0.8, 0, 1))[:, None]
+mix, time = mix[int(START * SR):], time[int(START * SR):]
+mix *= (np.clip((time - START) / 0.03, 0, 1) * np.clip((LEN - time) / 0.8, 0, 1))[:, None]
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())

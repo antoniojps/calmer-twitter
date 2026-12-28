@@ -10,7 +10,8 @@ const mix = (a, b, v) => a + (b - a) * v;
 const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
-const DURATION = 33.8;
+const START = 1.85; // the video begins here, right before the terminal pulls away. The times below count from 0
+const DURATION = 33.8 - START;
 const AWAY = 2; // back from the terminal
 const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
@@ -261,14 +262,13 @@ const page = (t) => {
 let drawn = '';
 
 /** The mouse goes to the main button of the card and presses it. */
-// The start. What the terminal says, and when. The last line is the one that keeps moving.
-const ASKED = 'fix the login bug';
+// What the terminal says. The last line is the one that keeps moving.
 const LOG = [
-  [1.0, '<b>●</b> The session ends too early. Fixing it now.'],
-  [1.35, '<b class="ok">●</b> <strong>Read</strong>(src/login.js)\n  <em>⎿  Read 84 lines</em>'],
-  [1.7, '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>'],
+  '<b>●</b> The session ends too early. Fixing it now.',
+  '<b class="ok">●</b> <strong>Read</strong>(src/login.js)\n  <em>⎿  Read 84 lines</em>',
+  '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>',
 ];
-$('#term .log').innerHTML = `<p class="you"></p>${LOG.map(([, line]) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
+$('#term .log').innerHTML = `<p class="you"><em>❯</em> fix the login bug</p>${LOG.map((line) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
 $('#say').innerHTML = 'Just gonna scroll\nfor a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
 $('#app div').innerHTML = Xhale.logoMark('x');
 const NEXT = 'now add the tests';
@@ -292,11 +292,8 @@ const desk = (t) => {
   const [you, ...lines] = $('#term .log').children;
   const [busy, done, worked] = lines.slice(LOG.length);
   const finished = back && t >= DONE;
-  const typed = ASKED.slice(0, Math.floor(clamp((t - 0.2) / 0.6) * ASKED.length));
-  you.innerHTML = `<em>❯</em> ${typed}${t < 0.85 ? '▌' : ''}`;
-  LOG.forEach(([when], i) => { lines[i].style.display = t >= when ? '' : 'none'; });
   for (const el of [you, ...lines.slice(0, LOG.length)]) el.style.opacity = back ? 1 - 0.6 * at(t, DONE, 0.4) : 1;
-  busy.style.display = t >= 0.9 && !finished ? '' : 'none';
+  busy.style.display = !finished ? '' : 'none';
   done.style.display = worked.style.display = finished ? '' : 'none';
   const doing = 'Fixing the login bug…';
   const lit = Math.floor(t * 16) % (doing.length + 8);
@@ -368,7 +365,8 @@ const hours = (t) => {
   $('#clock i').style.width = `${day * 100}%`;
 };
 
-window.seek = async (t) => {
+window.seek = async (seconds) => {
+  const t = START + seconds;
   for (const scene of [words, face, page, cursor, desk, dial, hours]) scene(t);
   await film(t);
 };

@@ -11,6 +11,7 @@ const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
 const DURATION = 36.4;
+const AWAY = 2; // back from the terminal
 const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
 const BACK = 7.7; // the agents have been waiting
@@ -120,8 +121,8 @@ const frame = async (name) => {
   return frames[name];
 };
 const number = (n) => String(Math.floor(n)).padStart(3, '0');
-/** The colour of the light, from morning to night. */
-const LIGHT = [[0, [255, 255, 255]], [0.4, [255, 240, 214]], [0.66, [255, 158, 96]], [0.84, [74, 70, 128]], [1, [20, 23, 48]]];
+/** The colour of the light, from early morning to noon. */
+const LIGHT = [[0, [226, 196, 176]], [0.45, [255, 226, 186]], [1, [255, 255, 255]]];
 const light = (u) => {
   const i = Math.max(1, LIGHT.findIndex(([at]) => at >= u));
   const [[a, from], [b, to]] = [LIGHT[i - 1], LIGHT[i]];
@@ -157,11 +158,11 @@ const film = async (t) => {
   if (back) paint($('#film'), await frame(`desk/${number((t - LEFT) * FPS)}.jpg`), { zoom: 1.12, x: 330, y: -70 });
   if (waited) {
     const zoom = 1.2 + 0.03 * (t - BACK);
-    paint($('#film'), await frame(`back/${number((23.8 + t - BACK) * FPS)}.jpg`), { zoom, x: 210, y: -1080 * (zoom - 1) * 0.4, tint: [58, 64, 112] });
+    paint($('#film'), await frame(`back/${number((23.8 + t - BACK) * FPS)}.jpg`), { zoom, x: 210, y: -1080 * (zoom - 1) * 0.4, tint: [168, 166, 168] });
   }
   if (!race) return;
 
-  // The day goes by while he looks at his phone.
+  // The morning goes by while he looks at his phone.
   const u = clamp((t - FEED) / (BACK - FEED));
   const n = number((0.5 + 22.5 * (0.35 * u + 0.65 * u ** 2)) * FPS);
   const day = u ** 1.5;
@@ -170,10 +171,9 @@ const film = async (t) => {
   const place = { zoom, x: -960 * (zoom - 1), y: -540 * (zoom - 1) };
   paint($('#film'), room, { ...place, tint: light(day) });
   paint($('#person'), person, { ...place, tint: light(day).map((v) => mix(v, 255, 0.12)) });
-  const [h, m] = time(9 * 60 + 2 + 585 * u ** 2.2).split(':');
+  const [h, m] = time(9 * 60 + 2 + 185 * u ** 2.2).split(':');
   $('#racing b').textContent = h;
   $('#racing b:last-child').textContent = m;
-  $('#racing').style.color = day > 0.74 ? '#fff' : '#0c0c10';
   $('#racing').style.opacity = at(t, FEED + 0.1, 0.3);
 
   const come = at(t, FEED, 0.8, out);
@@ -278,18 +278,19 @@ const ASKED = 'fix the login bug';
 const LOG = [
   [1.0, '<b>●</b> The session ends too early. Fixing it now.'],
   [1.35, '<b class="ok">●</b> <strong>Read</strong>(src/login.js)\n  <em>⎿  Read 84 lines</em>'],
-  [2.1, '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>'],
+  [1.7, '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>'],
 ];
 $('#term .log').innerHTML = `<p class="you"></p>${LOG.map(([, line]) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
 $('#say').innerHTML = 'Just gonna scroll\nfor a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
 $('#app div').innerHTML = Xhale.logoMark('x');
 const desk = (t) => {
-  show($('#desk'), t < FEED ? at(t, 0, 0.25) : 0);
+  show($('#desk'), t < FEED ? 1 : 0);
   if (t >= FEED) return;
-  // Close to the terminal first, then back to see what is next to it.
-  const near = 1 - at(t, 1.75, 0.95);
-  const zoom = 1 + 0.36 * near + 0.012 * t;
-  $('#desk').style.transform = `translate(${near * (960 - 645 * zoom)}px, ${near * (540 - 540 * zoom)}px) scale(${zoom})`;
+  // Nothing but the terminal first, then quickly back to see what is next to it.
+  const near = 1 - at(t, AWAY, 0.55);
+  const zoom = 1 + (1 / 0.56 - 1) * near;
+  $('#desk').style.transform = `translate(${-90 * near * zoom}px, ${-237 * near * zoom}px) scale(${zoom})`;
+  $('#term').style.borderRadius = `${50 * (1 - near)}px`;
   const typed = ASKED.slice(0, Math.floor(clamp((t - 0.2) / 0.6) * ASKED.length));
   const [you, ...lines] = $('#term .log').children;
   you.innerHTML = `<em>❯</em> ${typed}${t < 0.85 ? '▌' : ''}`;
@@ -301,7 +302,7 @@ const desk = (t) => {
   $('#term .ask u').style.opacity = t % 1 < 0.5 ? 1 : 0;
 
   [...$('#say').children].forEach((w, i) => {
-    const v = at(t, 2.2 + i * 0.09, 0.45, out);
+    const v = at(t, AWAY + 0.35 + i * 0.08, 0.45, out);
     w.style.opacity = v;
     w.style.transform = `translateY(${(1 - v) * 0.35}em)`;
   });
@@ -309,11 +310,11 @@ const desk = (t) => {
   const open = at(t, PRESS + 0.06, FEED - PRESS - 0.08, (v) => v ** 3);
   const down = 1 - Math.min(1, Math.abs(t - PRESS) / 0.1);
   $('#app').style.transform = `scale(${(1 - down * 0.09) * (1 + open * 15)})`;
-  $('#app').style.borderRadius = `${mix(56, 10, open)}px`;
+  $('#app').style.borderRadius = `${mix(62, 10, open)}px`;
   $('#app div').style.opacity = 1 - clamp(open * 3);
-  const go = at(t, 2.45, PRESS - 2.6);
-  show($('#cursor'), clamp((t - 2.3) * 6) * (1 - clamp(open * 8)));
-  $('#cursor').style.transform = `translate(${mix(1010, 1580, go)}px, ${mix(900, 615, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.25 - down * 0.2})`;
+  const go = at(t, 2.6, PRESS - 2.72);
+  show($('#cursor'), clamp((t - 2.4) * 8) * (1 - clamp(open * 8)));
+  $('#cursor').style.transform = `translate(${mix(1000, 1536, go)}px, ${mix(880, 600, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.3 - down * 0.25})`;
 };
 
 const cursor = (t) => {
@@ -342,7 +343,7 @@ const agents = (t) => {
     el.style.transform = `scale(${1 + fresh * 0.05})`;
     el.querySelector('span').textContent = done ? ['Login bug fixed', 'Tests written, all pass'][i] : ['Fixing the login bug', 'Writing the tests'][i] + '.'.repeat(1 + (Math.floor(t * 4) % 3));
     const side = el.querySelector('i');
-    side.textContent = waited ? '9 h 43 min ago' : done ? '✓ now' : ['1m 58s', '1m 53s'][i];
+    side.textContent = waited ? '3 h 3 min ago' : done ? '✓ now' : ['1m 58s', '1m 53s'][i];
     side.style.color = waited ? '#ff3385' : done ? '#32beff' : '';
   });
 };

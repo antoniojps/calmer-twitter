@@ -138,8 +138,9 @@ notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for 
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
 put(fx, 0.14, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.86, 0.05), -7, -0.2)
-for t in (1.0, 1.35, 2.1):  # what the terminal says
+for t in (1.0, 1.35, 1.7):  # what the terminal says
     put(fx, t, tick, -22, -0.3)
+put(fx, at_peak(2.27, swish), swish, -15)  # away from the terminal
 put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
 put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
 # The clock runs on the beat, then twice as fast.

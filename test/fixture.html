@@ -42,7 +42,12 @@ const v=box.querySelector('video');box.querySelector('.play').onclick=e=>{e.stop
 window.scrolledTo=(name)=>document.querySelector('#'+name+' video').play().then(()=>'playing',e=>e.name);
 addVideo('clip');addVideo('clip2');
 window.postOpened=0;document.getElementById('feed').addEventListener('click',()=>postOpened++);
-document.querySelectorAll('[data-pinned-timeline]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-pinned-timeline]').forEach(x=>x.setAttribute('aria-selected',x===b)));
+// A tab can need a while to load, and starts over when it is clicked again.
+window.tabWait=0;window.tabClicks=0;let tabTimer;
+document.querySelectorAll('[data-pinned-timeline]').forEach(b=>b.onclick=()=>{tabClicks++;clearTimeout(tabTimer);const pick=()=>document.querySelectorAll('[data-pinned-timeline]').forEach(x=>x.setAttribute('aria-selected',x===b));tabWait?tabTimer=setTimeout(pick,tabWait):pick()});
+// X's own code for the unread number: it puts it back whenever the title changes.
+window.unread=3;window.titlePuts=0;const count=()=>{const t=document.title.replace(/^\(\d+\) /,''),n=unread?`(${unread}) ${t}`:t;if(document.title!==n){titlePuts++;document.title=n}};
+new MutationObserver(count).observe(document.head,{characterData:true,childList:true,subtree:true});
 
 // X puts its composer next to the page, and goes home when it closes.
 const compose=(wait)=>{const c=document.createElement('div');c.id='composer';c.innerHTML='<div><div data-slot="xds-modal-backdrop" style="position:fixed;inset:0;background:#0003"></div></div><div data-slot="xds-modal-viewport" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center"><div role="dialog" data-composer data-slot="xds-modal-surface" style="position:relative;width:600px;padding:16px;background:#fff;box-shadow:0 0 20px #0005"><button id="close">x</button><textarea placeholder="What’s happening?"></textarea><button id="post">Post</button></div></div>';

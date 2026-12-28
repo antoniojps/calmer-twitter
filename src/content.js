@@ -9,8 +9,11 @@
 
   const NOTES = { bait: 'Hidden: looks like engagement bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
 
-  /** autoplay.js runs inside the page and cannot read settings, so it looks for this. */
-  const markAutoplay = () => document.documentElement.toggleAttribute('data-xhale-still', settings.on && settings.hide.autoplay);
+  /** autoplay.js and title.js run inside the page and cannot read settings, so they look for these. */
+  const markPage = () => {
+    document.documentElement.toggleAttribute('data-xhale-still', settings.on && settings.hide.autoplay);
+    document.documentElement.toggleAttribute('data-xhale-title', settings.on && settings.hide.badges);
+  };
 
   // ---- Posts --------------------------------------------------------------
 
@@ -75,19 +78,26 @@
   // ---- Home tab, page title and tab icon -----------------------------------
 
   let switchedAt = 0;
+  let patience = 1000; // a click starts Following over, so a slow one gets more time after each
   const leaveForYou = () => {
     if (!settings.on || !settings.hide.forYou || location.pathname !== '/home') return;
     const forYou = document.querySelector('[data-pinned-timeline="for-you"][aria-selected="true"]');
     const following = document.querySelector('[data-pinned-timeline="following"]');
-    if (!forYou || !following || Date.now() - switchedAt < 1000) return;
+    if (!forYou) patience = 1000;
+    if (!forYou || !following || Date.now() - switchedAt < patience) return;
+    if (switchedAt) patience *= 4;
     switchedAt = Date.now();
     following.click();
   };
 
+  let titleAt = 0;
   const fixTitle = () => {
-    if (!settings.on || !settings.hide.badges) return;
+    // title.js keeps the number out. This is for one that was there before, and never fights over it.
+    if (!settings.on || !settings.hide.badges || Date.now() - titleAt < 1000) return;
     const clean = document.title.replace(/^\(\d+\+?\)\s*/, '');
-    if (clean !== document.title) document.title = clean;
+    if (clean === document.title) return;
+    titleAt = Date.now();
+    document.title = clean;
   };
 
   let iconAt = 0;
@@ -114,26 +124,23 @@
     if (!settings) return;
     sheet.keep();
     Xhale.checkWriting(settings.on && settings.hide.feed);
-    markAutoplay();
+    markPage();
     scanPosts();
     leaveForYou();
     fixTitle();
     fixIcon();
   };
 
-  let queued = false;
-  const queue = () => {
-    if (queued) return;
-    queued = true;
-    // A timer as well as a frame, because frames stop in background tabs.
-    const run = () => {
-      if (!queued) return;
-      queued = false;
-      refresh();
-    };
-    requestAnimationFrame(run);
-    setTimeout(run, 250);
+  let queued = null;
+  const run = () => {
+    // Whichever came first cancels the other. Left alone it would run the next one early, and they would pile up.
+    cancelAnimationFrame(queued.frame);
+    clearTimeout(queued.timer);
+    queued = null;
+    refresh();
   };
+  // A timer as well as a frame, because frames stop in background tabs.
+  const queue = () => (queued ??= { frame: requestAnimationFrame(run), timer: setTimeout(run, 250) });
 
   const apply = (next) => {
     settings = next;

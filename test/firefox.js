@@ -90,6 +90,14 @@ const connect = () => new Promise((resolve, reject) => {
   assert.equal(await visible('#normal article'), true);
   assert.equal(await x.evaluate(() => scrolledTo('clip')), 'NotAllowedError');
   console.log('ok   hides ads, Grok, bait and news, and holds videos');
+
+  await inSetup(`settings.hide.badges = true; Xhale.save({ ...settings, schedule: { ...settings.schedule, on: false } }); 1`);
+  await settle();
+  const puts = await x.evaluate(() => titlePuts);
+  await x.waitForTimeout(1000);
+  assert.ok((await x.evaluate(() => titlePuts)) - puts < 5, 'X and Xhale fight over the title');
+  assert.equal(await x.title(), 'Home / X');
+  console.log('ok   keeps the unread number out of the title without a fight');
   assert.equal(await x.textContent('xhale-card h2'), 'Just scrolling?');
   await shot('ask');
   await x.click('xhale-card [data-do="look-2"]');

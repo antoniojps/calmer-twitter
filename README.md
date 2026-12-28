@@ -30,6 +30,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/settings.js` | The list of options, presets and defaults. Add an option here first. |
 | `src/rules.js` | Turns settings into one stylesheet |
 | `src/content.js` | Hides posts that have to be read first, fixes tab, title and icon |
+| `src/title.js` | Runs inside the page and keeps the unread number out of the tab title |
 | `src/autoplay.js` | Runs inside the page and refuses `play()` calls that no click asked for |
 | `src/bait.js` | Guesses engagement bait (English only) and matches muted words |
 | `src/labels.js` | X's own words for "Ad" and "Made with AI" in all its languages |

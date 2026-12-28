@@ -234,6 +234,37 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     assert.equal(await x.title(), 'Home / X');
   });
 
+  await check('X putting the unread number back does not start a fight that freezes the page', async () => {
+    const puts = await x.evaluate(async () => {
+      const before = titlePuts;
+      unread = 4;
+      document.title = 'Notifications / X';
+      await new Promise((r) => setTimeout(r, 1500));
+      return titlePuts - before;
+    });
+    assert.ok(puts < 5, `X had to put it back ${puts} times`);
+    assert.equal(await x.title(), 'Notifications / X');
+    await set({ hide: { badges: false } });
+    await x.evaluate(() => (document.title = 'Home / X'));
+    await settle(x);
+    assert.equal(await x.title(), '(4) Home / X', 'the number is back when badges are not hidden');
+    await set({ hide: { badges: true } });
+    await settle(x);
+    assert.equal(await x.title(), 'Home / X');
+  });
+
+  await check('a slow Following tab gets the time to load', async () => {
+    await x.evaluate(() => {
+      tabWait = 2500;
+      tabClicks = 0;
+      document.querySelector('[data-pinned-timeline="following"]').setAttribute('aria-selected', false);
+      document.querySelector('[data-pinned-timeline="for-you"]').setAttribute('aria-selected', true);
+      window.busy = setInterval(() => document.body.append(document.createComment('')), 100); // X is never still while it loads
+    });
+    await x.waitForSelector('[data-pinned-timeline="following"][aria-selected="true"]', { timeout: 6000 });
+    assert.ok((await x.evaluate(() => (clearInterval(busy), (tabWait = 0), tabClicks))) <= 2);
+  });
+
   await check('switching off restores X at once', async () => {
     await set({ on: false });
     for (const s of ['#ad-key article', '#bait article', '#news', '#nav a[href="/i/grok"]', '#logo rect', '#normal .n']) assert.equal(await visible(x, s), true, s);

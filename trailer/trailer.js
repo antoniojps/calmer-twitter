@@ -13,6 +13,7 @@ const BRAND = 'Xhale';
 const START = 1.85; // the video begins here, right before the terminal pulls away. The times below count from 0
 const DURATION = 33.8 - START;
 const AWAY = 2; // back from the terminal
+const FLIP = 2.6; // it turns around, and X is on the other side
 const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
 const SHOUT = 7.7; // X is a lot
@@ -22,7 +23,7 @@ const PAGE = 14.6; // the page comes in, asking how long
 const PICK = 16.4; // 2 minutes
 const UP = 22.2; // time is up
 const LEFT = 23.9; // back to the terminal
-const DONE = LEFT + 0.75; // Claude is done
+const DONE = LEFT + 0.85; // Claude is done
 const ASK = LEFT + 1.5; // and gets something else to do
 const DAY = 26.3; // nine to six
 const NIGHT = 28.5; // after six
@@ -269,7 +270,7 @@ const LOG = [
   '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>',
 ];
 $('#term .log').innerHTML = `<p class="you"><em>❯</em> fix the login bug</p>${LOG.map((line) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
-$('#say').innerHTML = 'Just gonna scroll\nfor a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
+$('#say').innerHTML = 'Just gonna scroll for a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
 $('#app div').innerHTML = Xhale.logoMark('x');
 const NEXT = 'now add the tests';
 $('#term .log').insertAdjacentHTML('beforeend', '<p class="done"><b class="ok">●</b> Done. What’s next?</p><p class="busy"><b>✻</b> <em>Worked for 1m 59s</em></p>');
@@ -278,15 +279,19 @@ const desk = (t) => {
   show($('#desk'), t < FEED || back ? 1 : 0);
   $('#desk').style.clipPath = back ? `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)` : '';
   if (t >= FEED && !back) return;
-  for (const id of ['#say', '#app', '#name']) $(id).style.display = back ? 'none' : '';
+  $('#say').style.display = back ? 'none' : '';
 
-  // Nothing but the terminal first, then quickly away to see what is next to it. Later into it again, up to what Claude says.
-  const near = back ? at(t, LEFT, 0.5) : 1 - at(t, AWAY, 0.55);
-  const zoom = 1 + (1 / 0.56 - 1) * near;
-  const closer = back ? 1 + 0.9 * at(t, DONE - 0.1, 0.65) : 1;
-  const line = back ? at(t, DONE - 0.1, 0.65) * (540 - 759) : 0;
-  const x = -90 * near * zoom, y = -237 * near * zoom;
-  $('.cam').style.transform = `translate(${x * closer}px, ${(y - 759) * closer + 759 + line}px) scale(${zoom * closer})`;
+  // Nothing but the terminal, then quickly away from it. It turns around into X, and turns back when X is closed.
+  const near = back ? at(t, LEFT + 0.25, 0.45) : 1 - at(t, AWAY, 0.5);
+  const turn = back ? 1 - at(t, LEFT - 0.12, 0.45) : at(t, FLIP, 0.55);
+  const high = mix(690, 480, turn);
+  const middle = mix(628, 540, near);
+  const turned = (side) => `perspective(2200px) rotateZ(${Math.sin(turn * Math.PI) * -7}deg) rotateY(${turn * 180 - side}deg)`;
+  // At the end it comes even closer, up to what Claude says.
+  const push = back ? at(t, DONE - 0.1, 0.65) : 0;
+  const closer = 1 + 0.9 * push;
+  $('#term').style.visibility = turn < 0.5 ? '' : 'hidden';
+  $('#term').style.transform = `translate(${960 * (closer - 1)}px, ${middle - 540 + 219 * (1 - push - closer)}px) ${turned(0)} scale(${mix(high / 1080, 1, near) * closer})`;
   $('#term').style.borderRadius = `${50 * (1 - near)}px`;
 
   const [you, ...lines] = $('#term .log').children;
@@ -303,22 +308,23 @@ const desk = (t) => {
   const next = back ? NEXT.slice(0, Math.floor(clamp((t - ASK) / 0.6) * NEXT.length)) : '';
   $('#term .ask span').textContent = next;
   $('#term .ask u').style.opacity = next || t % 1 < 0.5 ? 1 : 0;
+  // The click, and X opens until it fills the screen.
+  const open = back ? 0 : at(t, PRESS + 0.06, FEED - PRESS - 0.08, (v) => v ** 3);
+  const down = back ? 0 : 1 - Math.min(1, Math.abs(t - PRESS) / 0.1);
+  $('#app').style.visibility = turn < 0.5 ? 'hidden' : '';
+  $('#app').style.transform = `translateY(${middle - 540}px) ${turned(180)} scale(${(high / 400) * (1 - down * 0.09) * (1 + open * 6)})`;
+  $('#app').style.borderRadius = `${mix(96, 16, open)}px`;
+  $('#app div').style.opacity = 1 - clamp(open * 3);
   if (back) return;
 
   [...$('#say').children].forEach((w, i) => {
-    const v = at(t, AWAY + 0.35 + i * 0.08, 0.45, out);
+    const v = at(t, AWAY + 0.2 + i * 0.07, 0.4, out);
     w.style.opacity = v;
     w.style.transform = `translateY(${(1 - v) * 0.35}em)`;
   });
-  // The click, and X opens until it fills the screen.
-  const open = at(t, PRESS + 0.06, FEED - PRESS - 0.08, (v) => v ** 3);
-  const down = 1 - Math.min(1, Math.abs(t - PRESS) / 0.1);
-  $('#app').style.transform = `scale(${(1 - down * 0.09) * (1 + open * 15)})`;
-  $('#app').style.borderRadius = `${mix(62, 10, open)}px`;
-  $('#app div').style.opacity = 1 - clamp(open * 3);
-  const go = at(t, 2.6, PRESS - 2.72);
-  show($('#cursor'), clamp((t - 2.4) * 8) * (1 - clamp(open * 8)));
-  $('#cursor').style.transform = `translate(${mix(1000, 1536, go)}px, ${mix(880, 600, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.3 - down * 0.25})`;
+  const go = at(t, 2.75, PRESS - 2.85);
+  show($('#cursor'), clamp((t - 2.65) * 8) * (1 - clamp(open * 8)));
+  $('#cursor').style.transform = `translate(${mix(1560, 985, go)}px, ${mix(960, 655, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.3 - down * 0.25})`;
 };
 
 const cursor = (t) => {

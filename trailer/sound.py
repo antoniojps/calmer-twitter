@@ -139,7 +139,8 @@ lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
 notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-put(fx, at_peak(2.27, swish), swish, -15)  # away from the terminal
+put(fx, at_peak(2.25, swish), swish, -15)  # away from the terminal
+put(fx, at_peak(2.87, flyby), past(flyby, 0.25), -9)  # it turns into X
 put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
 put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
 # The clock runs on the beat, then twice as fast.
@@ -182,8 +183,9 @@ for k in range(5):  # the last seconds of the countdown
     put(fx, UP - 1.45 + k * 0.29, tick, -16 + 1.5 * k, 0.3)
 put(fx, UP, chime, -11)
 put(fx, at_peak(LEFT - 0.15, click), click, -7, 0.1)
-put(fx, at_peak(LEFT + 0.22, swish), swish, -15)  # into the terminal
-put(fx, LEFT + 0.75, chime, -7)  # Claude is done
+put(fx, at_peak(LEFT + 0.1, flyby), past(flyby, 0.25)[:, ::-1], -11)  # and back
+put(fx, at_peak(LEFT + 0.47, swish), swish, -15)  # into the terminal
+put(fx, LEFT + 0.85, chime, -7)  # Claude is done
 put(fx, LEFT + 1.46, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.72, 0.05), -9, -0.2)
 put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
 put(fx, NIGHT, lamp, -9)

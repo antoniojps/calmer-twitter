@@ -11,7 +11,7 @@ SR, LEN = 48000, 33.8
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
 time = np.arange(N) / SR
-START = 1.85  # the video begins here, as in trailer.js. The times below count from 0
+START = 0.4  # the video begins here, as in trailer.js. The times below count from 0
 FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js
 PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 14.6, 16.4, 22.2, 23.9, 26.3, 28.5, 30.4
 
@@ -139,8 +139,8 @@ lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
 notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-put(fx, at_peak(2.25, swish), swish, -15)  # away from the terminal
-put(fx, at_peak(2.87, flyby), past(flyby, 0.25), -9)  # it turns into X
+put(fx, at_peak(1.3, swish), swish, -15)  # away from the terminal
+put(fx, at_peak(2.57, flyby), past(flyby, 0.25), -9)  # it turns into X
 put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
 put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
 # The clock runs on the beat, then twice as fast.

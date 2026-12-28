@@ -10,10 +10,10 @@ const mix = (a, b, v) => a + (b - a) * v;
 const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
-const START = 1.85; // the video begins here, right before the terminal pulls away. The times below count from 0
+const START = 0.4; // the video begins here, right before the terminal pulls away. The times below count from 0
 const DURATION = 33.8 - START;
-const AWAY = 2; // back from the terminal
-const FLIP = 2.6; // it turns around, and X is on the other side
+const AWAY = 0.95; // back from the terminal
+const FLIP = 2.2; // it turns around, and X is on the other side
 const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
 const SHOUT = 7.7; // X is a lot
@@ -282,8 +282,8 @@ const desk = (t) => {
   $('#say').style.display = back ? 'none' : '';
 
   // Nothing but the terminal, then quickly away from it. It turns around into X, and turns back when X is closed.
-  const near = back ? at(t, LEFT + 0.25, 0.45) : 1 - at(t, AWAY, 0.5);
-  const turn = back ? 1 - at(t, LEFT - 0.12, 0.45) : at(t, FLIP, 0.55);
+  const near = back ? at(t, LEFT + 0.25, 0.45) : 1 - at(t, AWAY, 0.7);
+  const turn = back ? 1 - at(t, LEFT - 0.12, 0.45) : at(t, FLIP, 0.75);
   const high = mix(690, 480, turn);
   const middle = mix(628, 540, near);
   const turned = (side) => `perspective(2200px) rotateZ(${Math.sin(turn * Math.PI) * -7}deg) rotateY(${turn * 180 - side}deg)`;
@@ -318,12 +318,12 @@ const desk = (t) => {
   if (back) return;
 
   [...$('#say').children].forEach((w, i) => {
-    const v = at(t, AWAY + 0.2 + i * 0.07, 0.4, out);
+    const v = at(t, AWAY + 0.46 + i * 0.06, 0.4, out);
     w.style.opacity = v;
     w.style.transform = `translateY(${(1 - v) * 0.35}em)`;
   });
-  const go = at(t, 2.75, PRESS - 2.85);
-  show($('#cursor'), clamp((t - 2.65) * 8) * (1 - clamp(open * 8)));
+  const go = at(t, FLIP + 0.3, PRESS - FLIP - 0.4);
+  show($('#cursor'), clamp((t - FLIP - 0.15) * 8) * (1 - clamp(open * 8)));
   $('#cursor').style.transform = `translate(${mix(1560, 985, go)}px, ${mix(960, 655, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.3 - down * 0.25})`;
 };
 

@@ -1,4 +1,4 @@
-const QUICK = ['ads', 'grok', 'bait', 'forYou', 'counts'];
+const QUICK = ['ads', 'grok', 'bait', 'forYou', 'counts', 'feed'];
 const $ = (id) => document.getElementById(id);
 
 const timeText = (seconds) => {

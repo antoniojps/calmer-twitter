@@ -113,7 +113,7 @@
   const refresh = () => {
     if (!settings) return;
     sheet.keep();
-    Xhale.checkWriting();
+    Xhale.checkWriting(settings.on && settings.hide.feed);
     markAutoplay();
     scanPosts();
     leaveForYou();

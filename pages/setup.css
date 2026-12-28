@@ -14,7 +14,7 @@ section .face { width: 112px; height: 112px; margin-bottom: 28px; }
 h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
 .lead { color: var(--soft); font-size: 18px; margin: 0 0 24px; max-width: 36ch; text-wrap: pretty; }
 
-.logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
 .pick { position: relative; display: block; border: 1.5px solid var(--line); border-radius: 16px; cursor: pointer; transition: background .2s, border-color .2s; }
 .pick:hover { background: var(--hover); }
 .pick:has(:checked) { border-color: var(--main); background: var(--pick); }

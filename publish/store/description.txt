@@ -11,6 +11,7 @@ SAY HOW LONG
 JUST WRITE
 • Only here to post? Get X's composer on an empty page, with no feed behind it
 • Close it and the feed stays away until you ask for it
+• Or pick the Writer level: X always opens on just the box to post in, and a click makes it full screen
 
 A CLEAN FEED
 • Hide ads, Grok and Premium prompts
@@ -27,7 +28,7 @@ FOCUS MODE FOR WORK HOURS
 • Turn it on or off for today from the toolbar
 
 SET UP IN A MINUTE
-Choose how quiet you want it: just the junk, calm, or very quiet. Then change anything, and see it on a live preview.
+Choose how quiet you want it: just the junk, calm, very quiet, or writer. Then change anything, and see it on a live preview.
 
 PRIVATE
 No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by your browser, which syncs them between your devices if you have sync on.

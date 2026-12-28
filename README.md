@@ -12,13 +12,14 @@ X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how l
 
 - Asks "Quick look?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next look is a new one.
 - Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
+- Has a Writer level: home is just the box to post in, no feed, and a click makes it full screen
 - Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
 - Hides ads, Grok, Premium prompts, engagement bait, posts labelled "Made with AI", reposts, the For you tab, like and view counts
 - Stops videos and GIFs from playing until you press play
 - Hides Today's News, trends, Who to follow, footer, floating chat, unread badges and menu items you don't use
 - Hides posts with words you choose
 - Tells you when you have been on X for as long as you wanted today, if you set a daily limit
-- Swaps the X for Xhale's own quiet X, or nothing, if you want
+- Swaps the X for the bird, Xhale's own quiet X, or nothing, if you want
 
 It asks for one permission, storage. Settings sync with your Chrome profile. Nothing is sent anywhere.
 
@@ -35,7 +36,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/schedule.js` | Works out from the clock whether Xhale is on, and what stays hidden when it is not |
 | `src/visit.js` | The sums for one quick look: how long you said, how much is gone |
 | `src/timer.js` | Counts time per look and per day, and covers the page when either is up |
-| `src/write.js` | Writing mode: hides the page behind X's composer, and notices when it closes |
+| `src/write.js` | Writing mode: hides the page behind X's composer, and notices when it closes. Also the Writer level's home |
 | `src/sheet.js` | Puts a stylesheet on the page |
 | `src/card.js` | Draws that card and the countdown. Setup and the trailer use the same one |
 | `src/background.js` | Opens setup after install, closes the tab for "Leave X" |
@@ -60,6 +61,6 @@ node trailer/render.js 60   # needs ffmpeg and python3 with numpy
 
 ## Before publishing
 
-The extension's own icon, an X with a finger on its lips, is an original drawing (`brand/`). X Corp.'s logos, the old bird included, are trademarks, so none is offered as a pick or used in the store images.
+The bird is a trademark of X Corp., and a store reviewer can reject the extension for it. It is off unless someone picks it, and it is in no store text or image. To take it out, remove `bird` from `src/logos.js` and `pages/setup.js`. The extension's own icon, an X with a finger on its lips, is an original drawing (`brand/`).
 
 Not affiliated with X Corp.

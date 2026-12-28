@@ -115,7 +115,7 @@ const connect = () => new Promise((resolve, reject) => {
 
   await inSetup(`location.href = 'popup.html'; 1`);
   await wait(1000);
-  assert.equal(await inSetup(`document.querySelectorAll('#quick label').length`), 5);
+  assert.equal(await inSetup(`document.querySelectorAll('#quick label').length`), 6);
   assert.equal(await inSetup(`document.body.hidden`), false);
   console.log('ok   popup works');
 

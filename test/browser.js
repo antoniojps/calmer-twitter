@@ -43,7 +43,9 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await fn();
     console.log('ok  ', name);
   };
-  const shot = (page, name) => shots && page.screenshot({ path: path.join(shots, `${name}.png`) });
+  // Every part walks through setup, only the first one takes its pictures.
+  let first = true;
+  const shot = (page, name) => shots && (part === PARTS[0] || !first) && page.screenshot({ path: path.join(shots, `${name}.png`) });
   const visible = (page, sel) => page.locator(sel).first().isVisible();
   const settle = (page) => page.waitForTimeout(500);
 
@@ -114,7 +116,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await shot(setup, '7-done');
     const s = await stored();
     assert.equal(s.setupDone, true);
-    assert.equal(s.logo, 'xhale');
+    assert.equal(s.logo, 'bird');
     assert.equal(s.look, 'ask');
     assert.deepEqual(s.schedule, { on: true, from: '09:00', to: '17:30', days: [1, 2, 3, 4, 5, 6], junk: true });
     assert.deepEqual(s.words, ['crypto', '@spammer']);
@@ -122,6 +124,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     assert.equal(s.hide.bait, true);
   });
 
+  first = false;
   group = 'page';
   await check('setup in dark mode and on a narrow window', async () => {
     await setup.emulateMedia({ colorScheme: 'dark' });
@@ -160,9 +163,9 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     for (const s of ['#ad-key', '#ad-label', '#ad-from']) assert.equal((await x.locator(s).boundingBox()).height, 1, s);
   });
 
-  await check('the quiet X is in the header and the tab', async () => {
+  await check('the bird is in the header and the tab', async () => {
     assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/);
-    assert.match(await x.$eval('link[rel=icon]', (e) => decodeURIComponent(e.href)), /#32beff/);
+    assert.match(await x.$eval('link[rel=icon]', (e) => decodeURIComponent(e.href)), /M23\.95/);
   });
 
   await check('a hidden post can be opened without leaving the page', async () => {
@@ -400,6 +403,41 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await x.waitForSelector('#composer textarea');
     assert.equal(await visible(x, '#normal article'), true);
 
+    // The Writer level: home is the box, a click makes it full screen, closing it brings the box back.
+    await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
+    await x.goto('https://x.com/home');
+    await set({ hide: { feed: true } });
+    for (const s of ['#feed', '#normal article', '[role=tablist]', '#wtf']) assert.equal(await visible(x, s), false, s);
+    for (const s of ['#inline', '#nav a[href="/home"]']) assert.equal(await visible(x, s), true, s);
+    await x.waitForTimeout(1500);
+    assert.equal(await x.locator('xhale-card, xhale-pill').count(), 0, 'nothing to time');
+    await shot(x, 'x-writer');
+    await x.evaluate(() => (window.same = true));
+    await x.click('#inline');
+    await x.waitForSelector('#composer textarea');
+    await settle(x);
+    assert.equal(await x.evaluate(() => window.same), true, 'without loading the page again');
+    assert.equal(await visible(x, '#inline'), false);
+    assert.equal(await visible(x, '#nav a[href="/home"]'), false, 'full screen');
+    await x.click('#post');
+    await settle(x);
+    assert.equal(await visible(x, '#toast'), true);
+    assert.equal(await visible(x, '#inline'), true, 'back to the box, without a card');
+    assert.equal(await visible(x, '#normal article'), false);
+    assert.equal(await counted(), 0);
+    await x.focus('#inline');
+    await x.keyboard.type('Half a thought');
+    await x.click('#inline-post');
+    assert.equal(await x.evaluate(() => window.inlinePosted), 'Half a thought', 'what is typed in the small box is not lost');
+    await x.goto('https://x.com/notifications');
+    await settle(x);
+    assert.equal(await x.textContent('xhale-card h2'), 'Quick look?', 'other pages are still timed');
+    await x.goto('https://x.com/home');
+    await settle(x);
+    await set({ hide: { feed: false }, look: 0 });
+    assert.equal(await visible(x, '#normal article'), true, 'the feed comes back at once');
+    assert.ok((await x.locator('#feed').boundingBox()).height > 300);
+
     // From the popup, also with Xhale switched off.
     await set({ on: false });
     const p = await ctx.newPage();
@@ -454,7 +492,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     assert.equal(await faceInTile(p, '.face'), true);
     assert.match(await p.textContent('#time'), /30 min/);
     const rows = () => p.locator('#quick label:visible').count();
-    assert.equal(await rows(), 5);
+    assert.equal(await rows(), 6);
     assert.match(await p.textContent('#when'), /^On until/);
     await p.click('#hand');
     await p.waitForFunction(() => document.querySelector('#hand').textContent === 'Turn on now');

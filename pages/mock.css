@@ -67,6 +67,15 @@
 .mock section p { margin: 0 0 .7em; }
 .mock section p > * { display: block; font-size: .95em; }
 
+/* The Writer level: only the box. */
+.mock .box { display: none; }
+.mock.writer main > :not(.box), .mock.writer .find { display: none; }
+.mock.writer .box { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .8em; padding: 9em 1.3em 0; }
+.mock.writer :is(main, nav, aside) { border-color: transparent; }
+.mock .box .av { background: #32beff; }
+.mock .box p { margin: 0; font-size: 1.25em; color: var(--soft); }
+.mock .box b { background: var(--ink); color: var(--bg); border-radius: 9em; padding: .5em 1.1em; }
+
 .mock .dock { position: absolute; right: 1.2em; bottom: 1.2em; display: grid; gap: .6em; }
 .mock .dock span { width: 2.9em; height: 2.9em; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 .3em 1em #0f1a2222; display: grid; place-items: center; }
 

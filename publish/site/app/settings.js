@@ -16,6 +16,7 @@ Xhale.GROUPS = [
       { id: 'forYou', name: 'The For you tab', note: 'Home opens on Following.' },
       { id: 'counts', name: 'Likes and repost counts', note: 'The buttons stay, the numbers go.' },
       { id: 'views', name: 'View counts', note: 'On posts and in replies.' },
+      { id: 'feed', name: 'The whole feed', note: 'Home is just the box to post in. Click it to write full screen.' },
     ],
   },
   {
@@ -48,11 +49,13 @@ Xhale.ITEMS = Xhale.GROUPS.flatMap((g) => g.items);
 const JUNK = ['ads', 'grok', 'premium'];
 const CALM = [...JUNK, 'autoplay', 'bait', 'ai', 'news', 'trends', 'suggestions', 'footer', 'chatButton', 'navFollow', 'navCalls', 'navStudio', 'navArticles'];
 const QUIET = [...CALM, 'reposts', 'forYou', 'counts', 'views', 'badges', 'navExplore'];
+const WRITER = [...QUIET, 'feed'];
 
 Xhale.PRESETS = [
   { id: 'junk', name: 'Just the junk', note: 'Ads, Grok and Premium prompts go. The rest is X as you know it.', hide: JUNK },
   { id: 'calm', name: 'Calm', note: 'Also stops autoplay and clears bait, AI-made posts, trends, suggestions and the menu items few people use.', hide: CALM },
   { id: 'quiet', name: 'Very quiet', note: 'Only people you follow. No numbers, no reposts, no badges.', hide: QUIET },
+  { id: 'writer', name: 'Writer', note: 'No feed. X opens on just the box to post in, and a click makes it full screen.', hide: WRITER },
 ];
 
 Xhale.hideMap = (ids) => Object.fromEntries(Xhale.ITEMS.map((i) => [i.id, ids.includes(i.id)]));
@@ -60,7 +63,7 @@ Xhale.hideMap = (ids) => Object.fromEntries(Xhale.ITEMS.map((i) => [i.id, ids.in
 Xhale.DEFAULTS = {
   on: true,
   setupDone: false,
-  logo: 'x', // x | xhale | none
+  logo: 'x', // x | bird | xhale | none
   tabIcon: true,
   hide: Xhale.hideMap(CALM),
   words: [],
@@ -70,8 +73,7 @@ Xhale.DEFAULTS = {
   schedule: { on: true, from: '09:00', to: '18:00', days: [1, 2, 3, 4, 5], junk: true }, // when Xhale is on, 0 = Sunday. junk: hide it at any hour
 };
 
-// Picks from older versions: our mark had other names, and the bird is gone.
-const OLD_LOGOS = { sleepy: 'xhale', calm: 'xhale', bird: 'x' };
+const OLD_LOGOS = { sleepy: 'xhale', calm: 'xhale' }; // names our mark had before
 
 Xhale.withDefaults = (stored = {}) => ({
   ...Xhale.DEFAULTS,

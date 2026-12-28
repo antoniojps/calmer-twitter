@@ -1,11 +1,15 @@
 // Logos that can take the place of the X. All drawn on a 24x24 grid.
 globalThis.Xhale = globalThis.Xhale || {};
 
+Xhale.BLUE = '#1d9bf0';
 Xhale.INK = '#0c0c10';
 Xhale.PINK = '#ff3385';
 Xhale.SKY = '#32beff';
 
 Xhale.LOGOS = {
+  // The classic Twitter bird. A trademark of X Corp., see README before publishing.
+  bird: () =>
+    `<path fill="${Xhale.BLUE}" d="M23.95 4.57a10 10 0 0 1-2.82.77 4.96 4.96 0 0 0 2.16-2.72c-.95.56-2 .96-3.13 1.19a4.92 4.92 0 0 0-8.38 4.48C7.69 8.1 4.07 6.13 1.64 3.16a4.82 4.82 0 0 0-.67 2.48c0 1.7.87 3.21 2.19 4.09a4.9 4.9 0 0 1-2.23-.62v.06a4.92 4.92 0 0 0 3.95 4.83 5 5 0 0 1-2.21.09 4.94 4.94 0 0 0 4.6 3.42A9.87 9.87 0 0 1 0 19.54a14 14 0 0 0 7.56 2.21c9.05 0 14-7.5 14-13.99 0-.21 0-.42-.02-.63A9.94 9.94 0 0 0 24 4.59z"/>`,
   // Our own mark, on its own tile so it works on light and dark pages.
   xhale: () => `<rect width="24" height="24" rx="5.5" fill="${Xhale.SKY}"/><g transform="translate(12 12) scale(.93) translate(-12 -12)">${Xhale.face()}</g>`,
 };

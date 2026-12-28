@@ -71,6 +71,7 @@ globalThis.Xhale = globalThis.Xhale || {};
 </nav>
 <main>
   <header><div data-part="forYou"><b>For you</b></div><div class="following"><b>Following</b></div></header>
+  <div class="box"><div class="av"></div><p>What’s happening?</p><b>Post</b></div>
   ${POSTS.map(post).join('')}
 </main>
 <aside>
@@ -91,6 +92,7 @@ globalThis.Xhale = globalThis.Xhale || {};
     return (s) => {
       for (const part of el.querySelectorAll('[data-part]')) part.classList.toggle('gone', s.on && s.hide[part.dataset.part]);
       for (const note of el.querySelectorAll('[data-note]')) note.classList.toggle('gone', !(s.on && s.notes && s.hide[note.dataset.note]));
+      el.classList.toggle('writer', Boolean(s.on && s.hide.feed));
       el.classList.toggle('still', Boolean(s.on && s.hide.autoplay));
       el.querySelector('.following').classList.toggle('active', s.on && s.hide.forYou);
       const next = s.on ? s.logo : 'x';

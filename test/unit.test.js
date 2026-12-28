@@ -37,7 +37,9 @@ test('presets are recognised, and stored settings gain new defaults', () => {
   for (const p of Xhale.PRESETS) assert.equal(Xhale.presetOf({ hide: Xhale.hideMap(p.hide) }), p.id);
   const s = Xhale.withDefaults({ logo: 'x', hide: { ads: false } });
   for (const old of ['sleepy', 'calm']) assert.equal(Xhale.withDefaults({ logo: old }).logo, 'xhale', 'the logo that was renamed');
-  assert.equal(Xhale.withDefaults({ logo: 'bird' }).logo, 'x', 'the bird is gone, so the X comes back');
+  assert.equal(Xhale.withDefaults({ logo: 'bird' }).logo, 'bird');
+  assert.equal(s.hide.feed, false, 'nobody loses the feed without asking');
+  assert.equal(Xhale.presetOf({ hide: Xhale.hideMap(Xhale.PRESETS[3].hide) }), 'writer');
   assert.equal(s.hide.ads, false);
   assert.equal(s.hide.grok, true);
   assert.deepEqual(Xhale.parseWords('a, b\n b,, '), ['a', 'b']);
@@ -97,7 +99,7 @@ test('visit: asks, runs, ends, and starts over after a break', () => {
 
 test('every option does something, and off means no css at all', () => {
   const none = Xhale.hideMap([]);
-  const byScript = ['autoplay', 'bait', 'ai', 'reposts'];
+  const byScript = ['autoplay', 'bait', 'ai', 'reposts', 'feed'];
   const base = Xhale.buildCss({ ...Xhale.DEFAULTS, hide: none });
   for (const i of Xhale.ITEMS) {
     if (byScript.includes(i.id)) continue;

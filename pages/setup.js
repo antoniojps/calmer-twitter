@@ -1,7 +1,7 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-const LOGOS = [['x', 'Keep the X'], ['xhale', 'The quiet X'], ['none', 'Nothing']];
+const LOGOS = [['x', 'Keep the X'], ['bird', 'The bird'], ['xhale', 'The quiet X'], ['none', 'Nothing']];
 const LOOKS = [['ask', 'Ask me'], ...Xhale.LOOKS.map((m) => [m, `${m} min`]), [0, 'No timer']];
 const LIMITS = [[0, 'Never'], [15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours']];
 

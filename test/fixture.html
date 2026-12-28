@@ -3,9 +3,10 @@
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><title>(3) Home / X</title><link rel="icon" href="data:image/png;base64,x"></head>
 <body style="margin:0;font:15px system-ui"><div style="display:grid;grid-template-columns:240px 560px 340px">
 <div><h1><a aria-label="X" href="/home" class="logo"><svg id="logo" viewBox="0 0 240 240" width="30" height="30"><rect width="240" height="240"/></svg></a></h1>
-<nav aria-label="Primary" id="nav"></nav></div>
+<nav aria-label="Primary" id="nav"></nav><a href="/compose/post" id="compose">Post</a></div>
 <main><header><div role="tablist">
 <button role="tab" aria-selected="true" data-pinned-timeline="for-you">For you</button><button role="tab" aria-selected="false" data-pinned-timeline="following">Following</button></div></header>
+<div data-media-upload-dropzone id="box"><form onsubmit="return false"><textarea id="inline" placeholder="What’s happening?"></textarea><button type="button" id="inline-post">Post</button></form></div>
 <ul id="feed" style="padding:0;list-style:none"></ul></main>
 <aside>
 <form role="search">search</form>
@@ -44,7 +45,10 @@ window.postOpened=0;document.getElementById('feed').addEventListener('click',()=
 document.querySelectorAll('[data-pinned-timeline]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-pinned-timeline]').forEach(x=>x.setAttribute('aria-selected',x===b)));
 
 // X puts its composer next to the page, and goes home when it closes.
-if(location.pathname==='/compose/post'){const c=document.createElement('div');c.id='composer';c.innerHTML='<div><div data-slot="xds-modal-backdrop" style="position:fixed;inset:0;background:#0003"></div></div><div data-slot="xds-modal-viewport" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center"><div role="dialog" data-composer data-slot="xds-modal-surface" style="position:relative;width:600px;padding:16px;background:#fff;box-shadow:0 0 20px #0005"><button id="close">x</button><textarea placeholder="What’s happening?"></textarea><button id="post">Post</button></div></div>';
-setTimeout(()=>{document.body.append(c);c.querySelector('textarea').focus()},300);
+const compose=(wait)=>{const c=document.createElement('div');c.id='composer';c.innerHTML='<div><div data-slot="xds-modal-backdrop" style="position:fixed;inset:0;background:#0003"></div></div><div data-slot="xds-modal-viewport" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center"><div role="dialog" data-composer data-slot="xds-modal-surface" style="position:relative;width:600px;padding:16px;background:#fff;box-shadow:0 0 20px #0005"><button id="close">x</button><textarea placeholder="What’s happening?"></textarea><button id="post">Post</button></div></div>';
+setTimeout(()=>{document.body.append(c);c.querySelector('textarea').focus()},wait);
 const end=()=>{c.remove();history.pushState({},'','/home')};c.querySelector('#close').onclick=end;c.querySelector('#post').onclick=()=>{end();const t=document.createElement('div');t.id='toast';t.textContent='Your post was sent';document.body.append(t)}}
+if(location.pathname==='/compose/post')compose(300);
+document.getElementById('compose').onclick=e=>{e.preventDefault();history.pushState({},'','/compose/post');compose(50)};
+document.getElementById('inline-post').onclick=()=>window.inlinePosted=document.getElementById('inline').value;
 </script></body></html>

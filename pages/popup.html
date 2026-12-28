@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Xhale</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { width: 320px; padding: 8px 20px 16px; }
+  .top { justify-content: flex-start; gap: 12px; }
+  .top b { flex: 1; font-size: 21px; font-weight: 750; letter-spacing: -.03em; }
+  .face { width: 44px; height: 44px; }
+  .top { border-bottom: 1px solid var(--line); }
+  #today { cursor: default; padding: 14px 0 6px; color: var(--soft); }
+  #left { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .row { padding: 9px 0; }
+  #panel { transition: opacity .2s; }
+  #panel[inert] { opacity: .4; }
+  #plan { cursor: default; gap: 12px; }
+  #hand { flex: none; padding: 8px 14px; border-radius: 99px; background: var(--hover); font-weight: 600; font-size: 14px; }
+  #all { width: 100%; margin-top: 10px; padding: 12px; border-radius: 99px; background: var(--hover); font-weight: 600; }
+  :is(#hand, #all):hover { background: var(--pick); }
+</style>
+</head>
+<body hidden>
+<label class="row top"><span class="face"></span><b>Xhale</b><input type="checkbox" class="switch" id="on" aria-label="Xhale is on"></label>
+<div class="row" id="today"><span id="time"></span><b id="left"></b></div>
+<div id="panel">
+<div class="row" id="plan"><small id="when"></small><button id="hand"></button></div>
+<div id="quick"></div>
+</div>
+<button id="all">All settings</button>
+<script src="../src/settings.js"></script>
+<script src="../src/logos.js"></script>
+<script src="../src/schedule.js"></script>
+<script src="../src/visit.js"></script>
+<script src="../src/card.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

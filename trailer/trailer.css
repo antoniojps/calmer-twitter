@@ -1,0 +1,52 @@
+:root { color-scheme: light; --panel: #fff; --ink: #0c0c10; --soft: #5b606c; --line: #e2e5ea; --sky: #32beff; --pink: #ff3385; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+*, *::before, *::after { transition: none !important; animation: none !important; }
+body > * { position: absolute; }
+.bg { inset: 0; }
+#day { background: var(--sky); }
+#night, #dark { background: var(--ink); }
+
+/* Every line of text. The look comes from the scene it is in. */
+#words { inset: 0; }
+#words p { position: absolute; margin: 0; font-weight: 780; letter-spacing: -.05em; line-height: .96; word-spacing: .07em; white-space: pre; }
+#words p span { display: inline-block; white-space: pre; }
+.mid { left: 0; right: 0; text-align: center; }
+.white { color: #fff; }
+.dim { color: #8d93a0; }
+.pill { left: 50%; background: #fff; color: var(--ink); padding: 26px 46px 30px; border-radius: 99px; }
+
+#feeds { inset: 0; overflow: hidden; }
+#feeds .col { position: absolute; top: 0; width: 460px; display: block; container-type: normal; overflow: visible; background: none; --bg: #0c0c10; --ink: #eef1f5; --soft: #8d93a0; --line: #2a2d36; --card: #16181f; }
+#feeds .fold { font-size: 21px; display: block; padding: 0 0 18px; }
+#feeds article { border: 1px solid var(--line); border-radius: 22px; background: #121318; }
+#racing { left: 50%; top: 430px; padding: 22px 64px 30px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 170px; line-height: 1; font-weight: 780; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+
+#tile { background: var(--sky); }
+#face { left: 0; top: 0; width: 1000px; height: 1000px; transform-origin: 0 0; overflow: visible; }
+
+#mock { left: 730px; top: 96px; width: 1120px; height: 1080px; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 1px #0c0c1014, 0 30px 90px #0c0c1026; transform-origin: 60% 40%; }
+#mock header { position: relative; z-index: 2; background: var(--bg); }
+#mock main { overflow: hidden; }
+#mock main > .fold { transform: translateY(var(--y, 0)); }
+#mock [data-part]:not(.fold) { max-width: none; white-space: nowrap; }
+
+#dial { left: 100px; top: 700px; width: 470px; height: 60px; }
+.track { position: absolute; left: 0; right: 0; top: 22px; height: 16px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.fill { height: 100%; background: var(--pink); }
+.knob { position: absolute; top: 0; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; background: #fff; border: 15px solid var(--pink); }
+.now { position: absolute; top: 92px; left: 0; font-size: 44px; font-weight: 600; letter-spacing: -.03em; color: var(--soft); white-space: nowrap; }
+#clock { left: 100px; top: 640px; width: 470px; }
+#clock b { font-size: 110px; font-weight: 780; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+#clock div { height: 16px; margin-top: 26px; border-radius: 9px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
+#clock i { display: block; height: 100%; background: currentColor; }
+#cursor { width: 54px; height: 54px; left: 0; top: 0; filter: drop-shadow(0 4px 8px #0c0c1055); }
+
+/* The real card and countdown from src/card.js, over the page. */
+#over { position: absolute; inset: 0; overflow: hidden; border-radius: 24px 24px 0 0; --zoom: 1.75; --up: 80px; }
+
+#term { left: 850px; top: 300px; width: 960px; height: 440px; border-radius: 26px; background: #17181f; box-shadow: 0 0 0 1.5px #ffffff1f, 0 40px 120px #0009; padding: 0 52px; color: #eef1f5; font: 500 38px/1 ui-monospace, "SF Mono", Menlo, monospace; }
+#term header { display: flex; gap: 14px; padding: 30px 0 52px; margin-left: -20px; }
+#term header i { width: 20px; height: 20px; border-radius: 50%; background: #ffffff26; }
+#term p { margin: 0 0 40px; white-space: pre; }
+#term b { color: var(--sky); }
+#when { color: #8d93a0; }

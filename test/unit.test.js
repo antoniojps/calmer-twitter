@@ -1,0 +1,107 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+for (const f of ['settings', 'logos', 'labels', 'bait', 'rules', 'schedule', 'visit']) require(`../src/${f}.js`);
+
+test('bait: catches trades and stacked hooks', () => {
+  for (const text of [
+    'Comment “GUIDE” and I’ll DM you the full playbook',
+    "I built a system that prints money.\n\nReply SYSTEM and I'll send it over (must be following)",
+    'Like + RT and I will send you the PDF',
+    'RT if you agree',
+    'GIVEAWAY! Winning is easy:\n- Follow me\n- Repost this',
+    '10 AI tools that feel illegal to know.\n\nBookmark this.',
+    'Nobody is talking about this. Read that again.',
+  ]) assert.equal(Xhale.isBait(text), true, text);
+});
+
+test('bait: leaves normal posts alone', () => {
+  for (const text of [
+    'Finally fixed the squeaky door. It took four years and one drop of oil.',
+    'I would like to comment on the new API: the docs are great.',
+    'We just shipped 3 tools for your team, changelog below',
+    'bookmark this one, great read on type systems',
+    'I like and follow a lot of small blogs. RSS is free and it works.',
+    'If you reply to my email I will read it tomorrow',
+    '',
+  ]) assert.equal(Xhale.isBait(text), false, text);
+});
+
+test('words: whole words, any language, symbols and handles', () => {
+  const m = Xhale.wordMatcher(['ai', 'hot take', '@chad', 'c++', 'ação']);
+  for (const t of ['AI is here', 'my Hot Take:', 'by @chad today', 'I love C++', 'pura ação.']) assert.ok(m.test(t), t);
+  for (const t of ['she said hi', '@chadwick', 'hot takes', 'reação']) assert.ok(!m.test(t), t);
+  assert.equal(Xhale.wordMatcher([]), null);
+});
+
+test('presets are recognised, and stored settings gain new defaults', () => {
+  for (const p of Xhale.PRESETS) assert.equal(Xhale.presetOf({ hide: Xhale.hideMap(p.hide) }), p.id);
+  const s = Xhale.withDefaults({ logo: 'x', hide: { ads: false } });
+  for (const old of ['sleepy', 'calm']) assert.equal(Xhale.withDefaults({ logo: old }).logo, 'xhale', 'the logo that was renamed');
+  assert.equal(Xhale.withDefaults({ logo: 'bird' }).logo, 'x', 'the bird is gone, so the X comes back');
+  assert.equal(s.hide.ads, false);
+  assert.equal(s.hide.grok, true);
+  assert.deepEqual(Xhale.parseWords('a, b\n b,, '), ['a', 'b']);
+});
+
+test('schedule: hours, days and nights', () => {
+  const at = (day, time) => new Date(`2027-01-${day}T${time}`).getTime(); // the 4th is a Monday
+  const state = (now, schedule, hand) => Xhale.scheduleState(Xhale.withDefaults({ schedule }), hand, now);
+  assert.deepEqual(state(at('04', '08:59')), { on: false, until: at('04', '09:00'), byHand: false });
+  assert.deepEqual(state(at('04', '09:00')), { on: true, until: at('04', '18:00'), byHand: false });
+  assert.deepEqual(state(at('01', '18:00')), { on: false, until: at('04', '09:00'), byHand: false }, 'Friday evening to Monday');
+  assert.deepEqual(state(at('03', '12:00'), { on: false }), { on: true, until: null, byHand: false }, 'no schedule means always on');
+  assert.deepEqual(state(at('04', '12:00'), { days: [] }), { on: false, until: null, byHand: false });
+
+  const night = { from: '22:00', to: '06:00', days: [1] };
+  assert.equal(state(at('05', '05:00'), night).until, at('05', '06:00'), 'Monday night runs into Tuesday');
+  assert.equal(state(at('04', '05:00'), night).on, false, 'Sunday night is off');
+  assert.equal(state(at('05', '00:30'), { from: '00:00', to: '00:00', days: [2, 3] }).until, at('07', '00:00'), 'days that touch count as one');
+
+  const off = { on: false, until: at('04', '18:00') };
+  assert.deepEqual(state(at('04', '12:00'), {}, off), { on: false, until: at('05', '09:00'), byHand: true }, 'off for today');
+  assert.equal(state(at('05', '09:00'), {}, off).on, true, 'back the next day');
+  const on = { on: true, until: at('05', '00:00') };
+  assert.deepEqual(state(at('04', '20:00'), {}, on), { on: true, until: at('05', '00:00'), byHand: true });
+});
+
+test('schedule: outside the hours only the junk you picked goes', () => {
+  const s = Xhale.withDefaults({ hide: { grok: false, trends: true }, words: ['crypto'], limit: 30, look: 5, logo: 'xhale' });
+  assert.equal(Xhale.scheduled(s, { on: true }), s);
+  const after = Xhale.scheduled(s, { on: false });
+  assert.deepEqual(Object.keys(after.hide).filter((id) => after.hide[id]), ['ads', 'premium']);
+  assert.deepEqual([after.words, after.limit, after.look, after.logo, after.on], [[], 0, 0, 'xhale', true]);
+  const all = Xhale.scheduled({ ...s, schedule: { ...s.schedule, junk: false } }, { on: false });
+  assert.equal(Object.values(all.hide).some(Boolean), false);
+  assert.equal(s.hide.trends, true, 'your own choices stay as they were');
+});
+
+test('visit: asks, runs, ends, and starts over after a break', () => {
+  const now = Date.now();
+  const first = Xhale.visitNow(undefined, now);
+  assert.equal(Xhale.visitStage(first, 'ask'), 'ask');
+  assert.equal(Xhale.visitStage(first, 0), null, 'no timer');
+  assert.equal(Xhale.visitStage(first, 5), 'running', 'a fixed time needs no question');
+  assert.equal(Xhale.visitLeft(first, 5), 300);
+
+  const two = { plan: 2, used: 119, seen: now };
+  assert.equal(Xhale.visitStage(two, 'ask'), 'running');
+  assert.equal(Xhale.visitLeft(two, 'ask'), 1);
+  assert.equal(Xhale.visitStage({ ...two, used: 120 }, 'ask'), 'up');
+  assert.equal(Xhale.visitStage({ ...two, used: 120 }, 0), null, 'switched off half way');
+  assert.equal(Xhale.visitStage({ ...two, plan: 0 }, 5), null, 'staying');
+
+  const done = { ...two, used: 120 };
+  assert.equal(Xhale.visitNow(done, now + Xhale.AWAY - 1), done, 'back too soon: still up');
+  assert.equal(Xhale.visitStage(Xhale.visitNow(done, now + Xhale.AWAY), 'ask'), 'ask');
+});
+
+test('every option does something, and off means no css at all', () => {
+  const none = Xhale.hideMap([]);
+  const byScript = ['autoplay', 'bait', 'ai', 'reposts'];
+  const base = Xhale.buildCss({ ...Xhale.DEFAULTS, hide: none });
+  for (const i of Xhale.ITEMS) {
+    if (byScript.includes(i.id)) continue;
+    assert.notEqual(Xhale.buildCss({ ...Xhale.DEFAULTS, hide: { ...none, [i.id]: true } }), base, i.id);
+  }
+  assert.equal(Xhale.buildCss({ ...Xhale.DEFAULTS, on: false }), '');
+});

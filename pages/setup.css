@@ -1,0 +1,89 @@
+body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); height: 100dvh; overflow: hidden; }
+.panel { display: flex; flex-direction: column; justify-content: center; min-height: 0; width: 100%; max-width: 580px; justify-self: center; }
+form { flex: 0 1 760px; min-height: 0; display: flex; flex-direction: column; }
+section[data-step] { flex: 1; min-height: 0; overflow-y: auto; padding: 56px 48px 24px; display: none; animation: in .4s cubic-bezier(.2, .8, .2, 1); }
+section.now { display: block; }
+/* The first and last screens are one short thought, so their button sits right under it. */
+form:has(> :is([data-step="hello"], [data-step="done"]).now) { flex: none; }
+:is([data-step="hello"], [data-step="done"]).now ~ footer, .settings footer { border-color: transparent; }
+@keyframes in { from { opacity: 0; translate: 0 10px; } }
+
+h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.04em; font-weight: 800; margin: 0 0 10px; text-wrap: balance; }
+[data-step="hello"] h1, [data-step="done"] h1 { font-size: 68px; }
+section .face { width: 112px; height: 112px; margin-bottom: 28px; }
+h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
+.lead { color: var(--soft); font-size: 18px; margin: 0 0 24px; max-width: 36ch; text-wrap: pretty; }
+
+.logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.pick { position: relative; display: block; border: 1.5px solid var(--line); border-radius: 16px; cursor: pointer; transition: background .2s, border-color .2s; }
+.pick:hover { background: var(--hover); }
+.pick:has(:checked) { border-color: var(--main); background: var(--pick); }
+.pick:has(:focus-visible) { outline: 3px solid var(--main); outline-offset: 2px; }
+.pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.logos .pick { padding: 16px 6px 12px; text-align: center; font-size: 14px; }
+.logos svg { width: 32px; height: 32px; display: block; margin: 0 auto 10px; }
+.levels { display: grid; gap: 12px; }
+.levels .pick { padding: 16px 18px; }
+.levels b { font-size: 19px; }
+
+.list .row { border-bottom: 1px solid var(--line); }
+.list .row:last-child { border: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chips .pick { border-radius: 99px; padding: 8px 15px; font-weight: 500; }
+.field { display: block; }
+#hours { transition: opacity .2s; }
+#hours[inert] { opacity: .4; }
+.plan { margin: 10px 0 8px; padding: 6px 18px 16px; border: 1.5px solid var(--line); border-radius: 18px; }
+.plan > label { display: flex; align-items: center; gap: 12px; padding: 10px 0; position: relative; }
+.plan .from { border-bottom: 1px solid var(--line); }
+/* Two dots joined by a line: a stretch of time. */
+.plan > label::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--pink); background: var(--pink); }
+.plan .to::before { background: var(--panel); }
+.plan .to::after { content: ''; position: absolute; left: 5.5px; bottom: calc(50% + 9px); height: calc(100% - 17px); border-left: 2px dotted var(--pink); }
+.plan select { margin-left: auto; padding: 8px 10px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; border: 0; border-radius: 10px; background: var(--hover); font-variant-numeric: tabular-nums; }
+#days { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 0; }
+#days .pick { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; }
+#days .pick:has(:checked) { background: var(--main); border-color: var(--main); color: var(--on-main); }
+.dots { display: flex; gap: 6px; list-style: none; margin: 0 48px; padding: 0; }
+.dots li { flex: 1; height: 4px; border-radius: 9px; background: var(--line); transition: background .3s; }
+.dots .past { background: var(--pink); }
+.dots ~ form section[data-step] { padding-top: 40px; }
+textarea { display: block; width: 100%; margin: 8px 0 6px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: transparent; resize: vertical; }
+textarea::placeholder { color: var(--soft); }
+
+footer { display: flex; align-items: center; gap: 8px; margin: 0 48px; padding: 20px 0 28px; border-top: 1px solid var(--line); }
+footer button { border-radius: 99px; padding: 16px 22px; font-weight: 600; font-size: 17px; line-height: 1.2; }
+footer .main { background: var(--main); color: var(--on-main); min-width: 148px; }
+footer .main:hover { background: color-mix(in srgb, var(--main) 86%, var(--panel)); }
+footer .ghost { color: var(--soft); padding-inline: 14px; }
+footer .ghost:hover { color: var(--ink); background: var(--hover); }
+#back { order: 1; }
+#saved { order: 2; margin-left: auto; color: var(--soft); font-size: 14px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 20px 36px 0; }
+.tabs button { padding: 8px 11px; border-radius: 99px; font-weight: 500; font-size: 15px; color: var(--soft); white-space: nowrap; }
+.tabs button:hover { color: var(--ink); background: var(--hover); }
+.tabs [aria-current] { color: var(--ink); background: var(--pick); }
+.settings section[data-step] { padding-top: 32px; }
+
+/* A small picture off to the side. It stays faded and only comes forward when a choice changes it. */
+.stage { min-width: 0; overflow: hidden; display: grid; align-items: center; padding: 0 5vw 0 1vw; }
+#mock { width: 100%; height: min(64vh, 620px); border-radius: 14px; box-shadow: 0 0 0 1px var(--line); opacity: .5; filter: saturate(.35); transition: opacity .9s, filter .9s; }
+#caption { margin: 14px 0 0; min-height: 1.45em; text-align: center; color: var(--soft); font-size: 15px; }
+/* The card or countdown, over the picture. */
+.stage > div { position: relative; }
+#over { position: absolute; inset: 0; height: min(64vh, 620px); border-radius: 14px; overflow: hidden; pointer-events: none; opacity: .5; transition: opacity .9s; --zoom: .72; }
+.awake #over { opacity: 1; transition-duration: .2s; }
+.awake #mock { opacity: 1; filter: none; transition-duration: .2s; }
+
+@media (max-width: 860px) {
+  body { grid-template: minmax(0, 1fr) 24dvh / minmax(0, 1fr); }
+  section[data-step] { padding: 36px 24px 16px; }
+  footer { margin: 0 24px; padding: 14px 0 18px; }
+  .tabs { padding-inline: 16px; }
+  .dots { margin: 20px 24px 0; }
+  .stage { padding: 0 24px; align-items: start; }
+  #mock { height: 100vh; border-radius: 14px 14px 0 0; }
+  #over { height: 24dvh; --zoom: .5; }
+  h1, [data-step="hello"] h1, [data-step="done"] h1 { font-size: 36px; }
+}

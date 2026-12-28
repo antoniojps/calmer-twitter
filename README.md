@@ -1,0 +1,60 @@
+# Xhale
+
+X (Twitter) for ADHD brains. A Chrome extension that asks how long you want when you open X, tells you when that's up, and keeps the feed quiet during your work hours. Inspired by [Larry](https://github.com/dunkedtoast/larry), which does this for Android. No code is shared with it.
+
+## Try it
+
+1. Open `chrome://extensions` and switch on **Developer mode**.
+2. Click **Load unpacked** and pick this folder.
+3. The setup opens by itself. Later, click the Xhale icon for quick switches or all settings.
+
+## What it does
+
+- Asks "Quick look?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next look is a new one.
+- Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
+- Hides ads, Grok, Premium prompts, engagement bait, posts labelled "Made with AI", reposts, the For you tab, like and view counts
+- Stops videos and GIFs from playing until you press play
+- Hides Today's News, trends, Who to follow, footer, floating chat, unread badges and menu items you don't use
+- Hides posts with words you choose
+- Tells you when you have been on X for as long as you wanted today, if you set a daily limit
+- Swaps the X for Xhale's own quiet X, or nothing, if you want
+
+It asks for one permission, storage. Settings sync with your Chrome profile. Nothing is sent anywhere.
+
+## How it works
+
+| File | Job |
+| --- | --- |
+| `src/settings.js` | The list of options, presets and defaults. Add an option here first. |
+| `src/rules.js` | Turns settings into one stylesheet |
+| `src/content.js` | Hides posts that have to be read first, fixes tab, title and icon |
+| `src/autoplay.js` | Runs inside the page and refuses `play()` calls that no click asked for |
+| `src/bait.js` | Guesses engagement bait (English only) and matches muted words |
+| `src/labels.js` | X's own words for "Ad" and "Made with AI" in all its languages |
+| `src/schedule.js` | Works out from the clock whether Xhale is on, and what stays hidden when it is not |
+| `src/visit.js` | The sums for one quick look: how long you said, how much is gone |
+| `src/timer.js` | Counts time per look and per day, and covers the page when either is up |
+| `src/card.js` | Draws that card and the countdown. Setup and the trailer use the same one |
+| `src/background.js` | Opens setup after install, closes the tab for "Leave X" |
+| `pages/` | Setup, popup and the fake X used as a live preview |
+| `brand/` | The logo as SVG, and the sketches it was picked from |
+| `publish/` | Everything the store and the website need, see its README. `scripts/release.js` fills it |
+| `trailer/` | The announcement video, `trailer/index.html?play` to watch it in a browser. The name in it is `BRAND` in `trailer.js` |
+
+X rebuilt its web app in 2026 and the old `data-testid` names are gone. The rules use links, icon names and data attributes instead. X also serves more than one version of the feed, so test on a real account after changes. Hidden posts shrink to 1px on purpose: X's feed ignores rows of height 0 and would leave a hole.
+
+## Commands
+
+```
+npm i && npx playwright install chromium
+npm test                    # bait, words, settings, schedule, quick look
+npm run test:browser        # the real extension on a copy of X's markup
+npm run release             # refill publish/: zip, store text and images, website
+node trailer/render.js 60   # needs ffmpeg and python3 with numpy
+```
+
+## Before publishing
+
+The extension's own icon, an X with a finger on its lips, is an original drawing (`brand/`). X Corp.'s logos, the old bird included, are trademarks, so none is offered as a pick or used in the store images.
+
+Not affiliated with X Corp.

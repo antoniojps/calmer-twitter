@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xhale: Clean Twitter Feed &amp; Time Limit Extension for X</title>
+<meta name="description" content="Clean up your Twitter feed and set a time limit on X. A Chrome extension that hides ads, Grok, trends and the For you tab, with a focus mode for work.">
+<link rel="canonical" href="https://xhale.antoniosantos.me/">
+<meta property="og:title" content="Xhale: X, for ADHD brains">
+<meta property="og:description" content="Say how long. See a calmer feed. Get out on time. A Chrome extension for X (Twitter).">
+<meta property="og:image" content="https://xhale.antoniosantos.me/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="X, for ADHD brains. An X with a finger on its lips.">
+<meta property="og:site_name" content="Xhale">
+<meta property="og:url" content="https://xhale.antoniosantos.me/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#32beff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" sizes="32x32">
+<link rel="stylesheet" href="app/mock.css">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Xhale",
+  "description": "Clean up your Twitter feed and set a time limit on X. A Chrome extension that hides ads, Grok, trends and the For you tab, with a focus mode for work.",
+  "url": "https://xhale.antoniosantos.me/",
+  "image": "https://xhale.antoniosantos.me/og.png",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": "Chrome",
+  "author": { "@type": "Person", "name": "António Santos", "url": "https://antoniosantos.me" }
+}
+</script>
+</head>
+<!-- Paste the Chrome Web Store link here once Xhale is approved. -->
+<body data-store="">
+
+<header class="bar">
+  <a class="brand" href="#top"><span class="face"></span>Xhale</a>
+  <a class="get">Coming soon to Chrome</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>X, for ADHD brains.</h1>
+    <p class="lead">Xhale is a Chrome extension that asks how long you want on X (Twitter), hides the noise, and tells you when time’s up.</p>
+    <p><a class="get big">Coming soon to Chrome</a></p>
+    <h2>A clean Twitter feed, as quiet as you like</h2>
+    <div class="levels" role="radiogroup" aria-label="How quiet should X be?"></div>
+    <div class="win" id="feed" data-nosnippet><div class="mock light"></div></div>
+  </section>
+
+  <section class="pink split">
+    <div>
+      <h2>Say how long.</h2>
+      <p class="lead">Set a time limit each time you open X (Twitter): 2, 5 or 10 minutes. When it’s up, Xhale steps in, and one click closes the tab.</p>
+      <p class="note">Go on, try it. The clock runs fast here.</p>
+    </div>
+    <div class="win" id="look" data-nosnippet>
+      <div class="mock light"></div>
+      <div class="over" inside></div>
+      <div class="closed" hidden><p></p><button type="button">Open X again</button></div>
+    </div>
+  </section>
+
+  <section class="hours">
+    <h2>Focus mode from nine to six.</h2>
+    <p class="lead">Xhale keeps to your work hours. After that, X is back to normal, just without the ads.</p>
+    <div class="clock"><span class="face"></span><div><b></b><p></p></div></div>
+    <input type="range" min="0" max="47" value="20" aria-label="Time of day">
+    <p class="note">Weekdays, unless you pick other days.</p>
+  </section>
+
+  <section class="list">
+    <h2>Hide ads, Grok and the rest</h2>
+    <p class="words">
+      <s>Ads</s> <s>Grok</s> <s>Premium prompts</s> <s>Autoplay</s> <s>Engagement bait</s> <s>AI-made posts</s> <s>Trends</s> <s>Today’s News</s> <s>Who to follow</s>
+      <span>Reposts</span> <span>The For you tab</span> <span>Like counts</span> <span>View counts</span> <span>Unread badges</span> <span>Any word you like</span>
+    </p>
+    <p class="lead">Crossed out means gone from the start. The rest is up to you.</p>
+  </section>
+
+  <section class="ink">
+    <h2>The whole thing in 36 seconds</h2>
+    <video controls playsinline preload="none" poster="trailer.jpg" width="1280" height="720" src="trailer.mp4" aria-label="Xhale trailer"></video>
+  </section>
+
+  <section class="facts">
+    <h2>It minds its own business too</h2>
+    <dl>
+      <div><dt>Nothing is sent to us</dt><dd>No account, no tracking, no server. Xhale does its work inside your browser.</dd></div>
+      <div><dt>One permission</dt><dd>Storage, to remember your settings. It runs on X and no other site.</dd></div>
+      <div><dt>Bait is a guess</dt><dd>It works on English posts. A short line shows where one was hidden, so you can open it.</dd></div>
+    </dl>
+  </section>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <div>
+      <h3>How do I remove Grok from X (Twitter)?</h3>
+      <p>Xhale hides it from the start: on posts, in the menu and the floating button. It takes Grok out of your sight. It doesn’t change Grok’s settings in your X account.</p>
+      <h3>Can I hide the For you tab?</h3>
+      <p>Yes. Pick it in setup, and X opens on Following, with only the people you follow.</p>
+      <h3>Can I set a time limit on Twitter?</h3>
+      <p>Two kinds. One for each visit, and one for the whole day if you want it. Time only counts while X is in front of you.</p>
+      <h3>Does it hide ads on X?</h3>
+      <p>Yes, promoted posts disappear from your feed. They can stay hidden outside your work hours too.</p>
+      <h3>Can it stop videos from playing by themselves?</h3>
+      <p>Yes. Videos and GIFs wait until you press play.</p>
+      <h3>How does it help with doomscrolling?</h3>
+      <p>You decide how long before you start, not in the middle of it. Then there’s less in the feed to pull you along, and something that speaks up when you’re done.</p>
+      <h3>Is it a treatment for ADHD?</h3>
+      <p>No. It’s made with ADHD brains in mind, but it’s a browser extension, not a medical product.</p>
+      <h3>Does it work on my phone?</h3>
+      <p>No, it’s for Chrome on a computer.</p>
+    </div>
+  </section>
+
+  <section class="finale">
+    <span class="face quiet"></span>
+    <h2>Quick looks that stay quick.</h2>
+    <p><a class="get big">Coming soon to Chrome</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://antoniosantos.me">António Santos</a></p>
+  <p><a href="privacy/">Privacy</a></p>
+  <p>Not affiliated with or endorsed by X Corp.</p>
+</footer>
+
+<script src="app/settings.js"></script><script src="app/logos.js"></script><script src="app/visit.js"></script><script src="app/card.js"></script><script src="app/mock.js"></script><script src="site.js"></script>
+</body>
+</html>

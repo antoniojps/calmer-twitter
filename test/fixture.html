@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Same structure as x.com in December 2026, cut down to what the extension looks at. -->
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>(3) Home / X</title><link rel="icon" href="data:image/png;base64,x"></head>
+<body style="margin:0;font:15px system-ui"><div style="display:grid;grid-template-columns:240px 560px 340px">
+<div><h1><a aria-label="X" href="/home" class="logo"><svg id="logo" viewBox="0 0 240 240" width="30" height="30"><rect width="240" height="240"/></svg></a></h1>
+<nav aria-label="Primary" id="nav"></nav></div>
+<main><header><div role="tablist">
+<button role="tab" aria-selected="true" data-pinned-timeline="for-you">For you</button><button role="tab" aria-selected="false" data-pinned-timeline="following">Following</button></div></header>
+<ul id="feed" style="padding:0;list-style:none"></ul></main>
+<aside>
+<form role="search">search</form>
+<section id="news"><h2>Today’s News</h2><a href="/i/trending/1">News</a></section>
+<section id="trends"><h2>What’s happening</h2><div><section><h2>Trending now</h2><a href="/search?q=a">a</a></section></div><a href="/explore">Show more</a></section>
+<section id="upsell"><h2>Subscribe to Premium</h2><a href="/i/premium_sign_up?referring_page=x">Subscribe</a></section>
+<section id="wtf"><h2>Who to follow</h2><div data-who-to-follow><a href="/a">a</a></div><a href="/i/connect_people">Show more</a></section>
+<nav aria-label="Footer" id="footer"><a href="https://x.com/tos">Terms</a></nav></aside></div>
+<div data-slot="xds-dock"><div data-slot="xds-dock-window" id="dock-grok"><button data-slot="xds-dock-launcher"><svg data-icon="icon-logo-grok"></svg>G</button></div><div data-slot="xds-dock-window" id="dock-chat"><button data-slot="xds-dock-launcher"><svg data-icon="icon-chat"></svg>C</button></div></div>
+<script>
+const nav=[['/home','Home'],['/explore','Explore'],['/notifications','Notifications'],['/i/connect_people','Follow'],['/i/chat','Chat'],['/i/calls','Calls'],['/i/grok','Grok'],['/i/premium','Subscription'],['/i/history','History'],['/i/jf/creators/studio','Creator Studio'],['/compose/articles','Articles'],['/me','Profile']];
+document.getElementById('nav').innerHTML=nav.map(([h,n])=>`<a href="${h}" style="display:block"><span><span class="relative"><svg data-icon="i" width="10" height="10"></svg><span class="pointer-events-none absolute badge">3</span></span><span data-label="${n}">${n}</span></span></a>`).join('');
+let n=100;
+window.addPost=(name,o)=>{const id=o.id||String(++n);const li=document.createElement('li');li.id=name;li.dataset.index=n;if(name!=='ad-from')li.dataset.key=(o.promo?'promoted-tweet-':'tweet-')+id;
+li.innerHTML=`<div role="article" tabindex="0" data-href="/u/status/${id}"><article role="none">${o.social?`<div id="r${id}-social"><svg data-icon="icon-repost-fill" width="9" height="9"></svg><span>${o.social}</span></div>`:''}
+<div id="r${id}-author"><a href="/u"><div dir="auto">Name</div></a><a href="/u"><span dir="ltr">${o.at||'@user'}</span></a></div>${o.label?`<span id="r${id}-social">${o.label}</span>`:''}
+<div dir="auto"><span id="r${id}-text"><span style="white-space:pre-wrap">${o.text}</span></span></div>${o.card?`<a href="#"><div>${o.card}</div></a>`:''}${o.ai?'<div><svg width="9" height="9"></svg><span>Made with AI</span></div>':''}
+<div role="group" id="r${id}-counts"><div data-engagement-action="like"><button><span class="x-engagement-pill"><svg width="9" height="9"></svg><span class="n">820</span></span></button></div><a class="v" href="/u/status/${id}/analytics">9K</a><button class="g"><svg data-icon="icon-logo-grok" width="9" height="9"></svg>g</button></div></article></div>`;
+document.getElementById('feed').append(li)};
+addPost('normal',{text:'Finally fixed the squeaky door.'});
+addPost('ad-key',{promo:1,text:'Buy this'});
+addPost('ad-label',{label:'Anúncio',text:'Buy that'});
+addPost('ad-from',{card:'Ad from vault.com',text:'Buy it all'});
+addPost('says-ad',{text:'Ad from vault.com'});
+addPost('bait',{text:'Comment “SLEEP” and I’ll DM you the playbook'});
+addPost('repost',{social:'Tom reposted',text:'Soup is wet salad'});
+addPost('ai',{ai:1,text:'She baked this'});
+addPost('muted',{text:'My hot take on crypto'});
+addPost('says-ai',{text:'Made with AI'});
+// Videos behave like X's player: play() muted when scrolled to, play() with sound on a click.
+window.addVideo=(name)=>{addPost(name,{text:'A clip'});const box=document.createElement('div');box.innerHTML='<div style="position:relative;width:320px"><video src="/clip.webm" muted loop playsinline style="display:block;width:320px;height:180px"></video><button class="play" style="position:absolute;left:140px;top:70px;width:40px;height:40px">Play</button></div>';
+const v=box.querySelector('video');box.querySelector('.play').onclick=e=>{e.stopPropagation();v.paused?v.play():v.pause()};document.getElementById(name).querySelector('article').append(box)};
+window.scrolledTo=(name)=>document.querySelector('#'+name+' video').play().then(()=>'playing',e=>e.name);
+addVideo('clip');addVideo('clip2');
+window.postOpened=0;document.getElementById('feed').addEventListener('click',()=>postOpened++);
+document.querySelectorAll('[data-pinned-timeline]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-pinned-timeline]').forEach(x=>x.setAttribute('aria-selected',x===b)));
+</script></body></html>

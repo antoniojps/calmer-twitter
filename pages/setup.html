@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xhale</title>
+<link rel="icon" href="../icons/32.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<div class="panel">
+  <nav class="tabs" aria-label="Settings" hidden></nav>
+  <ol class="dots" aria-hidden="true"></ol>
+  <form>
+    <section data-step="hello">
+      <div class="face" id="loud"></div>
+      <h1>X is a lot.</h1>
+      <p class="lead">Let’s turn it down. Pick what stays and what goes. It takes a minute.</p>
+    </section>
+
+    <section data-step="level" data-tab="Level">
+      <h1>How quiet?</h1>
+      <p class="lead">A starting point. You can change any of it next.</p>
+      <div class="levels" role="radiogroup" aria-label="How quiet"></div>
+    </section>
+
+    <section data-step="look" data-tab="Time">
+      <h1>Quick look?</h1>
+      <p class="lead">Say how long before you scroll. When it’s up, Xhale steps in.</p>
+      <h2 id="look-h">When I open X</h2>
+      <div class="chips" id="look" role="radiogroup" aria-labelledby="look-h"></div>
+      <small>Time only runs while X is in front. Away for 5 minutes, and the next look is a new one.</small>
+      <h2 id="limit-h">Over a whole day, tell me after</h2>
+      <div class="chips" id="limit" role="radiogroup" aria-labelledby="limit-h"></div>
+    </section>
+
+    <section data-step="hours" data-tab="Hours">
+      <h1>When?</h1>
+      <p class="lead">Xhale can keep to your work hours and leave X alone after that.</p>
+      <label class="row"><span><b>Only during these hours</b><small>Switch it off to keep Xhale on all the time.</small></span><input type="checkbox" class="switch" name="schedule" value="on"></label>
+      <div id="hours">
+        <div class="plan">
+          <label class="from"><b>From</b><select name="time" data-key="from"></select></label>
+          <label class="to"><b>To</b><select name="time" data-key="to"></select></label>
+          <div id="days" role="group" aria-label="Days"></div>
+        </div>
+        <label class="row"><span><b>Always hide the junk</b><small>Ads, Grok and Premium prompts stay gone at any hour.</small></span><input type="checkbox" class="switch" name="schedule" value="junk"></label>
+      </div>
+    </section>
+
+    <section data-step="feed" data-tab="Feed">
+      <h1>In your feed</h1>
+      <p class="lead">Switched on means hidden.</p>
+      <div class="list" data-group="feed"></div>
+    </section>
+
+    <section data-step="around" data-tab="Around it">
+      <h1>Around your feed</h1>
+      <p class="lead">Switched on means hidden.</p>
+      <div class="list" data-group="around"></div>
+      <h2 id="menu-h">Take out of the menu</h2>
+      <div class="chips" data-group="menu" role="group" aria-labelledby="menu-h"></div>
+    </section>
+
+    <section data-step="extras" data-tab="Words">
+      <h1>Words</h1>
+      <p class="lead">Optional.</p>
+      <label class="field"><b>Hide posts with these words</b>
+        <textarea name="words" rows="3" placeholder="crypto, hot take, @someone" spellcheck="false"></textarea>
+        <small>Split them with commas.</small>
+      </label>
+      <label class="row"><span><b>Leave a line where a post was hidden</b><small>For bait, AI and muted words, so you can open it if we got it wrong.</small></span><input type="checkbox" class="switch" name="notes"></label>
+    </section>
+
+    <section data-step="logo" data-tab="Logo">
+      <h1>One last thing</h1>
+      <p class="lead">The X in the corner can go quiet too.</p>
+      <div class="logos" role="radiogroup" aria-label="Logo"></div>
+      <label class="row" id="tab-icon"><span><b>Use it on the browser tab too</b></span><input type="checkbox" class="switch" name="tabIcon"></label>
+    </section>
+
+    <section data-step="done">
+      <div class="face quiet"></div>
+      <h1>Much better.</h1>
+      <p class="lead">Everything is saved. To change it later, click the Xhale icon in your browser bar.</p>
+      <p class="lead" id="when"></p>
+    </section>
+
+    <footer>
+      <button type="button" class="ghost" id="back">Back</button>
+      <button type="submit" class="main" id="next">Start</button>
+      <button type="button" class="ghost" id="skip">Skip, just make it calm</button>
+      <span id="saved" role="status"></span>
+    </footer>
+  </form>
+</div>
+<div class="stage"><div><div id="mock"></div><div id="over" inside></div><p id="caption" aria-hidden="true"></p></div></div>
+<script src="../src/settings.js"></script>
+<script src="../src/logos.js"></script>
+<script src="../src/schedule.js"></script>
+<script src="../src/visit.js"></script>
+<script src="../src/card.js"></script>
+<script src="mock.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

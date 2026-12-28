@@ -1,0 +1,31 @@
+# The rest of the store form
+
+## Store listing tab
+
+- **Category:** Workflow & Planning
+- **Language:** English
+- **Homepage URL:** https://xhale.antoniosantos.me
+- **Support URL:** https://antoniosantos.me
+- **Promo video:** the YouTube link, once `trailer/xhale.mp4` is up there
+
+## Privacy tab
+
+**Single purpose**
+
+> Makes X (Twitter) less distracting: hides the parts of the page the user picks and limits how long each visit lasts.
+
+**Why `storage`**
+
+> Saves the user's choices (what to hide, hours, time limits) and how long X was open today, so the timer and daily limit work.
+
+**Why it runs on x.com and twitter.com**
+
+> Xhale hides parts of these pages and shows its timer on them. It runs on no other site.
+
+**Remote code:** No. All the code is in the package.
+
+**Data use:** Xhale sends nothing to you or anyone else. It does keep time spent on X in the browser, so read how each box is worded before leaving it empty.
+
+**Privacy policy URL:** https://xhale.antoniosantos.me/privacy/
+
+If you add logging later, the PRIVATE part of the description, the privacy page, the landing page and this form all say nothing is sent. Change them before that version goes out.

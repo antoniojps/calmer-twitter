@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Xhale: Clean Feed & Focus Mode for X (Twitter)",
+  "short_name": "Xhale",
+  "version": "0.7.2",
+  "description": "Hide ads, Grok, trends and bait on X (Twitter), and set a time limit for each visit. A clean feed and focus mode for work hours.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_popup": "pages/popup.html",
+    "default_title": "Xhale",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "options_page": "pages/setup.html",
+  "background": { "service_worker": "src/background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/autoplay.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/settings.js", "src/logos.js", "src/labels.js", "src/bait.js", "src/rules.js", "src/schedule.js", "src/visit.js", "src/card.js", "src/timer.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

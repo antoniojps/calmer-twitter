@@ -1,0 +1,427 @@
+// Loads the real extension in Chromium against test/fixture.html served as x.com.
+// Needs `npm i` and `npx playwright install chromium`. Pass a folder to save screenshots there.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..');
+const shots = process.argv[2];
+
+// The checks come in parts that do not need each other, so they run side by side.
+const PARTS = ['page', 'video', 'limit', 'time'];
+const part = process.argv[3];
+if (!part) {
+  const { spawn } = require('child_process');
+  for (const name of PARTS)
+    spawn(process.execPath, [__filename, shots ?? '', name], { stdio: 'inherit' }).on('exit', (code) => (process.exitCode ||= code));
+  return;
+}
+
+const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
+
+(async () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'xhale-'));
+  const ctx = await chromium.launchPersistentContext(profile, {
+    channel: process.env.CHROME_PATH ? undefined : 'chromium',
+    executablePath: process.env.CHROME_PATH,
+    headless: true,
+    viewport: { width: 1440, height: 900 },
+    args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`],
+  });
+  ctx.setDefaultTimeout(8000);
+  const errors = [];
+  ctx.on('weberror', (e) => errors.push(e.error().message));
+  await ctx.route('https://x.com/**', (r) => r.fulfill({ contentType: 'text/html', body: fixture }));
+
+  await ctx.route('https://x.com/clip.webm', (r) => r.fulfill({ contentType: 'video/webm', path: path.join(__dirname, 'clip.webm') }));
+
+  let group = part; // the setup check runs in every part, the rest needs what it picks
+  const check = async (name, fn) => {
+    if (group !== part) return;
+    await fn();
+    console.log('ok  ', name);
+  };
+  const shot = (page, name) => shots && page.screenshot({ path: path.join(shots, `${name}.png`) });
+  const visible = (page, sel) => page.locator(sel).first().isVisible();
+  const settle = (page) => page.waitForTimeout(500);
+
+  // ---- First run -----------------------------------------------------------
+  const setup = ctx.pages().find((p) => p.url().includes('setup.html')) ?? (await ctx.waitForEvent('page', (p) => p.url().includes('setup.html')));
+  const id = new URL(setup.url()).host;
+  await setup.waitForSelector('section.now');
+  const next = () => setup.click('#next').then(() => setup.waitForTimeout(700));
+  const stored = () => setup.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
+
+  /** The logo has to sit inside its tile: a style can throw it out without any error. */
+  const faceInTile = (page, tile) => page.$eval(tile, (el) => {
+    const t = el.getBoundingClientRect(), x = el.querySelector('g path').getBoundingClientRect();
+    return x.width > t.width / 3 && x.left >= t.left && x.top >= t.top && x.right <= t.right && x.bottom <= t.bottom;
+  });
+
+  await check('setup opens on install and walks to the end', async () => {
+    await setup.waitForTimeout(500);
+    await shot(setup, '1-hello');
+    assert.equal(await faceInTile(setup, '#loud'), true);
+    await next();
+    await setup.click('.levels .pick:nth-child(3)');
+    await setup.waitForTimeout(800);
+    await shot(setup, '3-level-quiet');
+    await setup.click('.levels .pick:nth-child(2)');
+    await next();
+    await setup.waitForTimeout(500);
+    await shot(setup, '3a-look');
+    assert.equal(await visible(setup, '#over h2'), true, 'the question is in the picture');
+    await setup.click('#look .pick:nth-child(3)');
+    assert.equal(await setup.textContent('#over .pill span'), '5:00');
+    await setup.waitForTimeout(400);
+    await shot(setup, '3a-look-5');
+    await setup.click('#look .pick:nth-child(1)');
+    await next();
+    assert.equal(await setup.locator('#over .veil').count(), 0);
+    await setup.waitForTimeout(500);
+    await shot(setup, '3b-hours');
+    const adGone = () => setup.$eval('#mock [data-part="ads"]', (e) => e.classList.contains('gone'));
+    assert.equal(await adGone(), true);
+    assert.equal(await setup.$eval('#mock [data-part="trends"]', (e) => e.classList.contains('gone')), false, 'X is back');
+    await setup.click('[name="schedule"][value="junk"]');
+    assert.equal(await adGone(), false);
+    await setup.click('[name="schedule"][value="junk"]');
+    await setup.selectOption('[data-key="to"]', '17:30');
+    await setup.click('#days .pick:nth-child(6)');
+    await setup.click('[name="schedule"][value="on"]');
+    await setup.waitForTimeout(700);
+    await shot(setup, '3c-hours-off');
+    assert.equal(await setup.$eval('#mock [data-part="trends"]', (e) => e.classList.contains('gone')), true);
+    await setup.click('[name="schedule"][value="on"]');
+    await next();
+    await setup.waitForTimeout(2600);
+    await shot(setup, '4-feed');
+    await next();
+    await setup.click('[data-group="menu"] .pick:nth-child(3)');
+    await setup.waitForTimeout(600);
+    await shot(setup, '5-around');
+    await next();
+    await setup.fill('textarea', 'crypto, @spammer');
+    await shot(setup, '6-extras');
+    await next();
+    assert.equal(await visible(setup, '#tab-icon'), false);
+    await setup.click('.logos .pick:nth-child(2)');
+    await setup.waitForTimeout(500);
+    await shot(setup, '6b-logo');
+    await next();
+    await shot(setup, '7-done');
+    const s = await stored();
+    assert.equal(s.setupDone, true);
+    assert.equal(s.logo, 'xhale');
+    assert.equal(s.look, 'ask');
+    assert.deepEqual(s.schedule, { on: true, from: '09:00', to: '17:30', days: [1, 2, 3, 4, 5, 6], junk: true });
+    assert.deepEqual(s.words, ['crypto', '@spammer']);
+    assert.equal(s.hide.navChat, true);
+    assert.equal(s.hide.bait, true);
+  });
+
+  group = 'page';
+  await check('setup in dark mode and on a narrow window', async () => {
+    await setup.emulateMedia({ colorScheme: 'dark' });
+    await setup.reload();
+    await setup.waitForTimeout(700);
+    await shot(setup, '8-settings-dark');
+    await setup.emulateMedia({ colorScheme: 'light' });
+    await setup.setViewportSize({ width: 600, height: 860 });
+    await setup.waitForTimeout(400);
+    await shot(setup, '9-narrow');
+    assert.ok(await visible(setup, '.tabs'));
+    await setup.setViewportSize({ width: 1440, height: 900 });
+  });
+
+  // ---- On X ----------------------------------------------------------------
+  const x = await ctx.newPage();
+  const set = async (patch) => {
+    await setup.evaluate(async (p) => {
+      const s = await Xhale.load();
+      await Xhale.save({ ...s, ...p, hide: { ...s.hide, ...(p.hide || {}) } });
+    }, patch);
+    await settle(x);
+  };
+  // The tests must pass at any time of day, so the schedule is only on where it is tested.
+  await set({ schedule: { on: false }, look: 0 });
+  await x.goto('https://x.com/home');
+  await settle(x);
+  await shot(x, 'x-home');
+
+  await check('Xhale hides ads, bait, muted words and clutter, keeps the rest', async () => {
+    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
+      assert.equal(await visible(x, s), false, s);
+    for (const s of ['#normal article', '#repost article', '#says-ai article', '#says-ad article', '#nav a[href="/home"]', '#nav a[href="/me"]', 'form', '#normal .n', '#normal .v', '[data-pinned-timeline="for-you"]'])
+      assert.equal(await visible(x, s), true, s);
+    // X's list ignores rows of height 0 and would leave a hole, so exactly 1px is what we want.
+    for (const s of ['#ad-key', '#ad-label', '#ad-from']) assert.equal((await x.locator(s).boundingBox()).height, 1, s);
+  });
+
+  await check('the quiet X is in the header and the tab', async () => {
+    assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/);
+    assert.match(await x.$eval('link[rel=icon]', (e) => decodeURIComponent(e.href)), /#32beff/);
+  });
+
+  await check('a hidden post can be opened without leaving the page', async () => {
+    await x.click('#bait [data-xhale-note]');
+    assert.equal(await visible(x, '#bait article'), true);
+    assert.equal(await x.evaluate(() => postOpened), 0);
+  });
+
+  await check('posts added while scrolling are handled', async () => {
+    await x.evaluate(() => { addPost('late', { text: 'RT if you agree' }); addPost('late-ok', { text: 'Tea.' }); });
+    await settle(x);
+    assert.equal(await visible(x, '#late article'), false);
+    assert.equal(await visible(x, '#late-ok article'), true);
+  });
+
+  group = 'video';
+  await check('videos wait for a click, and need a new one after a pause', async () => {
+    await x.bringToFront();
+    const auto = (name) => x.evaluate((n) => scrolledTo(n), name);
+    const paused = (name) => x.$eval(`#${name} video`, (v) => v.paused);
+    assert.equal(await auto('clip'), 'NotAllowedError');
+    assert.equal(await paused('clip'), true);
+
+    await x.click('#clip .play');
+    await x.waitForTimeout(3600); // past the end of the 3 s loop
+    assert.equal(await paused('clip'), false);
+    assert.equal(await auto('clip2'), 'NotAllowedError', 'a click only counts for its own video');
+
+    await x.click('#clip .play');
+    assert.equal(await paused('clip'), true);
+    await x.waitForTimeout(1200);
+    assert.equal(await auto('clip'), 'NotAllowedError', 'scrolling back must not restart it');
+
+    await x.focus('#clip2 .play');
+    await x.keyboard.press('Enter');
+    await x.waitForTimeout(300);
+    assert.equal(await paused('clip2'), false, 'keyboard');
+    await x.keyboard.press('Enter');
+
+    await x.click('#clip [id$="-text"]');
+    assert.equal(await auto('clip'), 'NotAllowedError', 'a click elsewhere in the post does not count');
+
+    const inViewer = (reply) => x.evaluate((r) => {
+      const d = document.createElement('div');
+      d.setAttribute('role', 'dialog');
+      d.innerHTML = `<div ${r ? 'role="article"' : ''}><video src="/clip.webm" muted></video></div>`;
+      document.body.append(d);
+      return d.querySelector('video').play().then(() => 'playing', (e) => e.name).finally(() => d.remove());
+    }, reply);
+    assert.equal(await inViewer(false), 'playing', 'the viewer plays');
+    assert.equal(await inViewer(true), 'NotAllowedError', 'replies next to it do not');
+
+    await set({ hide: { autoplay: false } });
+    assert.equal(await auto('clip'), 'playing');
+    await set({ hide: { autoplay: true } });
+    assert.equal(await paused('clip'), true, 'switching it on stops what plays by itself');
+  });
+
+  group = 'page';
+  await check('Very quiet: Following only, no numbers, reposts or badges', async () => {
+    await set({ hide: await setup.evaluate(() => Xhale.hideMap(Xhale.PRESETS[2].hide)) });
+    await shot(x, 'x-quiet');
+    for (const s of ['[data-pinned-timeline="for-you"]', '#normal .n', '#normal .v', '#repost article', '#ai article', '.badge']) assert.equal(await visible(x, s), false, s);
+    assert.equal(await visible(x, '#says-ai article'), true);
+    assert.equal(await x.getAttribute('[data-pinned-timeline="following"]', 'aria-selected'), 'true');
+    assert.equal(await x.title(), 'Home / X');
+  });
+
+  await check('switching off restores X at once', async () => {
+    await set({ on: false });
+    for (const s of ['#ad-key article', '#bait article', '#news', '#nav a[href="/i/grok"]', '#logo rect', '#normal .n']) assert.equal(await visible(x, s), true, s);
+    assert.match(await x.$eval('link[rel=icon]', (e) => e.href), /png/);
+    await set({ on: true });
+    assert.equal(await visible(x, '#news'), false);
+  });
+
+  await check('a post you opened yourself is never hidden', async () => {
+    const p = await ctx.newPage();
+    await p.goto('https://x.com/u/status/106');
+    await settle(p);
+    assert.equal(await visible(p, '#bait article'), true);
+    assert.equal(await visible(p, '#ad-key article'), false);
+    await p.close();
+  });
+
+  group = 'limit';
+  await check('daily limit shows up, and gives five more minutes', async () => {
+    await x.bringToFront();
+    await setup.evaluate(() => chrome.storage.local.set({ usage: { day: Xhale.today(), seconds: 1800, extra: 0, dismissed: false } }));
+    await set({ limit: 30 });
+    assert.equal(await visible(x, 'xhale-card h2'), true);
+    await shot(x, 'x-limit');
+    await x.click('xhale-card [data-do="extra"]');
+    await settle(x);
+    assert.equal(await x.locator('xhale-card').count(), 0);
+    await x.waitForTimeout(5500);
+    const { usage } = await setup.evaluate(() => chrome.storage.local.get('usage'));
+    assert.ok(usage.seconds > 1800 && usage.extra === 2100, JSON.stringify(usage));
+  });
+
+  group = 'time';
+  await check('quick look: asks, counts down, and steps in', async () => {
+    const local = (patch) => setup.evaluate((p) => chrome.storage.local.set(p), patch);
+    const visit = () => setup.evaluate(async () => (await chrome.storage.local.get('visit')).visit);
+    const heading = () => x.textContent('xhale-card h2');
+    await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
+    await set({ look: 'ask', limit: 0 });
+    await x.bringToFront();
+    await x.reload();
+    await settle(x);
+    assert.equal(await heading(), 'Quick look?');
+    await shot(x, 'x-look-ask');
+    await x.waitForTimeout(1500);
+    assert.equal((await visit())?.used ?? 0, 0, 'time does not run while it asks');
+
+    await x.keyboard.press('Tab');
+    await x.keyboard.press('Shift+Tab');
+    await x.keyboard.press('Enter');
+    await settle(x);
+    assert.equal(await x.locator('xhale-card').count(), 0);
+    assert.equal((await visit()).plan, 2, 'Enter takes the first one');
+    await x.waitForTimeout(2200);
+    assert.match(await x.textContent('xhale-pill span'), /^1:5[678]$/);
+    await shot(x, 'x-look-running');
+
+    // Another tab in front: this one waits, and picks up what the other counted.
+    const other = await ctx.newPage();
+    await other.goto('https://x.com/home');
+    await settle(other);
+    assert.equal(await other.locator('xhale-card').count(), 0, 'same visit, no new question');
+    await other.close();
+
+    await x.bringToFront();
+    await local({ visit: { plan: 2, used: 118, seen: Date.now() } });
+    await settle(x);
+    assert.equal(await x.locator('xhale-pill .soon').count(), 1);
+    await x.waitForTimeout(3000);
+    assert.equal(await heading(), 'That was 2 minutes');
+    assert.equal(await x.locator('xhale-pill').count(), 0);
+    await shot(x, 'x-look-up');
+    await x.reload();
+    await settle(x);
+    assert.equal(await heading(), 'That was 2 minutes', 'reloading is no way out');
+    await x.click('xhale-card [data-do="more"]');
+    await settle(x);
+    assert.match(await x.textContent('xhale-pill span'), /^(2:00|1:5\d)$/);
+    await local({ visit: { plan: 4, used: 240, seen: Date.now() } });
+    await settle(x);
+    assert.equal(await heading(), 'That was 4 minutes');
+    await x.click('xhale-card [data-do="stay"]');
+    await settle(x);
+    assert.equal(await x.locator('xhale-card, xhale-pill').count(), 0);
+
+    await local({ visit: { plan: 0, used: 900, seen: Date.now() - 6 * 60_000 } });
+    await x.reload();
+    await settle(x);
+    assert.equal(await heading(), 'Quick look?', 'a break makes it a new visit');
+    await set({ look: 5 });
+    assert.equal(await x.locator('xhale-card').count(), 0);
+    assert.match(await x.textContent('xhale-pill span'), /^(5:00|4:5\d)$/);
+    await set({ on: false });
+    assert.equal(await x.locator('xhale-pill').count(), 0);
+    await set({ on: true, look: 'ask' });
+
+    const gone = await ctx.newPage();
+    await gone.goto('https://x.com/home');
+    await local({ visit: { plan: 2, used: 120, seen: Date.now() } });
+    await settle(gone);
+    await Promise.all([gone.waitForEvent('close'), gone.click('xhale-card [data-do="leave"]')]);
+
+    // The only tab of a window: closing it would close the window, so it becomes a new tab instead.
+    const [alone] = await Promise.all([ctx.waitForEvent('page'), setup.evaluate(() => chrome.windows.create({ url: 'about:blank' }).then(() => {}))]);
+    await alone.goto('https://x.com/home');
+    await settle(alone);
+    await local({ visit: { plan: 2, used: 120, seen: Date.now() } });
+    await settle(alone);
+    await alone.click('xhale-card [data-do="leave"]');
+    await alone.waitForTimeout(1200);
+    assert.equal(alone.isClosed(), false);
+    assert.match(alone.url(), /^chrome:\/\/new-?tab/);
+    await alone.close();
+
+    const p = await ctx.newPage();
+    await p.setViewportSize({ width: 320, height: 400 });
+    await local({ visit: { plan: 5, used: 60, seen: Date.now() } });
+    await p.goto(`chrome-extension://${id}/pages/popup.html`);
+    await p.waitForSelector('#quick label');
+    assert.equal(await p.textContent('#left'), '4:00 left');
+    await shot(p, 'popup-look');
+    await p.close();
+    await set({ look: 0 });
+    await local({ usage: { day: await setup.evaluate(() => Xhale.today()), seconds: 1800, extra: 0, dismissed: false } });
+    await x.bringToFront();
+  });
+
+  // Hours that are never now: an hour, half a day away.
+  const elsewhen = () => {
+    const h = (new Date().getHours() + 12) % 24;
+    const two = (n) => `${String(n % 24).padStart(2, '0')}:00`;
+    return { on: true, from: two(h), to: two(h + 1), days: [0, 1, 2, 3, 4, 5, 6] };
+  };
+
+  await check('outside the hours X is back, without the junk', async () => {
+    await set({ hide: await setup.evaluate(() => Xhale.hideMap(Xhale.PRESETS[1].hide)), words: ['crypto'], schedule: elsewhen() });
+    await shot(x, 'x-after-hours');
+    for (const s of ['#news', '#trends', '#bait article', '#ai article', '#muted article', '#nav a[href="/i/calls"]']) assert.equal(await visible(x, s), true, s);
+    for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), false, s);
+    assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/, 'the logo is a look, it stays');
+
+    await set({ schedule: { ...elsewhen(), junk: false } });
+    for (const s of ['#ad-key article', '#upsell', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), true, s);
+
+    await set({ schedule: { on: true, from: '00:00', to: '00:00', days: [0, 1, 2, 3, 4, 5, 6] } });
+    assert.equal(await visible(x, '#news'), false, 'inside the hours');
+    await setup.evaluate(() => Xhale.setHand({ on: false, until: Date.now() + 1500 }));
+    await settle(x);
+    assert.equal(await visible(x, '#news'), true, 'off by hand');
+    await x.waitForTimeout(6500);
+    assert.equal(await visible(x, '#news'), false, 'comes back by itself, with the page open');
+  });
+
+  await check('popup works', async () => {
+    const p = await ctx.newPage();
+    await p.setViewportSize({ width: 320, height: 400 });
+    await p.goto(`chrome-extension://${id}/pages/popup.html`);
+    await p.waitForSelector('#quick label');
+    await shot(p, 'popup');
+    assert.equal(await faceInTile(p, '.face'), true);
+    assert.match(await p.textContent('#time'), /30 min/);
+    const rows = () => p.locator('#quick label:visible').count();
+    assert.equal(await rows(), 5);
+    assert.match(await p.textContent('#when'), /^On until/);
+    await p.click('#hand');
+    await p.waitForFunction(() => document.querySelector('#hand').textContent === 'Turn on now');
+    await settle(x);
+    assert.equal(await visible(x, '#news'), true);
+    assert.equal(await visible(x, '#ad-key article'), false);
+    await set({ schedule: elsewhen() });
+    await setup.evaluate(() => Xhale.setHand(null));
+    await p.reload();
+    await p.waitForSelector('#quick label');
+    await shot(p, 'popup-after');
+    assert.match(await p.textContent('#when'), /^Off until/);
+    assert.equal(await rows(), 2, 'only what counts now');
+    await p.click('#hand');
+    await p.waitForFunction(() => document.querySelector('#hand').textContent === 'Turn off for today');
+    await settle(x);
+    assert.equal(await visible(x, '#news'), false);
+    await p.click('#on');
+    await p.waitForTimeout(200);
+    assert.equal((await stored()).on, false);
+    await p.close();
+  });
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  fs.rmSync(profile, { recursive: true, force: true });
+  console.log(`all good: ${part}`);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

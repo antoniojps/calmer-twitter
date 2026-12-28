@@ -1,0 +1,34 @@
+Xhale cleans up your X (Twitter) feed and puts a time limit on each visit, so a quick look stays quick.
+
+Made for ADHD brains, and for anyone who opens a tab while something else is running and comes back 40 minutes later.
+
+SAY HOW LONG
+• Open X and pick 2, 5 or 10 minutes, or no timer
+• A small countdown sits in the corner
+• When it's up, one click closes the tab
+• Want a cap for the whole day? You can set that too
+
+A CLEAN FEED
+• Hide ads, Grok and Premium prompts
+• Hide engagement bait and posts labelled "Made with AI"
+• Hide reposts, the For you tab, and like and view counts
+• Hide trends, Today's News and Who to follow
+• Stop videos and GIFs from playing until you press play
+• Hide posts with words you choose
+• Take out menu items you never use
+
+FOCUS MODE FOR WORK HOURS
+• On from 9 to 18 on weekdays, or any hours you like
+• After work, X goes back to normal, but ads, Grok and Premium prompts can stay hidden
+• Turn it on or off for today from the toolbar
+
+SET UP IN A MINUTE
+Choose how quiet you want it: just the junk, calm, or very quiet. Then change anything, and see it on a live preview.
+
+PRIVATE
+No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by Chrome, which syncs them between your devices if you have sync on.
+
+GOOD TO KNOW
+Bait is a guess and works on English posts. When one is hidden you see a short line in its place, so you can open it if we got it wrong.
+
+Xhale is an independent project, not affiliated with or endorsed by X Corp.

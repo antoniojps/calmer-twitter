@@ -1,0 +1,192 @@
+// Runs on x.com. Applies the stylesheet and hides posts that need reading first.
+(() => {
+  let chosen = null; // what was picked in setup
+  let hand = null; // switched on or off by hand, against the schedule
+  let settings = null; // what counts right now, see schedule.js
+  let words = null;
+  const sheet = new CSSStyleSheet();
+  const opened = new Set();
+
+  const NOTES = { bait: 'Hidden: looks like engagement bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
+
+  // ---- Styles -------------------------------------------------------------
+
+  const keepSheet = () => {
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  };
+
+  /** autoplay.js runs inside the page and cannot read settings, so it looks for this. */
+  const markAutoplay = () => document.documentElement.toggleAttribute('data-xhale-still', settings.on && settings.hide.autoplay);
+
+  // ---- Posts --------------------------------------------------------------
+
+  const text = (post) => post.querySelector('[id$="-text"]')?.innerText ?? '';
+  /** Small bits of text around a post, like "Ad" or "Made with AI", never the post's own words. */
+  const labels = (post) =>
+    [...post.querySelectorAll('span, div, a')]
+      .filter((el) => !el.children.length && el.textContent && !el.closest('[id$="-text"], [id$="-author"]'))
+      .map((el) => el.textContent.trim());
+  const isAdLabel = (label) =>
+    Xhale.AD_LABELS.has(label) ||
+    Xhale.AD_FROM.some(([before, after]) => label.startsWith(before) && label.endsWith(after) && /\S\.\S/.test(label));
+  const isRepost = (post) =>
+    [...post.querySelectorAll('[data-icon="icon-repost-fill"]')].some((icon) => !icon.closest('button, [id$="-counts"]'));
+  const author = (post) => post.querySelector('[id$="-author"] [dir="ltr"]')?.textContent ?? '';
+
+  /** Why this post should go, or null to keep it. */
+  const reasonFor = (post, page) => {
+    const { hide } = settings;
+    const small = hide.ads || hide.ai ? labels(post) : [];
+    if (hide.ads && small.some(isAdLabel)) return 'ad';
+    if (page.focus && post.dataset.href?.endsWith(`/status/${page.focus}`)) return null; // the post you opened
+    if (hide.reposts && page.feed && isRepost(post)) return 'repost';
+    if (words && words.test(`${author(post)}\n${text(post)}`)) return 'word';
+    if (hide.ai && small.some((label) => Xhale.AI_LABELS.has(label))) return 'ai';
+    if (hide.bait && !page.profile && Xhale.isBait(text(post))) return 'bait';
+    return null;
+  };
+
+  const readPage = () => {
+    const path = location.pathname;
+    return {
+      feed: path === '/home' || path.startsWith('/i/lists/'),
+      focus: path.match(/\/status\/(\d+)/)?.[1],
+      profile: /^\/\w+(\/(with_replies|media|articles|highlights))?\/?$/.test(path) && !/^\/(home|explore|search|notifications)\b/.test(path),
+    };
+  };
+
+  const setAttr = (el, name, value) => {
+    if (value == null) el.removeAttribute(name);
+    else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  };
+
+  const scanPosts = () => {
+    const page = readPage();
+    for (const post of document.querySelectorAll('[role="article"][data-href]')) {
+      const reason = settings.on && !opened.has(post.dataset.href) ? reasonFor(post, page) : null;
+      setAttr(post, 'data-xhale-post', reason);
+      setAttr(post, 'data-xhale-note', reason && settings.notes && NOTES[reason] ? `${NOTES[reason]}. Show it` : null);
+    }
+  };
+
+  const open = (event) => {
+    const post = event.target.closest?.('[data-xhale-note]');
+    if (!post || (event.type === 'keydown' && event.key !== 'Enter')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    opened.add(post.dataset.href);
+    scanPosts();
+  };
+
+  // ---- Home tab, page title and tab icon -----------------------------------
+
+  let switchedAt = 0;
+  const leaveForYou = () => {
+    if (!settings.on || !settings.hide.forYou || location.pathname !== '/home') return;
+    const forYou = document.querySelector('[data-pinned-timeline="for-you"][aria-selected="true"]');
+    const following = document.querySelector('[data-pinned-timeline="following"]');
+    if (!forYou || !following || Date.now() - switchedAt < 1000) return;
+    switchedAt = Date.now();
+    following.click();
+  };
+
+  const fixTitle = () => {
+    if (!settings.on || !settings.hide.badges) return;
+    const clean = document.title.replace(/^\(\d+\+?\)\s*/, '');
+    if (clean !== document.title) document.title = clean;
+  };
+
+  let iconAt = 0;
+  const fixIcon = (force) => {
+    // Other extensions swap this icon too, so never fight over it more than once a second.
+    if (!force && Date.now() - iconAt < 1000) return;
+    iconAt = Date.now();
+    const swap = settings.on && settings.tabIcon && Xhale.LOGOS[settings.logo];
+    const url = swap ? Xhale.logoUrl(settings.logo) : null;
+    for (const link of document.querySelectorAll('link[rel~="icon"]')) {
+      if (url && link.href !== url) {
+        link.dataset.xhaleIcon = link.href;
+        link.href = url;
+      } else if (!url && link.dataset.xhaleIcon) {
+        link.href = link.dataset.xhaleIcon;
+        delete link.dataset.xhaleIcon;
+      }
+    }
+  };
+
+  // ---- Wiring --------------------------------------------------------------
+
+  const refresh = () => {
+    if (!settings) return;
+    keepSheet();
+    markAutoplay();
+    scanPosts();
+    leaveForYou();
+    fixTitle();
+    fixIcon();
+  };
+
+  let queued = false;
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    // A timer as well as a frame, because frames stop in background tabs.
+    const run = () => {
+      if (!queued) return;
+      queued = false;
+      refresh();
+    };
+    requestAnimationFrame(run);
+    setTimeout(run, 250);
+  };
+
+  const apply = (next) => {
+    settings = next;
+    words = Xhale.wordMatcher(next.words);
+    sheet.replaceSync(Xhale.buildCss(next));
+    refresh();
+    fixIcon(true);
+    Xhale.checkTime?.();
+  };
+
+  new MutationObserver(queue).observe(document, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['href', 'aria-selected', 'data-href'],
+  });
+  addEventListener('click', open, true);
+  addEventListener('keydown', open, true);
+
+  let last = '';
+  /** Works out whether it is time for Xhale, and redraws when that or a setting changed. */
+  const decide = (changed) => {
+    if (!chosen) return;
+    const state = Xhale.scheduleState(chosen, hand);
+    const key = JSON.stringify(state);
+    if (!changed && key === last) return;
+    last = key;
+    apply(Xhale.scheduled(chosen, state));
+  };
+
+  Xhale.onChange((s) => {
+    chosen = s;
+    decide(true);
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.byHand) return;
+    hand = changes.byHand.newValue ?? null;
+    decide();
+  });
+  // Looking at the clock every few seconds also works after the computer slept.
+  setInterval(() => decide(), 5000);
+  document.addEventListener('visibilitychange', () => decide());
+
+  Promise.all([Xhale.load(), Xhale.loadHand()]).then(([s, h]) => {
+    chosen = s;
+    hand = h;
+    decide(true);
+    Xhale.startTimer(() => settings);
+  });
+})();

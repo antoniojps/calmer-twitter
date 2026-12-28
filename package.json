@@ -1,0 +1,13 @@
+{
+  "name": "xhale",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/unit.test.js",
+    "test:browser": "node test/browser.js",
+    "icons": "node scripts/icons.js",
+    "zip": "rm -f publish/xhale.zip && zip -rq publish/xhale.zip manifest.json src pages icons",
+    "release": "node scripts/release.js"
+  },
+  "devDependencies": { "playwright-core": "^1.55.0" }
+}

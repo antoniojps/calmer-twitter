@@ -1,6 +1,6 @@
 # Xhale
 
-X (Twitter) for ADHD brains. A Chrome extension that asks how long you want when you open X, tells you when that's up, and keeps the feed quiet during your work hours. Inspired by [Larry](https://github.com/dunkedtoast/larry), which does this for Android. No code is shared with it.
+X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how long you want when you open X, tells you when that's up, and keeps the feed quiet during your work hours. Inspired by [Larry](https://github.com/dunkedtoast/larry), which does this for Android. No code is shared with it.
 
 ## Try it
 
@@ -11,6 +11,7 @@ X (Twitter) for ADHD brains. A Chrome extension that asks how long you want when
 ## What it does
 
 - Asks "Quick look?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next look is a new one.
+- Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
 - Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
 - Hides ads, Grok, Premium prompts, engagement bait, posts labelled "Made with AI", reposts, the For you tab, like and view counts
 - Stops videos and GIFs from playing until you press play
@@ -34,11 +35,14 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/schedule.js` | Works out from the clock whether Xhale is on, and what stays hidden when it is not |
 | `src/visit.js` | The sums for one quick look: how long you said, how much is gone |
 | `src/timer.js` | Counts time per look and per day, and covers the page when either is up |
+| `src/write.js` | Writing mode: hides the page behind X's composer, and notices when it closes |
+| `src/sheet.js` | Puts a stylesheet on the page |
 | `src/card.js` | Draws that card and the countdown. Setup and the trailer use the same one |
 | `src/background.js` | Opens setup after install, closes the tab for "Leave X" |
 | `pages/` | Setup, popup and the fake X used as a live preview |
 | `brand/` | The logo as SVG, and the sketches it was picked from |
 | `publish/` | Everything the store and the website need, see its README. `scripts/release.js` fills it |
+| `scripts/firefox.js` | Makes the Firefox version. Only the manifest differs |
 | `trailer/` | The announcement video, `trailer/index.html?play` to watch it in a browser. The name in it is `BRAND` in `trailer.js` |
 
 X rebuilt its web app in 2026 and the old `data-testid` names are gone. The rules use links, icon names and data attributes instead. X also serves more than one version of the feed, so test on a real account after changes. Hidden posts shrink to 1px on purpose: X's feed ignores rows of height 0 and would leave a hole.
@@ -49,6 +53,7 @@ X rebuilt its web app in 2026 and the old `data-testid` names are gone. The rule
 npm i && npx playwright install chromium
 npm test                    # bait, words, settings, schedule, quick look
 npm run test:browser        # the real extension on a copy of X's markup
+npm run test:firefox        # the main things again, in Firefox
 npm run release             # refill publish/: zip, store text and images, website
 node trailer/render.js 60   # needs ffmpeg and python3 with numpy
 ```

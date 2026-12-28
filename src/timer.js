@@ -41,6 +41,8 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   /** Which card, and the number on it. */
   const cardNow = (s) => {
+    const writing = Xhale.writing();
+    if (writing) return writing === 'done' ? ['wrote'] : [];
     if (!s?.on) return [];
     if (s.limit && !usage.dismissed && usage.seconds >= Math.max(s.limit * 60, usage.extra)) return ['limit', s.limit];
     const stage = Xhale.visitStage(visit, s.look);
@@ -52,12 +54,12 @@ globalThis.Xhale = globalThis.Xhale || {};
     const s = get();
     const [kind, value] = cardNow(s);
     put(card, kind);
-    if (kind) pauseVideos();
+    if (kind || Xhale.writing()) pauseVideos();
     const key = kind ? `${kind} ${value}` : '';
     if (key && key !== shown) Xhale.drawCard(card, kind, value).querySelector('.main').focus();
     shown = key;
 
-    const running = s?.on && !kind && Xhale.visitStage(visit, s.look) === 'running';
+    const running = s?.on && !kind && !Xhale.writing() && Xhale.visitStage(visit, s.look) === 'running';
     put(pill, running);
     if (running) {
       Xhale.drawCard(pill, 'pill', Xhale.visitLeft(visit, s.look));
@@ -81,6 +83,8 @@ globalThis.Xhale = globalThis.Xhale || {};
   card.addEventListener('click', async (e) => {
     const action = e.composedPath()[0].closest?.('button')?.dataset.do;
     if (!action) return;
+    if (action === 'write') return Xhale.write();
+    if (action === 'read') return Xhale.stopWriting(); // this draws what comes next
     if (action.startsWith('look-')) visit = { plan: Number(action.slice(5)), used: 0, seen: Date.now() };
     else if (action !== 'leave') actions[action]();
     visit.seen = Date.now();
@@ -113,7 +117,7 @@ globalThis.Xhale = globalThis.Xhale || {};
     }
     if (!now) return;
     const s = get();
-    if (s?.on) {
+    if (s?.on && !Xhale.writing()) {
       usage = today(usage);
       visit = Xhale.visitNow(visit);
       if (!cardNow(s)[0]) {

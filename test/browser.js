@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const shots = process.argv[2];
 
 // The checks come in parts that do not need each other, so they run side by side.
-const PARTS = ['page', 'video', 'limit', 'time'];
+const PARTS = ['page', 'video', 'limit', 'time', 'write'];
 const part = process.argv[3];
 if (!part) {
   const { spawn } = require('child_process');
@@ -333,17 +333,15 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await settle(gone);
     await Promise.all([gone.waitForEvent('close'), gone.click('xhale-card [data-do="leave"]')]);
 
-    // The only tab of a window: closing it would close the window, so it becomes a new tab instead.
+    // The only tab of a window: closing it would close the window, so a new tab opens first.
     const [alone] = await Promise.all([ctx.waitForEvent('page'), setup.evaluate(() => chrome.windows.create({ url: 'about:blank' }).then(() => {}))]);
     await alone.goto('https://x.com/home');
     await settle(alone);
     await local({ visit: { plan: 2, used: 120, seen: Date.now() } });
     await settle(alone);
-    await alone.click('xhale-card [data-do="leave"]');
-    await alone.waitForTimeout(1200);
-    assert.equal(alone.isClosed(), false);
-    assert.match(alone.url(), /^chrome:\/\/new-?tab/);
-    await alone.close();
+    const [fresh] = await Promise.all([ctx.waitForEvent('page'), alone.waitForEvent('close'), alone.click('xhale-card [data-do="leave"]')]);
+    assert.equal(fresh.isClosed(), false, 'the window stays');
+    await fresh.close();
 
     const p = await ctx.newPage();
     await p.setViewportSize({ width: 320, height: 400 });
@@ -358,6 +356,69 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await x.bringToFront();
   });
 
+  group = 'write';
+  await check('just write: only the composer, and no feed when it closes', async () => {
+    const counted = async () => (await setup.evaluate(() => chrome.storage.local.get('usage'))).usage?.seconds ?? 0;
+    await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
+    await set({ look: 'ask' });
+    await x.bringToFront();
+    await x.reload();
+    await settle(x);
+    await Promise.all([x.waitForURL('**/compose/post#just-write'), x.click('xhale-card [data-do="write"]')]);
+    for (const s of ['#feed', '#normal article', '#nav', '#wtf']) assert.equal(await visible(x, s), false, `${s} never shows, not even while it loads`);
+    await x.waitForSelector('#composer textarea');
+    await x.waitForTimeout(2500);
+    assert.equal(await visible(x, '#composer textarea'), true);
+    assert.equal(await visible(x, '#normal article'), false);
+    assert.equal(await x.locator('xhale-card, xhale-pill').count(), 0, 'no question and no clock');
+    await x.keyboard.type('Hello');
+    assert.equal(await x.inputValue('#composer textarea'), 'Hello');
+    assert.equal(await counted(), 0, 'writing is not time on X');
+    await shot(x, 'x-write');
+
+    await x.click('#post');
+    await settle(x);
+    assert.equal(await visible(x, '#toast'), true);
+    assert.equal(await visible(x, '#normal article'), false, 'the feed stays away');
+    assert.equal(await x.locator('xhale-card').count(), 0, 'first X says it was sent');
+    await x.waitForTimeout(2000);
+    assert.equal(await x.textContent('xhale-card h2'), 'Done writing?');
+    await shot(x, 'x-wrote');
+    await x.click('xhale-card [data-do="write"]');
+    await x.waitForSelector('#composer textarea');
+    await x.click('#close');
+    await x.waitForTimeout(2500);
+    await x.click('xhale-card [data-do="read"]');
+    await settle(x);
+    assert.equal(await x.textContent('xhale-card h2'), 'Quick look?', 'the feed still asks');
+    await x.click('xhale-card [data-do="stay"]');
+    await settle(x);
+    assert.equal(await visible(x, '#normal article'), true);
+
+    // X's own Post button is left alone.
+    await x.goto('https://x.com/compose/post');
+    await x.waitForSelector('#composer textarea');
+    assert.equal(await visible(x, '#normal article'), true);
+
+    // From the popup, also with Xhale switched off.
+    await set({ on: false });
+    const p = await ctx.newPage();
+    await p.goto(`chrome-extension://${id}/pages/popup.html`);
+    await p.waitForSelector('#quick label');
+    const url = await p.evaluate(() => Xhale.WRITE_URL);
+    assert.equal(url, 'https://x.com/compose/post#just-write');
+    const [w] = await Promise.all([ctx.waitForEvent('page'), p.click('#write').catch(() => {})]);
+    await w.goto(url); // a tab the extension opens goes to the real X, not to the copy
+    await w.waitForSelector('#composer textarea');
+    assert.equal(await visible(w, '#normal article'), false);
+    await w.click('#close');
+    await w.waitForTimeout(2500);
+    assert.equal(await w.textContent('xhale-card h2'), 'Done writing?');
+    await w.close();
+    if (!p.isClosed()) await p.close();
+  });
+
+  group = 'time';
   // Hours that are never now: an hour, half a day away.
   const elsewhen = () => {
     const h = (new Date().getHours() + 12) % 24;

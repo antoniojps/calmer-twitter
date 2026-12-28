@@ -8,6 +8,10 @@ SAY HOW LONG
 • When it's up, one click closes the tab
 • Want a cap for the whole day? You can set that too
 
+JUST WRITE
+• Only here to post? Get X's composer on an empty page, with no feed behind it
+• Close it and the feed stays away until you ask for it
+
 A CLEAN FEED
 • Hide ads, Grok and Premium prompts
 • Hide engagement bait and posts labelled "Made with AI"
@@ -26,7 +30,7 @@ SET UP IN A MINUTE
 Choose how quiet you want it: just the junk, calm, or very quiet. Then change anything, and see it on a live preview.
 
 PRIVATE
-No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by Chrome, which syncs them between your devices if you have sync on.
+No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by your browser, which syncs them between your devices if you have sync on.
 
 GOOD TO KNOW
 Bait is a guess and works on English posts. When one is hidden you see a short line in its place, so you can open it if we got it wrong.

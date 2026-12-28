@@ -1,11 +1,12 @@
-// The three things to play with on the page. The card, the countdown and the little X are the extension's own (app/).
+// The things to play with on the page. The card, the countdown and the little X are the extension's own (app/).
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${Xhale.face(null)}</svg>`;
 
-const { store } = document.body.dataset;
-if (store) for (const el of $$('.get')) Object.assign(el, { href: store, textContent: 'Add to Chrome' });
+const browser = /Firefox/.test(navigator.userAgent) ? 'Firefox' : 'Chrome';
+const store = document.body.dataset[browser.toLowerCase()];
+if (store) for (const el of $$('.get:not(.write *)')) Object.assign(el, { href: store, textContent: `Add to ${browser}` });
 
 /** Shows the little X with one of the extension's own levels, or as it is. */
 const show = (draw, level) => {
@@ -72,6 +73,7 @@ root.addEventListener('click', (e) => {
   const id = e.target.closest('button')?.dataset.do;
   if (!id) return;
   if (id === 'leave') finish('Tab closed. Back to it.');
+  else if (id === 'write') $('.write textarea').focus();
   else if (id === 'stay') finish('Fair enough. No timer.');
   else run(id === 'more' ? Xhale.MORE : Number(id.split('-')[1]));
 });
@@ -81,6 +83,14 @@ $('button', gone).onclick = () => {
   card('ask');
   focusFirst();
 };
+
+// Just write
+$('.write textarea').oninput = ({ target: { value } }) => {
+  const post = $('.write .get');
+  if (value.trim()) post.href = `https://x.com/intent/post?text=${encodeURIComponent(value)}`;
+  else post.removeAttribute('href');
+};
+$('.write form').onsubmit = (e) => e.preventDefault();
 
 // Nine to six
 const hours = $('.hours');

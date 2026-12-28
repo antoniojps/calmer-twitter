@@ -1,4 +1,6 @@
-# The rest of the store form
+# The rest of the store forms
+
+# Chrome
 
 ## Store listing tab
 
@@ -29,3 +31,16 @@
 **Privacy policy URL:** https://xhale.antoniosantos.me/privacy/
 
 If you add logging later, the PRIVATE part of the description, the privacy page, the landing page and this form all say nothing is sent. Change them before that version goes out.
+
+# Firefox
+
+- **Name:** comes from the zip: "Xhale: Clean Feed, Focus Mode for X (Twitter)". Firefox stops at 45 characters, so it has a comma where Chrome has "&"
+- **Add-on URL:** xhale
+- **Summary:** `summary.txt`
+- **Description:** `description.txt`
+- **Categories:** Social & Communication
+- **Support website:** https://antoniosantos.me
+- **License:** your call. "All Rights Reserved" keeps every right, MIT lets others reuse it
+- **This add-on has a privacy policy:** yes, paste the text of https://xhale.antoniosantos.me/privacy/
+- **Do you use tools that generate or minify code?** No
+- **Notes for the reviewer:** Xhale only runs on x.com and twitter.com. The innerHTML warnings are about its own fixed text, never about anything read from the page.

@@ -6,6 +6,6 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 chrome.runtime.onMessage.addListener(async (message, { tab }) => {
   if (message !== 'leave' || !tab) return;
   const tabs = await chrome.tabs.query({ windowId: tab.windowId });
-  if (tabs.length > 1) chrome.tabs.remove(tab.id);
-  else chrome.tabs.update(tab.id, { url: 'chrome://newtab' });
+  if (tabs.length === 1) await chrome.tabs.create({ windowId: tab.windowId });
+  chrome.tabs.remove(tab.id);
 });

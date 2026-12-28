@@ -14,6 +14,8 @@ globalThis.Xhale = globalThis.Xhale || {};
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   button { font: 600 15px/1 system-ui, sans-serif; border: 0; border-radius: 99px; padding: 14px 20px; cursor: pointer; background: #ffffff1a; color: inherit; }
   button.main { background: #32beff; color: #0c0c10; }
+  .foot { margin: 24px 0 0; font-size: 15px; }
+  button.link { padding: 4px 2px; border-radius: 4px; background: none; color: #f4f6f9; text-decoration: underline; text-underline-offset: 3px; }
   button:hover { filter: brightness(1.12); }
   button:focus-visible { outline: 3px solid #ff3385; outline-offset: 3px; }
   .pill { position: fixed; right: 20px; bottom: var(--up, 20px); zoom: var(--zoom, 1); display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 99px;
@@ -30,11 +32,17 @@ globalThis.Xhale = globalThis.Xhale || {};
       title: 'Quick look?',
       text: 'Pick a time, so you don’t have to keep track.',
       buttons: [...Xhale.LOOKS.map((m) => [`look-${m}`, `${m} min`]), ['stay', 'No timer']],
+      foot: ['Only here to post?', 'write', 'Just write'],
     }),
     up: (spent) => ({
       title: `That was ${minutes(spent)}`,
       text: 'Back to what you were doing.',
       buttons: [['leave', 'Leave X'], ['more', `${minutes(Xhale.MORE)} more`], ['stay', 'I’m staying']],
+    }),
+    wrote: () => ({
+      title: 'Done writing?',
+      text: 'The feed can wait.',
+      buttons: [['leave', 'Leave X'], ['write', 'Write another'], ['read', 'Show the feed']],
     }),
     limit: (limit) => ({
       title: `That’s your ${minutes(limit)}`,
@@ -45,12 +53,13 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   Xhale.countdown = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-  const cardHtml = ({ title, text, buttons }) => `
+  const cardHtml = ({ title, text, buttons, foot }) => `
 <div class="veil" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
   ${Xhale.logoSvg('xhale')}
   <h2 id="t">${title}</h2>
   <p>${text}</p>
-  <div class="row">${buttons.map(([id, name], i) => `<button data-do="${id}"${i ? '' : ' class="main"'}>${name}</button>`).join('')}</div>
+  <div class="row">${buttons.map(([id, name], i) => `<button data-do="${id}"${i ? '' : ' class="main"'}>${name}</button>`).join('')}</div>${foot ? `
+  <p class="foot">${foot[0]} <button class="link" data-do="${foot[1]}">${foot[2]}</button></p>` : ''}
 </div></div>`;
 
   const pillHtml = (seconds) => `<div class="pill${seconds <= 30 ? ' soon' : ''}">${Xhale.logoSvg('xhale')}<span>${Xhale.countdown(seconds)}</span></div>`;

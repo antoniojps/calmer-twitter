@@ -17,8 +17,9 @@
   #panel[inert] { opacity: .4; }
   #plan { cursor: default; gap: 12px; }
   #hand { flex: none; padding: 8px 14px; border-radius: 99px; background: var(--hover); font-weight: 600; font-size: 14px; }
-  #all { width: 100%; margin-top: 10px; padding: 12px; border-radius: 99px; background: var(--hover); font-weight: 600; }
-  :is(#hand, #all):hover { background: var(--pick); }
+  .ways { display: flex; gap: 8px; margin-top: 10px; }
+  .ways button { flex: 1; padding: 12px; border-radius: 99px; background: var(--hover); font-weight: 600; }
+  :is(#hand, .ways button):hover { background: var(--pick); }
 </style>
 </head>
 <body hidden>
@@ -28,12 +29,13 @@
 <div class="row" id="plan"><small id="when"></small><button id="hand"></button></div>
 <div id="quick"></div>
 </div>
-<button id="all">All settings</button>
+<div class="ways"><button id="write">Just write</button><button id="all">All settings</button></div>
 <script src="../src/settings.js"></script>
 <script src="../src/logos.js"></script>
 <script src="../src/schedule.js"></script>
 <script src="../src/visit.js"></script>
 <script src="../src/card.js"></script>
+<script src="../src/write.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

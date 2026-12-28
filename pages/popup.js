@@ -55,6 +55,10 @@ const planText = ({ on, until }) => {
     await Xhale.switchByHand(settings, !state.on);
     draw();
   };
+  $('write').onclick = async () => {
+    await chrome.tabs.create({ url: Xhale.WRITE_URL });
+    window.close();
+  };
   $('all').onclick = () => {
     chrome.runtime.openOptionsPage();
     window.close();

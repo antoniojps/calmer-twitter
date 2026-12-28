@@ -52,6 +52,14 @@ section { padding: clamp(72px, 10vw, 140px) var(--side); }
 #look .closed p { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.04em; }
 #look .closed button { border: 0; border-radius: 99px; padding: 14px 22px; background: var(--ink); color: #fff; font: 600 16px/1.2 system-ui, sans-serif; cursor: pointer; }
 
+.write { background: #fff; padding-bottom: clamp(96px, 14vw, 200px); }
+.write form { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px 16px; max-width: 640px; margin: clamp(56px, 8vw, 120px) auto 0; }
+.write .face { width: 52px; height: 52px; border-radius: 50%; }
+.write textarea { width: 100%; min-height: 84px; padding: 10px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: none; color: inherit; font: 400 24px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; }
+.write textarea::placeholder { color: #69717d; }
+.write .get { grid-column: 2; justify-self: end; }
+.write .get:not([href]) { opacity: .45; }
+
 .hours { background: var(--sky); transition: background .4s, color .4s; }
 .hours.night { background: var(--ink); color: #fff; }
 .hours.night :focus-visible { outline-color: #fff; }

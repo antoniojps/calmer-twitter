@@ -1,4 +1,4 @@
-// Makes the Chrome Web Store images: node scripts/store/render.js. Popup and setup are pictures of the real extension.
+// Makes the Chrome Web Store images: node scripts/store/render.js. The popup is a picture of the real one.
 const { chromium } = require('playwright-core');
 const fs = require('fs'), os = require('os'), path = require('path');
 
@@ -16,11 +16,6 @@ async function realScreens() {
   const url = async (page, clip) => `data:image/png;base64,${(await page.screenshot({ clip })).toString('base64')}`;
 
   await setup.waitForSelector('section.now');
-  for (let i = 0; i < 3; i++) await setup.click('#next').then(() => setup.waitForTimeout(500));
-  const plan = await setup.locator('section.now').boundingBox();
-  const last = await setup.locator('section.now > .row, section.now #hours').last().boundingBox();
-  const hours = await url(setup, { x: plan.x + 16, y: plan.y + 12, width: plan.width - 32, height: last.y + last.height + 20 - plan.y });
-
   // The popup on a Wednesday morning, twelve minutes in.
   await setup.evaluate(() => chrome.storage.local.set({ usage: { day: '2026-01-14', seconds: 720 }, visit: { plan: 5, used: 60, seen: new Date('2026-01-14T10:20:00').getTime() } }));
   const popup = await ctx.newPage();
@@ -30,7 +25,7 @@ async function realScreens() {
   await popup.waitForSelector('#quick .row');
   await popup.waitForTimeout(300);
   const height = await popup.evaluate(() => document.body.offsetHeight);
-  const screens = { hours, popup: await url(popup, { x: 0, y: 0, width: 320, height }) };
+  const screens = { popup: await url(popup, { x: 0, y: 0, width: 320, height }) };
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   return screens;

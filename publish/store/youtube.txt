@@ -2,7 +2,7 @@ TITLE
 Xhale: X (Twitter), for ADHD brains
 
 DESCRIPTION
-Xhale is a Chrome extension that asks how long you want when you open X, clears out the noise while you work, and tells you when time's up.
+Xhale is an extension for Chrome and Firefox that asks how long you want when you open X, clears out the noise while you work, and tells you when time's up.
 
 https://xhale.antoniosantos.me
 

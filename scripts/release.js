@@ -1,7 +1,7 @@
-// Fills publish/ from the source: the zip, the store text and images, and the parts of the extension the site shows.
+// Fills publish/ from the source: the zips, the store text and images, and the parts of the extension the site shows.
 // Needs what scripts/store/render.js needs, and ffmpeg.
 const { execFileSync } = require('child_process');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const to = (...p) => path.join(root, 'publish', ...p);
@@ -13,6 +13,10 @@ fs.writeFileSync(to('store/title.txt'), `${name}\n`);
 fs.writeFileSync(to('store/summary.txt'), `${description}\n`);
 
 run('npm', 'run', '-s', 'zip');
+const addon = require('./firefox.js')(fs.mkdtempSync(path.join(os.tmpdir(), 'xhale-ff-')));
+fs.rmSync(to('xhale-firefox.zip'), { force: true });
+execFileSync('zip', ['-rq', to('xhale-firefox.zip'), '.'], { cwd: addon });
+fs.rmSync(addon, { recursive: true });
 copy('icons/128.png', 'store/icon-128.png');
 
 fs.mkdirSync(to('site/app'), { recursive: true });

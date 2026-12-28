@@ -4,16 +4,10 @@
   let hand = null; // switched on or off by hand, against the schedule
   let settings = null; // what counts right now, see schedule.js
   let words = null;
-  const sheet = new CSSStyleSheet();
+  const sheet = Xhale.sheet();
   const opened = new Set();
 
   const NOTES = { bait: 'Hidden: looks like engagement bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
-
-  // ---- Styles -------------------------------------------------------------
-
-  const keepSheet = () => {
-    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  };
 
   /** autoplay.js runs inside the page and cannot read settings, so it looks for this. */
   const markAutoplay = () => document.documentElement.toggleAttribute('data-xhale-still', settings.on && settings.hide.autoplay);
@@ -118,7 +112,8 @@
 
   const refresh = () => {
     if (!settings) return;
-    keepSheet();
+    sheet.keep();
+    Xhale.checkWriting();
     markAutoplay();
     scanPosts();
     leaveForYou();
@@ -143,7 +138,7 @@
   const apply = (next) => {
     settings = next;
     words = Xhale.wordMatcher(next.words);
-    sheet.replaceSync(Xhale.buildCss(next));
+    sheet.set(Xhale.buildCss(next));
     refresh();
     fixIcon(true);
     Xhale.checkTime?.();

@@ -42,6 +42,13 @@ def put(tr, t, sound, db=0.0, pan=0.0):
     tr[i : i + len(s)] += s * [min(1, 1 - pan), min(1, 1 + pan)]
 
 
+def past(sound, turn=0.5):
+    """The same sound going by from left to right, in the middle when it is loudest."""
+    at = np.arange(len(sound)) / SR - np.abs(sound).max(1).argmax() / SR
+    side = np.clip(at / turn, -1, 1) * 0.85
+    return sound.mean(1)[:, None] * np.stack([np.minimum(1, 1 - side), np.minimum(1, 1 + side)], 1)
+
+
 def edges(x, fade_in=0.004, fade_out=0.01):
     t = np.arange(len(x)) / SR
     return x * (np.clip(t / fade_in, 0, 1) * np.clip((len(x) / SR - t) / fade_out, 0, 1))[:, None]
@@ -121,14 +128,33 @@ chime = effect("User Interface, Alert, Tonal, Soft Confirm Chime")
 shh = effect("Voices, Reaction, Shh, Male 02", fade_out=0.15)
 breath = effect("Human, Breath, Female 01, Sigh, Exhale, Bored, Dissapointed, Relieved 02", 0, 0.72, 0.1)
 swish = effect("Swooshes, Swish, Short, Bright, Fast, Flyby")
+rush = effect("Swooshes, Whoosh, Classic, Dark, Fast 02")
+flyby = effect("Swooshes, Whoosh, Classic, Dark, Fast 03")
+boom = effect("Designed, Boom, Big, Deep Impact, Sub 02")
+thud = effect("Designed, Boom, Bass, Boom, Distant Impact 01")
 whoosh = effect("Designed, Whoosh, Medium Transition")
 lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
 notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-put(fx, 0.2, effect("Computers, Keyboard & Mouse, Keyboard, Apple Magic, Typing, Fast", 5, FEED - 0.4, 0.2), -15, -0.3)
-put(fx, at_peak(FEED - 0.12, click), click, -9, 0.3)
-put(fx, at_peak(FEED + 0.1, whoosh), whoosh, -14)
+put(fx, 0.14, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.86, 0.05), -7, -0.2)
+for t in (1.0, 1.35, 2.1):  # what the terminal says
+    put(fx, t, tick, -22, -0.3)
+put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
+put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
+# The clock runs on the beat, then twice as fast.
+second = effect("Clocks, Tick, Antique Desk Clock, Ticking Fast", 0, 0.09, 0.02)
+t = FEED + BUSY_BEAT
+while t < BACK - 0.05:
+    late = t > FEED + 4 * BUSY_BEAT
+    put(fx, t, second, -11 + 5 * (t - FEED) / (BACK - FEED), 0.25 if round((t - FEED) / BUSY_BEAT * 4) % 2 else -0.25)
+    t += BUSY_BEAT / (4 if late else 2)
+# Every half turn, some of the posts pass right in front of him. The turns are as in trailer.js.
+u = np.linspace(0, 1, 4000)
+turned = 0.35 * u + 3.6 * u**3.4
+for k in range(1, int(turned[-1] * 2) + 1):
+    when = FEED + np.interp(k / 2, turned, u) * (BACK - FEED)
+    put(fx, at_peak(when, flyby), past(flyby, 0.25), -13 + 0.7 * k)
 # Notifications, faster and faster.
 t, i = FEED + 0.35, 0
 while t < BACK - 0.05:
@@ -137,13 +163,20 @@ while t < BACK - 0.05:
     t, i = t + 0.62 * (1 - u) ** 1.3 + 0.055, i + 1
 riser = effect("Designed, Riser, Short, Fast, Build Up, Suspenseful", 0, 2.6)
 put(fx, BACK - 2.6, riser, -8)
+fx *= np.clip((BACK - time) / 0.004, 0, 1)[:, None]  # and it all stops at once
 put(fx, BACK + 0.5, chime, -7)  # the agents were done long ago
+crickets = edges(load("Ambience, Insect, Crickets Singing at Night", 4, SHOUT - BACK - 0.3), 0.5, 0.01)
+put(fx, BACK + 0.3, crickets / np.abs(crickets).max(), -20)
 # Everybody at once, until the finger goes up.
 put(fx, SHOUT, effect("Cartoon, Vocal, Cartoon Character, Voice, Male, Gibberish, Whacky", 0.08, HUSH - SHOUT - 0.13), 0)
 put(fx, SHOUT, effect("Crowds, Angry, Teens, Large, Riot, Protest 02", 30, HUSH - SHOUT), -3)
+put(fx, SHOUT, boom[: int((HUSH - SHOUT) * SR)], -3)
 put(fx, at_peak(HUSH - 0.02, swish), swish, -8)
 put(fx, HUSH + 0.1, shh, -5)
-put(fx, NAME + 0.6, breath, -13)
+# Breathe in, and out on the name.
+put(fx, NAME - 0.74, effect("Human, Breath, Female 01, Inhale, Exhale, Varied Intensity & Pattern 02", 0, 0.68, 0.06), -15)
+put(fx, NAME, thud, -10)
+put(fx, NAME + 0.6, breath, -10)
 put(fx, at_peak(PAGE + 0.1, whoosh), whoosh, -20)
 put(fx, at_peak(PICK, click), click, -7, 0.1)
 for t in STEPS:
@@ -156,6 +189,7 @@ for k in range(2):  # Claude is done, then Codex
     put(fx, LEFT + 0.35 + k * 0.45, chime, -10 + 2 * k, -0.3)
 put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
 put(fx, NIGHT, lamp, -9)
+put(fx, END, thud, -13)
 put(fx, END + 0.32, pop, -10)
 put(fx, END + 0.95, breath, -14)
 put(fx, END + 2.2, shh, -19)
@@ -163,7 +197,7 @@ put(fx, END + 2.2, shh, -19)
 mix = loud + soft + fx
 if len(sys.argv) > 2:  # for listening to one part of it
     mix = {"loud": loud, "soft": soft, "fx": fx}[sys.argv[2]]
-top = 0.84  # nothing goes over this, and what is under 60% of it stays as it was
+top = 0.76  # nothing goes over this, and what is under 60% of it stays as it was
 knee = 0.6 * top
 over = np.abs(mix) - knee
 mix = np.where(over > 0, np.sign(mix) * (knee + (top - knee) * np.tanh(over / (top - knee))), mix)

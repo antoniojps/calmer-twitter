@@ -29,7 +29,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   /** What each card says. The first button is the main one. */
   Xhale.CARDS = {
     ask: () => ({
-      title: 'Quick look?',
+      title: 'Just scrolling?',
       text: 'Pick a time, so you don’t have to keep track.',
       buttons: [...Xhale.LOOKS.map((m) => [`look-${m}`, `${m} min`]), ['stay', 'No timer']],
       foot: ['Only here to post?', 'write', 'Just write'],

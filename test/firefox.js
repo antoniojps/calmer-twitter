@@ -90,7 +90,7 @@ const connect = () => new Promise((resolve, reject) => {
   assert.equal(await visible('#normal article'), true);
   assert.equal(await x.evaluate(() => scrolledTo('clip')), 'NotAllowedError');
   console.log('ok   hides ads, Grok, bait and news, and holds videos');
-  assert.equal(await x.textContent('xhale-card h2'), 'Quick look?');
+  assert.equal(await x.textContent('xhale-card h2'), 'Just scrolling?');
   await shot('ask');
   await x.click('xhale-card [data-do="look-2"]');
   await x.waitForTimeout(2200);
@@ -99,7 +99,7 @@ const connect = () => new Promise((resolve, reject) => {
   await x.waitForTimeout(2500);
   assert.equal(await x.textContent('xhale-card h2'), 'That was 2 minutes');
   await shot('up');
-  console.log('ok   quick look: asks, counts down, and steps in');
+  console.log('ok   time limit: asks, counts down, and steps in');
 
   await x.goto('about:blank');
   await x.goto('https://x.com/compose/post#just-write');

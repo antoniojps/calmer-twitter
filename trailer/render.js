@@ -36,7 +36,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
   await browser.close();
   execFileSync('python3', [path.join(__dirname, 'sound.py'), path.join(dir, 'a.wav')], { stdio: 'inherit' });
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', path.join(dir, '%05d.jpg'), '-i', path.join(dir, 'a.wav'),
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', target]);
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', process.platform === 'darwin' ? 'aac_at' : 'aac' /* the other one overshoots on sharp sounds */, '-b:a', '256k', '-shortest', '-movflags', '+faststart', target]);
   fs.rmSync(dir, { recursive: true });
   console.log(target);
 })();

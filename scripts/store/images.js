@@ -18,7 +18,7 @@ const IMAGES = {
     title('X, minus the noise.', [64, 58], 112) +
     tag('Before', [64, 212], '') + tag('With Xhale', [664, 212], 'dark') +
     win([64, 276, 552, 620], { size: 15, slim: true }) + win([664, 276, 552, 620], { size: 15, hide: 'quiet', slim: true })],
-  'screenshot-2-quick-look': [1280, 800, 'pink', () =>
+  'screenshot-2-time-limit': [1280, 800, 'pink', () =>
     title('Say how\nlong.', [64, 250], 118) + sub('A timer for each visit.', [70, 506]) +
     win([560, 84, 780, 800], { size: 14, hide: 'calm', card: 'ask', zoom: 1.45 })],
   'screenshot-3-time-is-up': [1280, 800, 'sky', () =>

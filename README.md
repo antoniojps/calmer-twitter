@@ -10,7 +10,7 @@ X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how l
 
 ## What it does
 
-- Asks "Quick look?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next look is a new one.
+- Asks "Just scrolling?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next visit is a new one.
 - Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
 - Has a Writer level: home is just the box to post in, no feed, and a click makes it full screen
 - Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
@@ -34,7 +34,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/bait.js` | Guesses engagement bait (English only) and matches muted words |
 | `src/labels.js` | X's own words for "Ad" and "Made with AI" in all its languages |
 | `src/schedule.js` | Works out from the clock whether Xhale is on, and what stays hidden when it is not |
-| `src/visit.js` | The sums for one quick look: how long you said, how much is gone |
+| `src/visit.js` | The sums for one visit: how long you said, how much is gone |
 | `src/timer.js` | Counts time per look and per day, and covers the page when either is up |
 | `src/write.js` | Writing mode: hides the page behind X's composer, and notices when it closes. Also the Writer level's home |
 | `src/sheet.js` | Puts a stylesheet on the page |
@@ -52,7 +52,7 @@ X rebuilt its web app in 2026 and the old `data-testid` names are gone. The rule
 
 ```
 npm i && npx playwright install chromium
-npm test                    # bait, words, settings, schedule, quick look
+npm test                    # bait, words, settings, schedule, time limit
 npm run test:browser        # the real extension on a copy of X's markup
 npm run test:firefox        # the main things again, in Firefox
 npm run release             # refill publish/: zip, store text and images, website
@@ -61,7 +61,7 @@ node trailer/render.js 60   # needs ffmpeg, python3 with numpy, and the sounds a
 
 The trailer's music and effects come from [Epidemic Sound](https://www.epidemicsound.com). The finished video may be shared, the files themselves may not, so `trailer/sounds/` is not in the repo. To render it again, download the stems of "Trick Shot Trap" by Bonkers Beat Club and "A Little More Shine to That" by Auxjack, and the effects named in `trailer/sound.py`, and keep their file names.
 
-The filmed parts are three stock clips, named in `trailer/footage.js`. They are not in the repo either. `node trailer/footage.js <folder with the clips>` turns them into frames in `trailer/footage/`, and cuts the man out of the one filmed from behind so the posts can go around him. That step needs a Mac.
+The filmed parts are two stock clips, named in `trailer/footage.js`. They are not in the repo either. `node trailer/footage.js <folder with the clips>` turns them into frames in `trailer/footage/`, and cuts the man out of the one filmed from behind so the posts can go around him. That step needs a Mac.
 
 ## Before publishing
 

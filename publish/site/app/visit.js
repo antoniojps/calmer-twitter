@@ -3,7 +3,7 @@ globalThis.Xhale = globalThis.Xhale || {};
 
 Xhale.LOOKS = [2, 5, 10]; // minutes to pick from
 Xhale.MORE = 2;
-Xhale.AWAY = 5 * 60_000; // away for this long and the next look is a new one
+Xhale.AWAY = 5 * 60_000; // away for this long and the next visit is a new one
 
 /**
  * The visit that counts now. `plan` is in minutes: null until you picked, 0 for no timer.

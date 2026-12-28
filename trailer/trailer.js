@@ -11,6 +11,7 @@ const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
 const DURATION = 36.4;
+const PRESS = 3.5; // the click on X
 const FEED = 3.8; // the feed takes over
 const BACK = 7.7; // the agents have been waiting
 const SHOUT = 10.3; // X is a lot
@@ -38,8 +39,6 @@ const STEPS = [
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
-  [0.3, 2.2, 'Your agents\nare running.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
-  [2.2, FEED, 'Just a\nquick look.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
   [BACK + 0.5, SHOUT, 'They finished\nat 9:04.', 'white', 130, 300, { left: 110, word: 0.14, cut: true }],
   [SHOUT, HUSH, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
@@ -53,8 +52,8 @@ const WORDS = [
   [DAY + 0.2, NIGHT - 0.05, 'Quiet from\nnine to six.', '', 118, 330, { left: 96 }],
   [NIGHT + 0.2, END - 0.15, 'After six,\njust no ads.', 'white', 118, 330, { left: 96 }],
   [END + 0.75, 99, BRAND, 'mid white', 170, 560, {}],
-  [END + 1.15, 99, 'Quick looks that stay quick.', 'mid dim', 50, 755, { soft: true, white: 2 }],
-  [END + 1.6, 99, 'For Chrome and Firefox', 'pill', 36, 870, { soft: true }],
+  [END + 1.15, 99, 'Scroll a little. Not all day.', 'mid dim', 50, 755, { soft: true, white: 3 }],
+  [END + 1.6, 99, 'For Chrome', 'pill', 36, 870, { soft: true }],
 ];
 const ALWAYS = Xhale.PRESETS[0].hide; // the junk
 
@@ -147,19 +146,14 @@ const paint = (canvas, img, { zoom = 1, x = 0, y = 0, tint, how = 'multiply' }) 
 const turns = (u) => 0.35 * u + 3.6 * u ** 3.4;
 
 const film = async (t) => {
-  const start = t < FEED;
   const race = t >= FEED && t < BACK;
   const waited = t >= BACK && t < SHOUT;
   const back = t >= LEFT && t < DAY + 0.5;
-  const on = start || race || waited || back;
-  show($('#film'), on ? (start ? at(t, 0, 0.4) : 1) : 0);
+  const on = race || waited || back;
+  show($('#film'), on ? 1 : 0);
   $('#film').style.clipPath = $('#scrim').style.clipPath = back ? `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)` : '';
-  show($('#scrim'), start || waited || back ? 1 : 0);
+  show($('#scrim'), waited || back ? 1 : 0);
   for (const el of [$('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
-  if (start) {
-    const zoom = 1.12 + 0.05 * (t / FEED);
-    paint($('#film'), await frame(`phone/${number(t * FPS)}.jpg`), { zoom, x: 1920 * (1 - zoom) + 150, y: -60 * (zoom - 1) * 10, tint: [150, 158, 178] });
-  }
   if (back) paint($('#film'), await frame(`desk/${number((t - LEFT) * FPS)}.jpg`), { zoom: 1.12, x: 330, y: -70 });
   if (waited) {
     const zoom = 1.2 + 0.03 * (t - BACK);
@@ -279,7 +273,52 @@ const page = (t) => {
 let drawn = '';
 
 /** The mouse goes to the main button of the card and presses it. */
+// The start. What the terminal says, and when. The last line is the one that keeps moving.
+const ASKED = 'fix the login bug';
+const LOG = [
+  [1.0, '<b>●</b> The session ends too early. Fixing it now.'],
+  [1.35, '<b class="ok">●</b> <strong>Read</strong>(src/login.js)\n  <em>⎿  Read 84 lines</em>'],
+  [2.1, '<b class="ok">●</b> <strong>Update</strong>(src/login.js)\n  <em>⎿  Added 3 lines, removed 1 line</em>'],
+];
+$('#term .log').innerHTML = `<p class="you"></p>${LOG.map(([, line]) => `<p>${line}</p>`).join('')}<p class="busy"></p>`;
+$('#say').innerHTML = 'Just gonna scroll\nfor a sec.'.replace(/[^\s]+/g, (w) => `<span>${w}</span>`);
+$('#app div').innerHTML = Xhale.logoMark('x');
+const desk = (t) => {
+  show($('#desk'), t < FEED ? at(t, 0, 0.25) : 0);
+  if (t >= FEED) return;
+  // Close to the terminal first, then back to see what is next to it.
+  const near = 1 - at(t, 1.75, 0.95);
+  const zoom = 1 + 0.36 * near + 0.012 * t;
+  $('#desk').style.transform = `translate(${near * (960 - 645 * zoom)}px, ${near * (540 - 540 * zoom)}px) scale(${zoom})`;
+  const typed = ASKED.slice(0, Math.floor(clamp((t - 0.2) / 0.6) * ASKED.length));
+  const [you, ...lines] = $('#term .log').children;
+  you.innerHTML = `<em>❯</em> ${typed}${t < 0.85 ? '▌' : ''}`;
+  lines.forEach((el, i) => { el.style.display = t >= (LOG[i]?.[0] ?? 0.9) ? '' : 'none'; });
+  const doing = 'Fixing the login bug…';
+  const lit = Math.floor(t * 16) % (doing.length + 8);
+  const letters = [...doing].map((c, i) => `<s${Math.abs(i - lit) < 2 ? ' class="lit"' : ''}>${c}</s>`).join('');
+  lines.at(-1).innerHTML = `<b>${'·✢✳✶✻✽✻✶✳✢'[Math.floor(t * 9) % 10]}</b> ${letters} <em>(${Math.floor(9 + t)}s · ↓ ${(0.4 + t * 0.31).toFixed(1)}k tokens · esc to interrupt)</em>`;
+  $('#term .ask u').style.opacity = t % 1 < 0.5 ? 1 : 0;
+
+  [...$('#say').children].forEach((w, i) => {
+    const v = at(t, 2.2 + i * 0.09, 0.45, out);
+    w.style.opacity = v;
+    w.style.transform = `translateY(${(1 - v) * 0.35}em)`;
+  });
+  // The click, and X opens until it fills the screen.
+  const open = at(t, PRESS + 0.06, FEED - PRESS - 0.08, (v) => v ** 3);
+  const down = 1 - Math.min(1, Math.abs(t - PRESS) / 0.1);
+  $('#app').style.transform = `scale(${(1 - down * 0.09) * (1 + open * 15)})`;
+  $('#app').style.borderRadius = `${mix(56, 10, open)}px`;
+  $('#app div').style.opacity = 1 - clamp(open * 3);
+  const go = at(t, 2.45, PRESS - 2.6);
+  show($('#cursor'), clamp((t - 2.3) * 6) * (1 - clamp(open * 8)));
+  $('#cursor').style.transform = `translate(${mix(1010, 1580, go)}px, ${mix(900, 615, go) - Math.sin(go * Math.PI) * 50}px) scale(${1.25 - down * 0.2})`;
+};
+
 const cursor = (t) => {
+  $('#cursor').style.zIndex = t < FEED ? 2 : '';
+  if (t < FEED) return;
   const press = t < UP ? PICK : LEFT - 0.15;
   const come = at(t, press - 1, 0.8);
   const button = $('#over').shadowRoot?.querySelector('.main')?.getBoundingClientRect();
@@ -291,23 +330,19 @@ const cursor = (t) => {
 };
 
 const agents = (t) => {
-  const running = t < FEED;
   const waited = t >= BACK && t < SHOUT;
   const back = t >= LEFT && t < DAY + 0.5;
   show($('#dark'), t < SHOUT || back ? 1 : 0);
   $('#dark').style.clipPath = `inset(0 0 ${(back ? at(t, DAY - 0.1, 0.55) : 0) * 100}% 0)`;
-  show($('#agents'), running || waited ? 1 : back ? 1 - at(t, DAY - 0.25, 0.2) : 0);
+  show($('#agents'), waited ? 1 : back ? 1 - at(t, DAY - 0.25, 0.2) : 0);
   [...$('#agents').children].forEach((el, i) => {
-    const come = running ? at(t, 0.5 + i * 0.15, 0.6, out) : 1;
     // Back at the desk, they finish one after the other.
     const done = waited || (back && t >= LEFT + 0.35 + i * 0.45);
     const fresh = back && done ? Math.exp(-(t - LEFT - 0.35 - i * 0.45) * 9) : 0;
-    el.style.opacity = come;
-    el.style.transform = `translateY(${(1 - come) * 40}px) scale(${1 + fresh * 0.05})`;
+    el.style.transform = `scale(${1 + fresh * 0.05})`;
     el.querySelector('span').textContent = done ? ['Login bug fixed', 'Tests written, all pass'][i] : ['Fixing the login bug', 'Writing the tests'][i] + '.'.repeat(1 + (Math.floor(t * 4) % 3));
     const side = el.querySelector('i');
-    side.textContent = waited ? '9 h 43 min ago' : done ? '✓ now' : `${[12, 7][i] + Math.floor(t)}s`;
-    if (back && !done) side.textContent = ['1m 58s', '1m 53s'][i];
+    side.textContent = waited ? '9 h 43 min ago' : done ? '✓ now' : ['1m 58s', '1m 53s'][i];
     side.style.color = waited ? '#ff3385' : done ? '#32beff' : '';
   });
 };
@@ -344,7 +379,7 @@ const hours = (t) => {
 };
 
 window.seek = async (t) => {
-  for (const scene of [words, face, page, cursor, dial, agents, hours]) scene(t);
+  for (const scene of [words, face, page, cursor, desk, dial, agents, hours]) scene(t);
   await film(t);
 };
 window.DURATION = DURATION;

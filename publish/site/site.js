@@ -4,9 +4,15 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 
 for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${Xhale.face(null)}</svg>`;
 
-const browser = /Firefox/.test(navigator.userAgent) ? 'Firefox' : 'Chrome';
-const store = document.body.dataset[browser.toLowerCase()];
-if (store) for (const el of $$('.get:not(.write *)')) Object.assign(el, { href: store, textContent: `Add to ${browser}` });
+// The page links to Chrome. In Firefox it links there instead, or says that it is not out yet.
+const { firefox } = document.body.dataset;
+const inFirefox = /Firefox/.test(navigator.userAgent);
+$('.soon').hidden = inFirefox || Boolean(firefox);
+for (const el of inFirefox ? $$('.get:not(.write *)') : []) {
+  el.textContent = firefox ? 'Add to Firefox' : 'Coming soon to Firefox';
+  if (firefox) el.href = firefox;
+  else el.removeAttribute('href');
+}
 
 /** Shows the little X with one of the extension's own levels, or as it is. */
 const show = (draw, level) => {

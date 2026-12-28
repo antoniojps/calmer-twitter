@@ -30,8 +30,8 @@ In the [developer dashboard](https://chrome.google.com/webstore/devconsole):
 
 At [addons.mozilla.org](https://addons.mozilla.org/developers/addon/submit/), choose to list it on the site and upload `xhale-firefox.zip`. The text and images are the same. The answers it wants are at the end of `store/form-answers.md`.
 
-## 4. Once they are approved
+## 4. Once Firefox approves it
 
-Paste the links into `data-chrome=""` and `data-firefox=""` at the top of `site/index.html` and put the site up again. "Coming soon" turns into "Add to Chrome" or "Add to Firefox", whichever the visitor uses.
+Xhale is already on the [Chrome Web Store](https://chromewebstore.google.com/detail/xhale-clean-feed-focus-mo/adbknamagfjaljkffjnmpjdbepfckhbh), and the site links to it. For Firefox, paste its link into `data-firefox=""` at the top of `site/index.html` and put the site up again. Firefox visitors then get "Add to Firefox" instead of "Coming soon to Firefox". The page's descriptions and the last question also say Chrome only for now.
 
 Then, so people can find the site: add it to [Google Search Console](https://search.google.com/search-console), send it `sitemap.xml`, and link to it from antoniosantos.me.

@@ -52,7 +52,7 @@ const QUIET = [...CALM, 'reposts', 'forYou', 'counts', 'views', 'badges', 'navEx
 const WRITER = [...QUIET, 'feed'];
 
 Xhale.PRESETS = [
-  { id: 'junk', name: 'Just the junk', note: 'Ads, Grok and Premium prompts go. The rest is X as you know it.', hide: JUNK },
+  { id: 'junk', name: 'Without the junk', note: 'Ads, Grok and Premium prompts go. The rest is X as you know it.', hide: JUNK },
   { id: 'calm', name: 'Calm', note: 'Also stops autoplay and clears bait, AI-made posts, trends, suggestions and the menu items few people use.', hide: CALM },
   { id: 'quiet', name: 'Very quiet', note: 'Only people you follow. No numbers, no reposts, no badges.', hide: QUIET },
   { id: 'writer', name: 'Writer', note: 'No feed. X opens on just the box to post in, and a click makes it full screen.', hide: WRITER },

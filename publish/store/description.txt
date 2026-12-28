@@ -28,7 +28,7 @@ FOCUS MODE FOR WORK HOURS
 • Turn it on or off for today from the toolbar
 
 SET UP IN A MINUTE
-Choose how quiet you want it: just the junk, calm, very quiet, or writer. Then change anything, and see it on a live preview.
+Choose how quiet you want it: without the junk, calm, very quiet, or writer. Then change anything, and see it on a live preview.
 
 PRIVATE
 No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by your browser, which syncs them between your devices if you have sync on.

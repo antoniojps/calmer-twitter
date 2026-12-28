@@ -7,18 +7,17 @@ under the names Epidemic Sound gives them. README.md lists them.
 import glob, os, subprocess, sys, wave
 import numpy as np
 
-SR, LEN = 48000, 33.8
+SR, LEN = 48000, 31.02
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
 time = np.arange(N) / SR
-START = 0.4  # the video begins here, as in trailer.js. The times below count from 0
-FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js
-PAGE, PICK, UP, LEFT, DAY, NIGHT, END = 14.6, 16.4, 22.2, 23.9, 26.3, 28.5, 30.4
+FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js. The video begins at FEED
+PAGE, UP, LEFT, DAY, NIGHT, END = 14.6, 19.42, 21.12, 23.52, 25.72, 27.62
 
 BUSY, BUSY_BAR, BUSY_BEAT = "Trick Shot Trap", 51.07, 60 / 131  # where a bar starts, and how long a beat is
 CALM, CALM_BAR = "A Little More Shine to That", 4 * 60 / 72
-NOISE = 16.45  # the page gets loud on this beat, and loses a layer on each beat from the third on
-STEPS = [NOISE + BUSY_BEAT * k for k in range(3, 9)]  # ads, Grok, bait, news, menu, numbers
+NOISE = PAGE + 0.1  # the page comes in loud, and two beats later it starts to lose its layers
+STEPS = [NOISE + BUSY_BEAT * (2 + 0.75 * k) for k in range(6)]  # ads, Grok, bait, news, menu, numbers
 QUIET = END - 3 * CALM_BAR  # the calm song is back, three bars before it ends on the logo
 
 
@@ -87,9 +86,10 @@ calm = lambda stem, start, length: edges(load(f"{CALM} STEMS {stem}", start, len
 # The feed. It starts far away and comes closer the longer it goes on, until X is shouting. It lands on the first beat of that.
 loud = track()
 for stem in STEMS:
-    busy(loud, stem, SHOUT - 12 * BUSY_BEAT, SHOUT, (0, 8, 21), -5)
+    busy(loud, stem, SHOUT - 12 * BUSY_BEAT, SHOUT - 4 * BUSY_BEAT, (0, 8), 0)  # it opens the video, so it has to be heard
+    busy(loud, stem, SHOUT - 4 * BUSY_BEAT, SHOUT, (21,), -5)
 loud *= np.clip((time - FEED) / 0.02, 0, 1)[:, None]
-near = np.clip((time - FEED) / (SHOUT - FEED), 0, 1)[:, None]
+near = 0.7 + 0.3 * np.clip((time - FEED) / (SHOUT - FEED), 0, 1)[:, None]
 loud = band(loud, 20, 420) * (1 - near**2) * 1.3 + loud * near**1.7
 # X shouting: the part of the song with all the bass.
 for stem in STEMS:
@@ -100,7 +100,7 @@ gone = lambda x, when: x * (0.5 + 0.5 * np.cos(np.pi * np.clip((time - when) / 0
 layer = {}
 for stem in STEMS:
     layer[stem] = track()
-    busy(layer[stem], stem, NOISE, QUIET, (21, 17, 19), -5)
+    busy(layer[stem], stem, NOISE, QUIET, (21, 17), -5)
 drums = layer["DRUMS"]
 kick = band(drums, 20, 170)
 voices = track()
@@ -110,14 +110,11 @@ put(crowd, NOISE, edges(load("Crowds, Angry, Teens, Large, Riot, Protest 02", 20
 for part, when in zip((layer["MELODY"], voices, layer["BASS"], crowd + layer["INSTRUMENTS"], drums - kick, kick), STEPS):
     loud += gone(part, when)
 
-# What was under it all along. Only its melody at first, the whole song once there is a name, its own ending on the logo.
+# What was under it all along. The whole song once there is a name, its own ending on the logo.
 soft = track()
-for stem in ("MELODY", "INSTRUMENTS"):
-    put(soft, 0.3, calm(stem, 39.18, FEED - 0.3), 6)
 for stem, db in zip(STEMS, (6, 1, 9, 7)):
     put(soft, NAME, calm(stem, 11.30, NOISE - NAME), db)
     put(soft, QUIET, calm(stem, 101.30 - 3 * CALM_BAR, LEN - QUIET), db)
-soft = soft * ramp([(0, 1), (PAGE, 1), (PAGE + 0.5, 0.75), (NOISE, 0.6), (NOISE + 0.1, 1), (99, 1)])
 # It holds its breath while the time is up, and at night it is in the next room.
 away = ramp([(0, 0), (UP - 0.05, 0), (UP + 0.1, 1), (LEFT - 0.2, 1), (LEFT - 0.12, 0), (NIGHT - 0.1, 0), (NIGHT + 0.1, 0.85), (END - 0.2, 0.85), (END, 0), (99, 0)])
 soft = soft * (1 - away) + band(soft, 20, 500) * away * 0.6
@@ -139,10 +136,7 @@ lamp = effect("Mechanical, Click, LED Lantern, Lamp, Switch On Or Off", 0, 0.15)
 notes = [effect(f"User Interface, Alert, Notification, Message, Text 0{n}") for n in (1, 2, 3)]
 at_peak = lambda t, sound: t - np.abs(sound).max(1).argmax() / SR  # so that its loudest point is on t
 
-put(fx, at_peak(1.3, swish), swish, -15)  # away from the terminal
-put(fx, at_peak(2.57, flyby), past(flyby, 0.25), -9)  # it turns into X
-put(fx, at_peak(FEED - 0.3, click), click, -5, 0.3)  # on X
-put(fx, at_peak(FEED, rush), rush, -7)  # and X opens
+put(fx, at_peak(FEED, rush), rush, -7)  # straight into it
 # The clock runs on the beat, then twice as fast.
 second = effect("Clocks, Tick, Antique Desk Clock, Ticking Fast", 0, 0.09, 0.02)
 t = SHOUT - 8 * BUSY_BEAT
@@ -176,7 +170,6 @@ put(fx, NAME - 0.74, effect("Human, Breath, Female 01, Inhale, Exhale, Varied In
 put(fx, NAME, thud, -10)
 put(fx, NAME + 0.6, breath, -10)
 put(fx, at_peak(PAGE + 0.1, whoosh), whoosh, -20)
-put(fx, at_peak(PICK, click), click, -7, 0.1)
 for t in STEPS:
     put(fx, t, pop, -10, -0.2)
 for k in range(5):  # the last seconds of the countdown
@@ -201,8 +194,8 @@ top = 0.76  # nothing goes over this, and what is under 60% of it stays as it wa
 knee = 0.6 * top
 over = np.abs(mix) - knee
 mix = np.where(over > 0, np.sign(mix) * (knee + (top - knee) * np.tanh(over / (top - knee))), mix)
-mix, time = mix[int(START * SR):], time[int(START * SR):]
-mix *= (np.clip((time - START) / 0.03, 0, 1) * np.clip((LEN - time) / 0.8, 0, 1))[:, None]
+mix, time = mix[int(FEED * SR):], time[int(FEED * SR):]
+mix *= (np.clip((time - FEED) / 0.03, 0, 1) * np.clip((LEN - time) / 0.8, 0, 1))[:, None]
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())

@@ -10,12 +10,14 @@ const mix = (a, b, v) => a + (b - a) * v;
 const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
-const FEED = 3.8; // the video begins here, in the middle of the feed
-const SHOUT = 7.7; // X is a lot
+const BEAT = 60 / 131; // of the busy song
+const START = 3.8; // the video begins here: X is a lot
 const HUSH = 10.2; // the finger goes up
+const AGAIN = HUSH - 2 * BEAT; // X is still a lot
+const FEED = AGAIN - 8 * BEAT; // in between, a morning goes by in the feed
 const NAME = 12.0; // introducing
-const PAGE = 14.6; // the page comes in, as loud as X is
-const UP = 18.5; // time is up
+const PAGE = 14.6; // the page comes in, already calm
+const UP = 18.33; // time is up
 const BREATHE = 19.9; // the X breathes in
 const EXHALE = BREATHE + 1.75; // and out
 const LEFT = 23.65; // back to the terminal
@@ -25,10 +27,10 @@ const DAY = 26; // nine to six
 const NIGHT = 28.15; // after six
 const END = 30; // in again, and out on the name
 const REST = END + 1.35;
-const DURATION = 33.75 - FEED;
+const DURATION = 33.75 - START;
 
-const BEAT = 60 / 131; // of the busy song
-const drop = (n) => PAGE + 0.1 + (2 + n * 0.75) * BEAT; // one goes every three quarters of a beat
+const SLOW = 60 / 72; // a beat of the calm song, which ends on END
+const drop = (n) => END - (17.5 - n / 2) * SLOW; // one goes every half beat
 
 // [when, what the label says, which parts go]
 const STEPS = [
@@ -41,12 +43,13 @@ const STEPS = [
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
-  [SHOUT, HUSH, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
+  [START, FEED, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
+  [AGAIN, HUSH, 'A lot.', '', 270, 410, { left: 110, cut: true }],
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
   [NAME + 0.55, PAGE - 0.3, 'Introducing', 'mid', 40, 600, { soft: true }],
   [NAME + 0.65, PAGE - 0.3, BRAND, 'mid', 190, 660, {}],
   [NAME + 1.1, PAGE - 0.3, 'X, for ADHD brains.', 'mid', 56, 880, { soft: true }],
-  [PAGE + 0.2, UP - 0.75, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
+  [PAGE + 0.2, UP - 0.25, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
   [UP + 0.1, BREATHE + 0.4, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
   [BREATHE + 0.3, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],
   [EXHALE + 0.05, EXHALE + 0.8, 'Breathe out', 'mid white', 110, 850, {}],
@@ -88,7 +91,6 @@ const seen = {};
 for (const p of parts) {
   if (p.fold && ['news', 'trends', 'suggestions', 'footer', 'navFollow', 'navCalls', 'navStudio', 'navArticles'].includes(p.id)) p.delay = (seen[p.when] = (seen[p.when] ?? -1) + 1) * 0.07;
 }
-const badges = [...document.querySelectorAll('#mock sup')].filter((el) => el.textContent.trim());
 const time = (minutes) => `${Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
 /** How visible something is, and not there at all when it is not. */
 const show = (el, v) => {
@@ -150,12 +152,12 @@ const paint = (canvas, img, { zoom = 1, x = 0, y = 0, tint, how = 'multiply' }) 
 const turns = (u) => 0.35 * u + 3.6 * u ** 3.4;
 
 const film = async (t) => {
-  const race = t >= FEED && t < SHOUT;
+  const race = t >= FEED && t < AGAIN;
   for (const el of [$('#film'), $('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
   if (!race) return;
 
   // The morning goes by while he looks at his phone.
-  const u = clamp((t - FEED) / (SHOUT - FEED));
+  const u = clamp((t - FEED) / (AGAIN - FEED));
   const n = number((0.5 + 22.5 * (0.35 * u + 0.65 * u ** 2)) * FPS);
   const day = u ** 1.5;
   const [room, person] = await Promise.all([frame(`back/${n}.jpg`), frame(`back/${n}.png`)]);
@@ -167,7 +169,7 @@ const film = async (t) => {
   $('#racing b').textContent = h;
   $('#racing b:last-child').textContent = m;
 
-  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (SHOUT - FEED); // turns a second
+  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (AGAIN - FEED); // turns a second
   $('#speed feGaussianBlur').setAttribute('stdDeviation', `${Math.min(34, Math.max(0, speed - 0.35) * 17)} 0`);
   for (const el of rings) el.style.filter = speed > 0.4 ? 'url(#speed)' : '';
   RINGS.forEach((middle, r) => {
@@ -188,13 +190,13 @@ const film = async (t) => {
 };
 
 /** How wide the mouth is: twice a beat. */
-const voice = (t) => Math.abs(Math.sin(((t - SHOUT) * Math.PI) / (BEAT / 2))) ** 0.7;
+const voice = (t) => Math.abs(Math.sin(((t - AGAIN) * Math.PI) / (BEAT / 2))) ** 0.7;
 
 const face = (t) => {
   // A whole screen of sky that shrinks into the icon.
   const small = at(t, NAME, 0.8);
   const leave = at(t, PAGE - 0.35, 0.3);
-  const on = t >= SHOUT && t < PAGE;
+  const on = t < FEED || (t >= AGAIN && t < PAGE);
   const box = { x: mix(0, 810, small), y: mix(0, 250, small), w: mix(1920, 300, small), h: mix(1080, 300, small), r: 69 * small };
   show($('#tile'), on ? 1 - leave : 0);
   show($('#face'), on ? 1 - leave : 0);
@@ -205,7 +207,8 @@ const face = (t) => {
   const flap = loud ? voice(t) : 0;
   const hit = t >= HUSH && t < HUSH + 1 ? Math.exp(-(t - HUSH) * 7) * Math.sin((t - HUSH) * 34) : 0;
   const shake = loud ? [Math.sin(t * 71) * 9 * flap, Math.sin(t * 57 + 1) * 9 * flap] : [0, 0];
-  const grow = loud ? 1 + flap * 0.05 : 1 + hit * 0.05;
+  const nearer = t >= AGAIN ? 0.12 * (1 - at(t, AGAIN, 0.3, out)) : 0; // it comes back right in your face
+  const grow = loud ? 1 + flap * 0.05 + nearer : 1 + hit * 0.05;
   const s = mix(980 * grow, 285, small);
   const cx = mix(1340, 960, small) + shake[0] * (1 - small);
   const cy = mix(540, 400, small) - 30 * leave + shake[1] * (1 - small);
@@ -275,11 +278,6 @@ const page = (t) => {
     if (p.fold) p.el.style.gridTemplateRows = `${1 - v}fr`;
     else if (p.id !== 'forYou' && p.id !== 'grok' && p.id !== 'chatButton') p.el.style.maxWidth = v ? `${p.width * (1 - v)}px` : '';
   }
-  badges.forEach((el, i) => (el.textContent = Math.min(99, Math.floor([9, 3][i] + (t - PAGE) * [6, 3.5][i]))));
-
-  // The feed cannot sit still while it is loud.
-  const calm = at(t, STEPS[0][0] - 0.1, 2.2);
-  $('#mock').style.setProperty('--y', `${(-70 - 60 * Math.sin((t - PAGE) * 2.6)) * (1 - calm)}px`);
 
   // Over it: the countdown, and the end of it.
   const left = Math.round(120 * (1 - clamp((t - PAGE) / (UP - 0.1 - PAGE))));
@@ -349,7 +347,7 @@ const cursor = (t) => {
 
 const dial = (t) => {
   const come = at(t, PAGE + 0.35, 0.5, out);
-  show($('#dial'), come * (1 - at(t, UP - 0.75, 0.25)));
+  show($('#dial'), come * (1 - at(t, UP - 0.25, 0.25)));
   $('#dial').style.transform = `translateY(${(1 - come) * 40}px)`;
   let level = 1;
   for (const [when] of STEPS) level -= at(t, when - 0.12, 0.34) / STEPS.length;
@@ -379,7 +377,7 @@ const hours = (t) => {
 };
 
 window.seek = async (seconds) => {
-  const t = FEED + seconds;
+  const t = START + seconds;
   for (const scene of [words, face, breath, page, cursor, desk, dial, hours]) scene(t);
   await film(t);
 };

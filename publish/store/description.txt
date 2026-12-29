@@ -1,4 +1,4 @@
-Xhale cleans up your X (Twitter) feed and puts a time limit on each visit, so five minutes of scrolling doesn't turn into an hour.
+X (Twitter) without the anxiety. Xhale cleans up your feed and puts a time limit on each visit, so five minutes of scrolling doesn't turn into an hour.
 
 Made for ADHD brains, and for anyone who opens a tab while something else is running and comes back 40 minutes later.
 

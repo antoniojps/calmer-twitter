@@ -35,7 +35,7 @@ const IMAGES = {
     logo([20, 10, 540, 540]) + win([620, 70, 900, 560], { size: 15.5, hide: 'quiet' }) +
     `<div class="over" inside data-card="pill" style="position:absolute;left:0;top:0;width:1350px;height:520px;--zoom:2.4;--up:14px"></div>`],
   // Shown when someone shares the link to the site.
-  og: [1200, 630, 'sky', () => face([40, 70, 480, 480]) + title('X, for\nADHD\nbrains.', [580, 150], 126)],
+  og: [1200, 630, 'sky', () => face([40, 70, 480, 480]) + title('X without\nthe anxiety.', [560, 200], 112)],
 };
 
 function draw(name, screens) {

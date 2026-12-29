@@ -1,6 +1,6 @@
 # Xhale
 
-X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how long you want when you open X, tells you when that's up, and keeps the feed quiet during your work hours. Inspired by [Larry](https://github.com/dunkedtoast/larry), which does this for Android. No code is shared with it.
+X (Twitter) without the anxiety, made with ADHD brains in mind. An extension for Chrome and Firefox that asks how long you want when you open X, tells you when that's up, and keeps the feed quiet during your work hours. Inspired by [Larry](https://github.com/dunkedtoast/larry), which does this for Android. No code is shared with it.
 
 ## Try it
 

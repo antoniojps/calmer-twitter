@@ -45,7 +45,7 @@ const WORDS = [
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
   [NAME + 0.55, PAGE - 0.3, 'Introducing', 'mid', 40, 600, { soft: true }],
   [NAME + 0.65, PAGE - 0.3, BRAND, 'mid', 190, 660, {}],
-  [NAME + 1.1, PAGE - 0.3, 'X, for ADHD brains.', 'mid', 56, 880, { soft: true }],
+  [NAME + 1.1, PAGE - 0.3, 'X without the anxiety.', 'mid', 56, 880, { soft: true }],
   [PAGE + 0.2, UP - 0.25, 'Turn it down.', 'mid', 130, 64, {}],
   [UP + 0.4, BREATHE + 0.1, 'Time’s up.', 'mid white', 130, 130, { slow: 1.3 }],
   [BREATHE + 0.5, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],

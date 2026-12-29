@@ -1,5 +1,5 @@
 // Spots posts that ask for something and offer something back: comment for a file,
-// repost to win, repost to vote. Questions, hooks and teasers are left alone.
+// repost to win, repost to vote. Questions and most hooks are left alone.
 // It is a guess, and missing one is better than hiding a good post.
 globalThis.Xhale = globalThis.Xhale || {};
 
@@ -12,6 +12,7 @@ globalThis.Xhale = globalThis.Xhale || {};
     /\b(must be following|make sure you(['’]re| are) following)\b/i,
     /\b(f4f|follow (4|for) follow|follow ?back)\b/i,
     /\bsave (rn|this (post )?(now|before))\b/i,
+    /\b([Tt]hanks? me later|THANK ME LATER)\b/, // not "You'll Thank Me Later", a SpaceX barge that is often in the news
     // Repost to vote.
     /\b(rt|retweet|repost) (this )?if\b/i,
     /^like (this )?if (you|u)\b/i,

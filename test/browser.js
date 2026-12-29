@@ -180,7 +180,7 @@ const shortBreather = () => {
   await shot(x, 'x-home');
 
   await check('Xhale hides ads, bait, muted words and clutter, keeps the rest', async () => {
-    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
+    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#promo', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
       assert.equal(await visible(x, s), false, s);
     for (const s of ['#normal article', '#repost article', '#says-ai article', '#says-ad article', '#nav a[href="/home"]', '#nav a[href="/me"]', 'form', '#normal .n', '#normal .v', '[data-pinned-timeline="for-you"]'])
       assert.equal(await visible(x, s), true, s);
@@ -632,11 +632,11 @@ const shortBreather = () => {
     await set({ hide: await setup.evaluate(() => Xhale.hideMap(Xhale.PRESETS[1].hide)), words: ['crypto'], schedule: elsewhen() });
     await shot(x, 'x-after-hours');
     for (const s of ['#news', '#trends', '#bait article', '#ai article', '#muted article', '#nav a[href="/i/calls"]']) assert.equal(await visible(x, s), true, s);
-    for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), false, s);
+    for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#promo', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), false, s);
     assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/, 'the logo is a look, it stays');
 
     await set({ schedule: { ...elsewhen(), junk: false } });
-    for (const s of ['#ad-key article', '#upsell', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), true, s);
+    for (const s of ['#ad-key article', '#upsell', '#promo', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), true, s);
 
     await set({ schedule: { on: true, from: '00:00', to: '00:00', days: [0, 1, 2, 3, 4, 5, 6] } });
     assert.equal(await visible(x, '#news'), false, 'inside the hours');

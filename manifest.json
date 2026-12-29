@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Xhale: Clean Feed & Focus Mode for X (Twitter)",
   "short_name": "Xhale",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "description": "Hide ads, Grok, trends and bait on X (Twitter), and set a time limit for each visit. A clean feed and focus mode for work hours.",
   "minimum_chrome_version": "116",
   "permissions": ["storage"],

@@ -25,6 +25,7 @@ globalThis.Xhale = globalThis.Xhale || {};
       'nav a[href^="/i/verified"]',
       '[role="menu"] a[href^="/i/premium"]',
       'aside section:has(a[href^="/i/premium"])',
+      'aside [role="complementary"]:has(a[href^="/i/premium"])', // the "Grok Bot" card, which sells Premium
       'main a[href^="/i/premium_sign_up"]',
     ],
     views: ['main [href$="/analytics"][href*="/status/"]', '[role="dialog"] [href$="/analytics"][href*="/status/"]'],

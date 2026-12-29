@@ -20,6 +20,10 @@ test('bait: catches trades, prizes and votes', () => {
     'Sign up this week and grab your share of $300!',
     'Trade this week for a slice of the $900 prize pool',
     'Six free fonts. SAVE RN.',
+    'Put this in your notes app. Thank me later.',
+    'People who hate ironing, thank me later 👇',
+    'Try it once, you’ll thank me later',
+    'THANK ME LATER',
   ]) assert.equal(Xhale.isBait(text), true, text);
 });
 
@@ -48,6 +52,8 @@ test('bait: leaves questions, hooks, sport and news of prizes alone', () => {
     'Every founder wants a share of the market',
     'Congrats to the winner of our giveaway!',
     'I never win anything, and today I won a kettle in a giveaway',
+    'The barge You’ll Thank Me Later is back in port',
+    'No need to thank me, happy to help',
     'How to spot a giveaway scam before you send anything',
     'Pack light, or drop half of it when the hill starts',
     'This is what our old boiler sounds like if you were curious',

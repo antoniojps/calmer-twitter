@@ -3,6 +3,7 @@ const $ = (s) => document.querySelector(s);
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out = (v) => 1 - (1 - v) ** 4;
 const inOut = (v) => (v < 0.5 ? 8 * v ** 4 : 1 - (-2 * v + 2) ** 4 / 2);
+const slow = (v) => v * v * (3 - 2 * v);
 const spring = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : 1 - 2 ** (-9 * v) * Math.cos(v * 15));
 const at = (t, from, length, ease = inOut) => ease(clamp((t - from) / length));
 const mix = (a, b, v) => a + (b - a) * v;
@@ -11,26 +12,23 @@ const BRAND = 'Xhale';
 
 // Keep these in step with sound.py.
 const BEAT = 60 / 131; // of the busy song
-const START = 3.8; // the video begins here: X is a lot
+const FEED = 3.8; // the video begins here, in the middle of the feed
+const SHOUT = 7.7; // X is a lot
 const HUSH = 10.2; // the finger goes up
-const AGAIN = HUSH - 2 * BEAT; // X is still a lot
-const FEED = AGAIN - 8 * BEAT; // in between, a morning goes by in the feed
 const NAME = 12.0; // introducing
 const PAGE = 14.6; // the page comes in, already calm
-const UP = 18.33; // time is up
-const BREATHE = 19.9; // the X breathes in
+const UP = 18.33; // time is up, and the light goes down
+const BREATHE = 20.35; // the X breathes in
 const EXHALE = BREATHE + 1.75; // and out
-const LEFT = 23.65; // back to the terminal
+const LEFT = 24.1; // back to the terminal
 const DONE = LEFT + 0.85; // Claude is done
 const ASK = LEFT + 1.5; // and gets something else to do
-const DAY = 26; // nine to six
-const NIGHT = 28.15; // after six
-const END = 30; // in again, and out on the name
+const END = 26.667; // in again, and out on the name
 const REST = END + 1.35;
-const DURATION = 33.75 - START;
+const DURATION = END + 3.75 - FEED;
 
 const SLOW = 60 / 72; // a beat of the calm song, which ends on END
-const drop = (n) => END - (17.5 - n / 2) * SLOW; // one goes every half beat
+const drop = (n) => END - (13.5 - n / 2) * SLOW; // one goes every half beat
 
 // [when, what the label says, which parts go]
 const STEPS = [
@@ -43,24 +41,20 @@ const STEPS = [
 ];
 // [from, to, text, class, font size, top, options]. "word" brings the words in one after another.
 const WORDS = [
-  [START, FEED, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
-  [AGAIN, HUSH, 'A lot.', '', 270, 410, { left: 110, cut: true }],
+  [SHOUT, HUSH, 'X is\na lot.', '', 270, 300, { left: 110, cut: true }],
   [HUSH + 0.12, NAME - 0.1, 'Shh.', '', 270, 410, { left: 110 }],
   [NAME + 0.55, PAGE - 0.3, 'Introducing', 'mid', 40, 600, { soft: true }],
   [NAME + 0.65, PAGE - 0.3, BRAND, 'mid', 190, 660, {}],
   [NAME + 1.1, PAGE - 0.3, 'X, for ADHD brains.', 'mid', 56, 880, { soft: true }],
-  [PAGE + 0.2, UP - 0.25, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
-  [UP + 0.1, BREATHE + 0.4, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
-  [BREATHE + 0.3, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],
+  [PAGE + 0.2, UP - 0.25, 'Turn it down.', 'mid', 130, 64, {}],
+  [UP + 0.4, BREATHE + 0.1, 'Time’s up.', 'mid white', 130, 130, { slow: 1.3 }],
+  [BREATHE + 0.5, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],
   [EXHALE + 0.05, EXHALE + 0.8, 'Breathe out', 'mid white', 110, 850, {}],
   [EXHALE + 1.0, LEFT, 'You missed nothing.', 'mid white', 110, 850, { cut: true, word: 0.06 }],
-  [DAY + 0.2, NIGHT - 0.05, 'No distractions\nduring\nfocus time.', '', 88, 340, { left: 96 }],
-  [NIGHT + 0.2, END - 0.15, 'After that,\njust no ads.', 'white', 118, 330, { left: 96 }],
   [REST + 0.1, 99, BRAND, 'mid white', 170, 560, {}],
   [REST + 0.5, 99, 'Scroll a little. Not all day.', 'mid dim', 50, 755, { soft: true, white: 3 }],
   [REST + 0.9, 99, 'For Chrome', 'pill', 36, 870, { soft: true }],
 ];
-const ALWAYS = Xhale.PRESETS[0].hide; // the junk
 
 Xhale.createMock($('#mock'))({ ...Xhale.DEFAULTS, on: true, logo: 'x', hide: Xhale.hideMap([]) });
 $('#mock .following').classList.remove('active');
@@ -106,7 +100,7 @@ const words = (t) =>
     const x = look === 'pill' ? 'translateX(-50%) ' : '';
     el.style.transform = `${x}translateY(${-30 * gone}px)`;
     [...el.children].forEach((w, k) => {
-      const v = o.cut && !o.word ? 1 : at(t, from + k * (o.word ?? 0.06), 0.5, out);
+      const v = o.cut && !o.word ? 1 : at(t, from + k * (o.word ?? 0.06), o.slow ?? 0.5, out);
       w.style.opacity = v;
       w.style.transform = `translateY(${(1 - v) * 0.35}em)`;
     });
@@ -152,12 +146,12 @@ const paint = (canvas, img, { zoom = 1, x = 0, y = 0, tint, how = 'multiply' }) 
 const turns = (u) => 0.35 * u + 3.6 * u ** 3.4;
 
 const film = async (t) => {
-  const race = t >= FEED && t < AGAIN;
+  const race = t >= FEED && t < SHOUT;
   for (const el of [$('#film'), $('#person'), $('#racing'), ...rings]) show(el, race ? 1 : 0);
   if (!race) return;
 
   // The morning goes by while he looks at his phone.
-  const u = clamp((t - FEED) / (AGAIN - FEED));
+  const u = clamp((t - FEED) / (SHOUT - FEED));
   const n = number((0.5 + 22.5 * (0.35 * u + 0.65 * u ** 2)) * FPS);
   const day = u ** 1.5;
   const [room, person] = await Promise.all([frame(`back/${n}.jpg`), frame(`back/${n}.png`)]);
@@ -169,7 +163,7 @@ const film = async (t) => {
   $('#racing b').textContent = h;
   $('#racing b:last-child').textContent = m;
 
-  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (AGAIN - FEED); // turns a second
+  const speed = (turns(u + 0.004) - turns(u)) / 0.004 / (SHOUT - FEED); // turns a second
   $('#speed feGaussianBlur').setAttribute('stdDeviation', `${Math.min(34, Math.max(0, speed - 0.35) * 17)} 0`);
   for (const el of rings) el.style.filter = speed > 0.4 ? 'url(#speed)' : '';
   RINGS.forEach((middle, r) => {
@@ -190,13 +184,13 @@ const film = async (t) => {
 };
 
 /** How wide the mouth is: twice a beat. */
-const voice = (t) => Math.abs(Math.sin(((t - AGAIN) * Math.PI) / (BEAT / 2))) ** 0.7;
+const voice = (t) => Math.abs(Math.sin(((t - SHOUT) * Math.PI) / (BEAT / 2))) ** 0.7;
 
 const face = (t) => {
   // A whole screen of sky that shrinks into the icon.
   const small = at(t, NAME, 0.8);
   const leave = at(t, PAGE - 0.35, 0.3);
-  const on = t < FEED || (t >= AGAIN && t < PAGE);
+  const on = t >= SHOUT && t < PAGE;
   const box = { x: mix(0, 810, small), y: mix(0, 250, small), w: mix(1920, 300, small), h: mix(1080, 300, small), r: 69 * small };
   show($('#tile'), on ? 1 - leave : 0);
   show($('#face'), on ? 1 - leave : 0);
@@ -207,8 +201,7 @@ const face = (t) => {
   const flap = loud ? voice(t) : 0;
   const hit = t >= HUSH && t < HUSH + 1 ? Math.exp(-(t - HUSH) * 7) * Math.sin((t - HUSH) * 34) : 0;
   const shake = loud ? [Math.sin(t * 71) * 9 * flap, Math.sin(t * 57 + 1) * 9 * flap] : [0, 0];
-  const nearer = t >= AGAIN ? 0.12 * (1 - at(t, AGAIN, 0.3, out)) : 0; // it comes back right in your face
-  const grow = loud ? 1 + flap * 0.05 + nearer : 1 + hit * 0.05;
+  const grow = loud ? 1 + flap * 0.05 : 1 + hit * 0.05;
   const s = mix(980 * grow, 285, small);
   const cx = mix(1340, 960, small) + shake[0] * (1 - small);
   const cy = mix(540, 400, small) - 30 * leave + shake[1] * (1 - small);
@@ -239,41 +232,39 @@ const face = (t) => {
   $('#face .hush circle').style.opacity = Number(fly === 1); // its dark edge only belongs on the X
 };
 
-/** The X from the breather, all three of it. `open` goes from a dot to an X. */
+/** The X from the breather, all three of it. `open` goes from a dot to an X. At the very end it settles into the logo, which has two. */
 const breath = (t) => {
   const last = t >= END;
-  show($('#breath'), (t >= BREATHE && t < LEFT) || last ? 1 : 0);
+  show($('#breath'), last ? at(t, END, 0.4, slow) : t < LEFT ? at(t, BREATHE, 0.5, slow) : 0);
   if (t < BREATHE) return;
-  const slow = (v) => v * v * (3 - 2 * v);
-  // It grows out of the card. The last time it is simply there.
-  const wide = last ? 1 : at(t, BREATHE, 0.5);
-  const cut = [96, 70, 0, 730].map((v) => v * (1 - wide));
-  $('#breath').style.clipPath = `inset(${cut.map((v) => `${v}px`).join(' ')} round ${24 * (1 - wide)}px)`;
   const open = last ? at(t, END + 0.1, REST - END - 0.1, slow) : at(t, BREATHE + 0.25, EXHALE - BREATHE - 0.25, slow) * (1 - at(t, EXHALE, 1.5, slow));
   const size = last ? mix(430, 340, at(t, REST, 1.1, slow)) : 600;
   const middle = last ? mix(400, 350, at(t, REST, 1.1, slow)) : 440;
   const svg = $('#breath svg');
-  Object.assign(svg.style, { width: `${size}px`, height: `${size}px`, left: `${mix(1290, 960, wide) - size / 2}px`, top: `${middle - size / 2}px` });
-  for (const g of svg.children) {
+  Object.assign(svg.style, { width: `${size}px`, height: `${size}px`, left: `${960 - size / 2}px`, top: `${middle - size / 2}px` });
+  const settle = at(t, REST, 0.9, slow);
+  for (const [k, g] of [...svg.children].entries()) {
     const own = g.dataset.size * mix(0.8, 1, open);
     const arm = own * 37 * open * Math.SQRT1_2 + 0.001;
-    g.firstChild.setAttribute('d', `M${-arm} ${-arm} ${arm} ${arm}M${arm} ${-arm} ${-arm} ${arm}`);
-    g.firstChild.setAttribute('stroke-width', own * 26);
+    // Where it goes in the logo, with the numbers from src/logos.js. The middle one slips under the small one.
+    const [x, y, width] = (k ? [171, 181, 171] : [301, 318, 311]).map((v, i) => mix([arm, arm, own * 26][i], (v * 26) / 311, settle));
+    g.firstChild.setAttribute('d', `M${-x} ${-y} ${x} ${y}M${x} ${-y} ${-x} ${y}`);
+    g.firstChild.setAttribute('stroke-width', width);
+    if (k) continue;
+    g.setAttribute('opacity', mix(0.22, 1, settle));
+    g.firstChild.style.stroke = `color-mix(in srgb, ${Xhale.DEEP} ${settle * 100}%, ${Xhale.SKY})`;
   }
 };
 
 const page = (t) => {
-  const again = t >= BREATHE + 0.5;
-  const start = again ? DAY + 0.1 : PAGE;
-  const enter = at(t, start, 0.8, out);
-  const leave = at(t, END - 0.1, 0.5);
-  show($('#mock'), (t >= PAGE - 0.1 && t < BREATHE + 0.5) || (t >= DAY && t < END + 0.5) ? enter * (1 - leave) : 0);
-  $('#mock').style.transform = `translateY(${(1 - enter) * 300 + leave * 200}px) scale(${1 + 0.02 * clamp((t - start) / 9)})`;
+  const enter = at(t, PAGE, 0.9, out);
+  show($('#mock'), t >= PAGE - 0.1 && t < BREATHE + 0.5 ? Math.min(1, enter * 1.5) : 0);
+  $('#mock').style.transform = `translateY(${(1 - enter) * 640}px)`; // up from below
+  show($('#dusk'), t < BREATHE + 0.5 ? at(t, UP, 0.9, slow) : 0);
 
-  // Parts of the page leaving, and all but the junk coming back after six.
+  // Parts of the page leaving.
   for (const p of parts) {
-    const back = ALWAYS.includes(p.id) ? 0 : at(t, NIGHT + p.delay, p.fold ? 0.7 : 0.4);
-    const v = at(t, p.when + p.delay, p.fold ? 0.6 : 0.4) * (1 - back);
+    const v = at(t, p.when + p.delay, p.fold ? 0.6 : 0.4);
     p.el.style.opacity = clamp(1 - v * 1.6);
     if (p.fold) p.el.style.gridTemplateRows = `${1 - v}fr`;
     else if (p.id !== 'forYou' && p.id !== 'grok' && p.id !== 'chatButton') p.el.style.maxWidth = v ? `${p.width * (1 - v)}px` : '';
@@ -284,6 +275,9 @@ const page = (t) => {
   const [kind, ...values] = t < UP ? ['pill', left] : t < BREATHE + 0.5 ? ['up', 2, 'offer'] : [];
   if (drawn !== `${kind} ${values}`) Xhale.drawCard($('#over'), kind, ...values);
   drawn = `${kind} ${values}`;
+  // As in the extension: first the light goes down, then the card is there.
+  $('#over').style.opacity = kind === 'up' ? at(t, UP, 0.9, slow) : 1;
+  if (kind === 'up') $('#over').shadowRoot.querySelector('.card').style.opacity = at(t, UP + 0.6, 0.6, slow);
 };
 let drawn = '';
 
@@ -298,10 +292,9 @@ $('#app div').innerHTML = Xhale.logoMark('x');
 const NEXT = 'now add the tests';
 $('#term .log').insertAdjacentHTML('beforeend', '<p class="done"><b class="ok">●</b> Done. What’s next?</p><p class="busy"><b>✻</b> <em>Worked for 1m 59s</em></p>');
 const desk = (t) => {
-  const back = t >= LEFT && t < DAY + 0.5;
+  const back = t >= LEFT && t < END + 0.5;
   show($('#desk'), back ? 1 : 0);
   if (!back) return;
-  $('#desk').style.clipPath = `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)`;
 
   // X is done: it turns around into the terminal, which comes closer until there is nothing else.
   const near = at(t, LEFT + 0.25, 0.45);
@@ -360,25 +353,9 @@ const dial = (t) => {
   $('#dial .now').style.transform = `translateY(${(1 - fresh) * 14}px)`;
 };
 
-const hours = (t) => {
-  const wipe = (el, v) => {
-    show(el, v > 0 ? 1 : 0);
-    el.style.clipPath = `inset(${(1 - v) * 100}% 0 0 0)`;
-  };
-  wipe($('#day'), t >= DAY - 0.2 && t < NIGHT + 1 ? 1 : 0); // the dark lifts off it
-  wipe($('#night'), at(t, NIGHT - 0.15, 0.6));
-  const come = at(t, DAY + 0.3, 0.5, out);
-  const day = at(t, DAY + 0.7, NIGHT - DAY - 0.8);
-  show($('#clock'), come * (1 - at(t, END - 0.15, 0.22)));
-  $('#clock').style.transform = `translateY(${(1 - come) * 40}px)`;
-  $('#clock').style.color = t > NIGHT + 0.12 ? '#fff' : '#0c0c10';
-  $('#clock b').textContent = time(9 * 60 + Math.floor((day * 9 * 60) / 5) * 5);
-  $('#clock i').style.width = `${day * 100}%`;
-};
-
 window.seek = async (seconds) => {
-  const t = START + seconds;
-  for (const scene of [words, face, breath, page, cursor, desk, dial, hours]) scene(t);
+  const t = FEED + seconds;
+  for (const scene of [words, face, breath, page, cursor, desk, dial]) scene(t);
   await film(t);
 };
 window.DURATION = DURATION;

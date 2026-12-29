@@ -31,6 +31,9 @@ globalThis.Xhale = globalThis.Xhale || {};
   * { box-sizing: border-box; }
   .veil, .pill { font: 400 17px/1.5 system-ui, sans-serif; color: #f4f6f9; z-index: 2147483647; }
   .veil { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #0c0c10f2; }
+  :host(:not([inside])) .veil.late { animation: late 1s cubic-bezier(.4, 0, .4, 1); }
+  :host(:not([inside])) .late .card { animation: late .7s .6s cubic-bezier(.4, 0, .4, 1) backwards; } /* first the light goes down */
+  @keyframes late { from { opacity: 0; } }
   .card { max-width: 420px; display: grid; justify-items: start; zoom: var(--zoom, 1); }
   .card svg { width: 76px; height: 78px; margin-bottom: 22px; }
   h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; margin: 0 0 8px; text-wrap: balance; }
@@ -78,6 +81,7 @@ globalThis.Xhale = globalThis.Xhale || {};
       foot: ['Only here to post?', 'write', 'Just write'],
     }),
     up: (spent, breather) => ({
+      soft: breather !== 'done', // it comes over the page slowly
       title: breather === 'done' ? CALMER : `That was ${minutes(spent)}`,
       text: 'Back to what you were doing.',
       buttons: [['leave', 'Leave X'], ['more', `${minutes(Xhale.MORE)} more`], ['stay', 'I’m staying']],
@@ -89,6 +93,7 @@ globalThis.Xhale = globalThis.Xhale || {};
       buttons: [['leave', 'Leave X'], ['write', 'Write another'], ['read', 'Show the feed']],
     }),
     limit: (limit, breather) => ({
+      soft: breather !== 'done',
       title: breather === 'done' ? CALMER : `That’s your ${minutes(limit)}`,
       text: 'X will still be here tomorrow.',
       buttons: [['leave', 'Leave X'], ['extra', '5 more minutes'], ['off', 'Don’t remind me today']],
@@ -98,8 +103,8 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   Xhale.countdown = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-  const cardHtml = ({ title, text, buttons, foot }) => `
-<div class="veil" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
+  const cardHtml = ({ title, text, buttons, foot, soft }) => `
+<div class="veil${soft ? ' late' : ''}" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
   <svg viewBox="2.6 2.3 18.8 19.4" aria-hidden="true">${Xhale.bigX()}</svg>
   <h2 id="t">${title}</h2>
   <p>${text}</p>

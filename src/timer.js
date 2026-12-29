@@ -29,6 +29,8 @@ globalThis.Xhale = globalThis.Xhale || {};
   const card = document.createElement('xhale-card');
   const pill = document.createElement('xhale-pill');
   let shown = '';
+  let breather = null; // "on" while it runs, "done" when it ran to the end
+  let breatherTimer;
 
   const put = (host, on) => {
     if (on && !host.isConnected) document.documentElement.append(host);
@@ -49,14 +51,41 @@ globalThis.Xhale = globalThis.Xhale || {};
     return stage === 'ask' ? ['ask'] : stage === 'up' ? ['up', Math.round(visit.used / 60)] : [];
   };
 
+  const breathe = (state) => {
+    clearTimeout(breatherTimer);
+    breather = state;
+    if (state === 'on') breatherTimer = setTimeout(() => (breathe('done'), draw()), Xhale.BREATH.total * 1000);
+  };
+
+  /** Puts the breather in place of the card that says time is up, or a link to it on that card. */
+  const withBreather = (s, [kind, value]) => {
+    if (kind !== 'up' && kind !== 'limit') {
+      if (breather) breathe(null);
+      return [kind, value];
+    }
+    // By itself only once per visit, and once a day for the daily limit.
+    const once = kind === 'up' ? visit : usage;
+    if (s.breathe === 'auto' && !once.breathed && !breather && inFront()) {
+      once.breathed = true;
+      save();
+      breathe('on');
+      return ['breathe', Xhale.CARDS[kind](value).title];
+    }
+    if (breather === 'on') return shown.startsWith('breathe') ? shown.split('|') : ['breathe'];
+    return [kind, value, breather ?? (s.breathe === 'off' ? null : 'offer')];
+  };
+
   const draw = () => {
     if (!usage) return;
     const s = get();
-    const [kind, value] = cardNow(s);
+    const [kind, ...values] = withBreather(s, cardNow(s));
     put(card, kind);
     if (kind || Xhale.writing()) pauseVideos();
-    const key = kind ? `${kind} ${value}` : '';
-    if (key && key !== shown) Xhale.drawCard(card, kind, value).querySelector('.main').focus();
+    const key = kind ? [kind, ...values].join('|') : '';
+    if (key && key !== shown) {
+      const root = Xhale.drawCard(card, kind, ...values);
+      root.querySelector('.main, .calm').focus();
+    }
     shown = key;
 
     const running = s?.on && !kind && !Xhale.writing() && Xhale.visitStage(visit, s.look) === 'running';
@@ -79,6 +108,8 @@ globalThis.Xhale = globalThis.Xhale || {};
       visit = { ...visit, plan: EXTRA / 60, used: 0 }; // you just said how long, so do not ask again
     },
     off: () => (usage.dismissed = true),
+    breathe: () => breathe('on'),
+    stop: () => breathe(null),
   };
   card.addEventListener('click', async (e) => {
     const action = e.composedPath()[0].closest?.('button')?.dataset.do;
@@ -97,6 +128,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   for (const type of ['keydown', 'keypress', 'keyup'])
     card.addEventListener(type, (e) => {
       e.stopPropagation();
+      if (type === 'keydown' && e.key === 'Escape' && breather === 'on') return breathe(null), draw();
       if (type !== 'keydown' || e.key !== 'Tab') return;
       e.preventDefault();
       const buttons = [...card.shadowRoot.querySelectorAll('button')];

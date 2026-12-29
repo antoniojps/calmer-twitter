@@ -31,8 +31,8 @@ h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .chips .pick { border-radius: 99px; padding: 8px 15px; font-weight: 500; }
 .field { display: block; }
-#hours { transition: opacity .2s; }
-#hours[inert] { opacity: .4; }
+#hours, #up { transition: opacity .2s; }
+:is(#hours, #up)[inert] { opacity: .4; }
 .plan { margin: 10px 0 8px; padding: 6px 18px 16px; border: 1.5px solid var(--line); border-radius: 18px; }
 .plan > label { display: flex; align-items: center; gap: 12px; padding: 10px 0; position: relative; }
 .plan .from { border-bottom: 1px solid var(--line); }
@@ -84,6 +84,6 @@ footer .ghost:hover { color: var(--ink); background: var(--hover); }
   .dots { margin: 20px 24px 0; }
   .stage { padding: 0 24px; align-items: start; }
   #mock { height: 100vh; border-radius: 14px 14px 0 0; }
-  #over { height: 24dvh; --zoom: .5; }
+  #over { height: 24dvh; --zoom: .5; --x: 18vh; }
   h1, [data-step="hello"] h1, [data-step="done"] h1 { font-size: 36px; }
 }

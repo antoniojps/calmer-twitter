@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['settings', 'logos', 'labels', 'bait', 'rules', 'schedule', 'visit']) require(`../src/${f}.js`);
+for (const f of ['settings', 'logos', 'labels', 'bait', 'rules', 'schedule', 'visit', 'card']) require(`../src/${f}.js`);
 
 test('bait: catches trades and stacked hooks', () => {
   for (const text of [
@@ -95,6 +95,12 @@ test('visit: asks, runs, ends, and starts over after a break', () => {
   const done = { ...two, used: 120 };
   assert.equal(Xhale.visitNow(done, now + Xhale.AWAY - 1), done, 'back too soon: still up');
   assert.equal(Xhale.visitStage(Xhale.visitNow(done, now + Xhale.AWAY), 'ask'), 'ask');
+});
+
+test('breather: about a minute, out for longer than in', () => {
+  const { inn, out, total } = Xhale.BREATH;
+  assert.ok(out > inn);
+  assert.ok(total >= 55 && total <= 65, `${total} s`);
 });
 
 test('every option does something, and off means no css at all', () => {

@@ -47,7 +47,7 @@ section { padding: clamp(72px, 10vw, 140px) var(--side); }
 
 .pink { background: var(--pink); }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-#look { height: 560px; --zoom: 1.12; }
+#look { height: 560px; --zoom: 1.12; --x: 240px; }
 #look .closed { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; background: #fff; text-align: center; }
 #look .closed p { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.04em; }
 #look .closed button { border: 0; border-radius: 99px; padding: 14px 22px; background: var(--ink); color: #fff; font: 600 16px/1.2 system-ui, sans-serif; cursor: pointer; }

@@ -107,7 +107,13 @@ const connect = () => new Promise((resolve, reject) => {
   await x.waitForTimeout(2500);
   assert.equal(await x.textContent('xhale-card h2'), 'That was 2 minutes');
   await shot('up');
-  console.log('ok   time limit: asks, counts down, and steps in');
+  await x.click('xhale-card [data-do="breathe"]');
+  await x.waitForTimeout(6500);
+  assert.ok((await x.locator('xhale-card .x i').first().boundingBox()).width > 150, 'the X has opened');
+  await shot('breathe');
+  await x.click('xhale-card [data-do="stop"]');
+  assert.equal(await x.textContent('xhale-card h2'), 'That was 2 minutes');
+  console.log('ok   time limit: asks, counts down, steps in, and offers a breather');
 
   await x.goto('about:blank');
   await x.goto('https://x.com/compose/post#just-write');

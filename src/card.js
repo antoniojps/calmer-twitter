@@ -1,7 +1,13 @@
-// The card that covers X and the small countdown. Also drawn inside the fake X in setup and in the trailer.
+// The card that covers X, the small countdown and the breather. Also drawn inside the fake X in setup and in the trailer.
 globalThis.Xhale = globalThis.Xhale || {};
 
 (() => {
+  /** Six slow breaths, out for longer than in. In seconds, `ready` is the pause before the first. */
+  const { ready, inn, out, times } = (Xhale.BREATH = { ready: 3, inn: 4, out: 6, times: 6 });
+  const breath = inn + out;
+  Xhale.BREATH.total = ready + breath * times;
+  const turn = (100 * inn) / breath; // where in a breath it turns, in %
+
   const CSS = `
   :host { all: initial; }
   * { box-sizing: border-box; }
@@ -22,9 +28,40 @@ globalThis.Xhale = globalThis.Xhale || {};
     background: #0c0c10; box-shadow: 0 0 0 1px #ffffff26, 0 6px 20px #0003; font-size: 15px; font-weight: 650; line-height: 24px; font-variant-numeric: tabular-nums; pointer-events: none; }
   .pill svg { width: 24px; height: 24px; }
   .pill.soon { background: #ff3385; }
+  .veil.calm { background: #0c0c10; outline: none; }
+  .breath { display: grid; justify-items: center; zoom: var(--zoom, 1); }
+  .x { position: relative; width: var(--x, min(360px, 44vh)); aspect-ratio: 1; margin-bottom: 36px; }
+  .x i { position: absolute; inset: 0; margin: auto; width: 100%; height: 26%; border-radius: 99px; background: #32beff; rotate: 45deg; animation: open ${breath}s ${ready}s ${times} both; }
+  .x i:nth-child(even) { rotate: -45deg; }
+  .x b { position: absolute; inset: 0; opacity: .22; animation: grow ${breath}s ${ready}s ${times} both; }
+  .x b + b { inset: 17%; opacity: .4; }
+  .x b + b + b { inset: 32%; opacity: 1; }
+  @keyframes open { 0%, 100% { width: 26%; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } ${turn}% { width: 100%; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } }
+  @keyframes grow { 0%, 100% { scale: .8; } ${turn}% { scale: 1; } }
+  .say { display: grid; justify-items: center; text-align: center; height: 84px; }
+  .say > * { grid-area: 1 / 1; margin: 0; }
+  .say h2 { margin-bottom: 8px; }
+  .say p { margin: 0; }
+  .say .ready { animation: ready ${ready}s both; }
+  .say .in { animation: in ${breath}s ${ready}s ${times} both; }
+  .say .out { animation: out ${breath}s ${ready}s ${times} both; }
+  @keyframes ready { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+  @keyframes in { 0%, ${turn}%, 100% { opacity: 0; } 5%, ${turn - 5}% { opacity: 1; } }
+  @keyframes out { 0%, ${turn}%, 100% { opacity: 0; } ${turn + 5}%, 94% { opacity: 1; } }
+  .calm button { margin-top: 36px; color: #a3a9b5; }
+  @media (prefers-reduced-motion: reduce) {
+    .x i { animation: none; }
+    .x b { animation-name: glow; }
+    @keyframes glow { 0%, 100% { opacity: .1; } }
+  }
   :host([inside]) > :is(.veil, .pill) { position: absolute; z-index: 5; }`;
 
   const minutes = (n) => `${n} minute${n === 1 ? '' : 's'}`;
+
+  const CALMER = 'You missed nothing';
+  /** `breather` is "offer", "done" when one just ended, or nothing to leave it out. */
+  const breatherLink = (breather) =>
+    breather && (breather === 'done' ? ['One more?', 'breathe', 'Breathe again'] : ['AI news can wait.', 'breathe', 'Breathe']);
 
   /** What each card says. The first button is the main one. */
   Xhale.CARDS = {
@@ -34,20 +71,22 @@ globalThis.Xhale = globalThis.Xhale || {};
       buttons: [...Xhale.LOOKS.map((m) => [`look-${m}`, `${m} min`]), ['stay', 'No timer']],
       foot: ['Only here to post?', 'write', 'Just write'],
     }),
-    up: (spent) => ({
-      title: `That was ${minutes(spent)}`,
+    up: (spent, breather) => ({
+      title: breather === 'done' ? CALMER : `That was ${minutes(spent)}`,
       text: 'Back to what you were doing.',
       buttons: [['leave', 'Leave X'], ['more', `${minutes(Xhale.MORE)} more`], ['stay', 'I’m staying']],
+      foot: breatherLink(breather),
     }),
     wrote: () => ({
       title: 'Done writing?',
       text: 'The feed can wait.',
       buttons: [['leave', 'Leave X'], ['write', 'Write another'], ['read', 'Show the feed']],
     }),
-    limit: (limit) => ({
-      title: `That’s your ${minutes(limit)}`,
+    limit: (limit, breather) => ({
+      title: breather === 'done' ? CALMER : `That’s your ${minutes(limit)}`,
       text: 'X will still be here tomorrow.',
       buttons: [['leave', 'Leave X'], ['extra', '5 more minutes'], ['off', 'Don’t remind me today']],
+      foot: breatherLink(breather),
     }),
   };
 
@@ -62,12 +101,22 @@ globalThis.Xhale = globalThis.Xhale || {};
   <p class="foot">${foot[0]} <button class="link" data-do="${foot[1]}">${foot[2]}</button></p>` : ''}
 </div></div>`;
 
+  /** `title` is what it says before the first breath. */
+  const breatheHtml = (title = 'AI news can wait') => `
+<div class="veil calm" role="dialog" aria-modal="true" tabindex="-1" aria-label="Breathe in for ${inn} seconds and out for ${out}, ${times} times."><div class="breath">
+  <div class="x" aria-hidden="true">${'<b><i></i><i></i></b>'.repeat(3)}</div>
+  <div class="say" aria-hidden="true"><div class="ready"><h2>${title}</h2><p>Breathe with the X.</p></div><h2 class="in">Breathe in</h2><h2 class="out">Breathe out</h2></div>
+  <button data-do="stop">Stop</button>
+</div></div>`;
+
   const pillHtml = (seconds) => `<div class="pill${seconds <= 30 ? ' soon' : ''}">${Xhale.logoSvg('xhale')}<span>${Xhale.countdown(seconds)}</span></div>`;
 
-  /** Fills an element with a card (`kind` from Xhale.CARDS), a countdown (`kind` "pill"), or nothing. */
-  Xhale.drawCard = (host, kind, value) => {
+  const special = { pill: pillHtml, breathe: breatheHtml };
+
+  /** Fills an element with a card (`kind` from Xhale.CARDS), a countdown ("pill"), a breather ("breathe"), or nothing. */
+  Xhale.drawCard = (host, kind, ...values) => {
     const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
-    root.innerHTML = kind ? `<style>${CSS}</style>${kind === 'pill' ? pillHtml(value) : cardHtml(Xhale.CARDS[kind](value))}` : '';
+    root.innerHTML = kind ? `<style>${CSS}</style>${special[kind]?.(...values) ?? cardHtml(Xhale.CARDS[kind](...values))}` : '';
     return root;
   };
 })();

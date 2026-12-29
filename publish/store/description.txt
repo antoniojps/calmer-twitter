@@ -8,6 +8,11 @@ SAY HOW LONG
 • When it's up, one click closes the tab
 • Want a cap for the whole day? You can set that too
 
+BREATHE
+• AI news never stops. You can
+• One minute of slow breathing when time is up
+• Optional: offer it, start it, or turn it off
+
 JUST WRITE
 • Only here to post? Get X's composer on an empty page, with no feed behind it
 • Close it and the feed stays away until you ask for it

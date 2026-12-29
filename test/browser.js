@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const shots = process.argv[2];
 
 // The checks come in parts that do not need each other, so they run side by side.
-const PARTS = ['page', 'video', 'limit', 'time', 'write'];
+const PARTS = ['page', 'video', 'limit', 'time', 'write', 'breathe'];
 const part = process.argv[3];
 if (!part) {
   const { spawn } = require('child_process');
@@ -21,14 +21,26 @@ if (!part) {
 
 const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
 
+/** The extension with a breather of one breath instead of six, so nobody has to wait a minute. */
+const shortBreather = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xhale-short-'));
+  for (const f of ['manifest.json', 'src', 'pages', 'icons']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  const card = path.join(dir, 'src/card.js');
+  const text = fs.readFileSync(card, 'utf8');
+  assert.ok(text.includes('times: 6'));
+  fs.writeFileSync(card, text.replace('times: 6', 'times: 1'));
+  return dir;
+};
+
 (async () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'xhale-'));
+  const app = part === 'breathe' ? shortBreather() : root;
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: process.env.CHROME_PATH ? undefined : 'chromium',
     executablePath: process.env.CHROME_PATH,
     headless: true,
     viewport: { width: 1440, height: 900 },
-    args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`],
+    args: [`--disable-extensions-except=${app}`, `--load-extension=${app}`],
   });
   ctx.setDefaultTimeout(8000);
   const errors = [];
@@ -79,7 +91,17 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     assert.equal(await setup.textContent('#over .pill span'), '5:00');
     await setup.waitForTimeout(400);
     await shot(setup, '3a-look-5');
+    await setup.click('#breathe .pick:nth-child(2)');
+    assert.equal(await visible(setup, '#over .x'), true, 'the breather is in the picture');
+    await setup.waitForTimeout(400);
+    await shot(setup, '3a-look-breathe');
+    await setup.click('#breathe .pick:nth-child(3)');
+    assert.equal(await setup.locator('#over [data-do="breathe"]').count(), 0);
+    await setup.click('#look .pick:nth-child(5)');
+    assert.equal(await setup.$eval('#up', (e) => e.inert), true, 'no timer, nothing to be up');
     await setup.click('#look .pick:nth-child(1)');
+    await setup.click('#breathe .pick:nth-child(1)');
+    assert.equal(await visible(setup, '#over [data-do="breathe"]'), true);
     await next();
     assert.equal(await setup.locator('#over .veil').count(), 0);
     await setup.waitForTimeout(500);
@@ -118,6 +140,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     assert.equal(s.setupDone, true);
     assert.equal(s.logo, 'bird');
     assert.equal(s.look, 'ask');
+    assert.equal(s.breathe, 'offer');
     assert.deepEqual(s.schedule, { on: true, from: '09:00', to: '17:30', days: [1, 2, 3, 4, 5, 6], junk: true });
     assert.deepEqual(s.words, ['crypto', '@spammer']);
     assert.equal(s.hide.navChat, true);
@@ -388,6 +411,68 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
     await set({ look: 0 });
     await local({ usage: { day: await setup.evaluate(() => Xhale.today()), seconds: 1800, extra: 0, dismissed: false } });
     await x.bringToFront();
+  });
+
+  group = 'breathe';
+  await check('a breather when time is up: offered, by itself, or not at all', async () => {
+    const local = (patch) => setup.evaluate((p) => chrome.storage.local.set(p), patch);
+    const up = (used = 120) => local({ visit: { plan: used / 60, used, seen: Date.now() } });
+    const heading = () => x.textContent('xhale-card #t');
+    const breathing = () => x.locator('xhale-card .x').count();
+    await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
+    await set({ look: 'ask', limit: 0 });
+    await x.bringToFront();
+    await up();
+    await settle(x);
+    await shot(x, 'x-up-offer');
+    assert.equal(await breathing(), 0, 'only offered');
+
+    await x.click('xhale-card [data-do="breathe"]');
+    await x.waitForTimeout(6500);
+    assert.equal(await breathing(), 1);
+    await shot(x, 'x-breathe');
+    const used = () => setup.evaluate(async () => (await chrome.storage.local.get('visit')).visit.used);
+    assert.equal(await used(), 120, 'time does not run while you breathe');
+    await x.waitForSelector('xhale-card #t', { timeout: 9000 });
+    assert.equal(await heading(), 'You missed nothing');
+    await shot(x, 'x-breathe-done');
+
+    await x.click('xhale-card [data-do="breathe"]');
+    await x.waitForSelector('xhale-card .x');
+    await x.keyboard.press('Escape');
+    assert.equal(await heading(), 'That was 2 minutes', 'Escape stops it');
+    await x.click('xhale-card [data-do="breathe"]');
+    await x.keyboard.press('Tab');
+    await x.keyboard.press('Enter');
+    await settle(x);
+    assert.equal(await heading(), 'That was 2 minutes', 'and so does Stop');
+    await x.click('xhale-card [data-do="more"]');
+    await settle(x);
+    assert.equal(await x.locator('xhale-card').count(), 0);
+
+    await set({ breathe: 'auto' });
+    await up(240);
+    await settle(x);
+    assert.equal(await breathing(), 1, 'starts by itself');
+    assert.equal(await x.textContent('xhale-card .ready h2'), 'That was 4 minutes');
+    await x.click('xhale-card [data-do="stop"]');
+    await settle(x);
+    assert.equal(await heading(), 'That was 4 minutes');
+    await x.reload();
+    await settle(x);
+    assert.equal(await breathing(), 0, 'once per visit');
+
+    await set({ breathe: 'off' });
+    await up(480);
+    await settle(x);
+    assert.equal(await heading(), 'That was 8 minutes');
+    assert.equal(await x.locator('xhale-card [data-do="breathe"]').count(), 0);
+
+    await x.click('xhale-card [data-do="stay"]');
+    await set({ breathe: 'auto', limit: 30 });
+    await local({ usage: { day: await setup.evaluate(() => Xhale.today()), seconds: 1800, extra: 0, dismissed: false } });
+    await settle(x);
+    assert.equal(await x.textContent('xhale-card .ready h2'), 'That’s your 30 minutes', 'the daily limit too');
   });
 
   group = 'write';

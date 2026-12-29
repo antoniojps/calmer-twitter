@@ -70,6 +70,7 @@ Xhale.DEFAULTS = {
   notes: true, // leave a one-line note where a post was hidden by a guess
   look: 'ask', // how long a visit may take: ask each time, minutes, or 0 for no timer
   limit: 0, // minutes a day, 0 = off
+  breathe: 'offer', // a minute of slow breathing when time is up: offer | auto | off
   schedule: { on: true, from: '09:00', to: '18:00', days: [1, 2, 3, 4, 5], junk: true }, // when Xhale is on, 0 = Sunday. junk: hide it at any hour
 };
 

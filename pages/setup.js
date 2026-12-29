@@ -3,6 +3,7 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
 const LOGOS = [['x', 'Keep the X'], ['bird', 'The bird'], ['xhale', 'The quiet X'], ['none', 'Nothing']];
 const LOOKS = [['ask', 'Ask me'], ...Xhale.LOOKS.map((m) => [m, `${m} min`]), [0, 'No timer']];
+const BREATHERS = [['offer', 'Offer a breather'], ['auto', 'Start one'], ['off', 'No breather']];
 const LIMITS = [[0, 'Never'], [15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours']];
 
 const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
@@ -25,6 +26,7 @@ for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24">${Xhale.f
 $('.logos').innerHTML = LOGOS.map(([id, name]) => pick('radio', 'logo', id, `${Xhale.logoMark(id)}<b>${name}</b>`)).join('');
 $('.levels').innerHTML = Xhale.PRESETS.map((p) => pick('radio', 'level', p.id, `<b>${p.name}</b><small>${p.note}</small>`)).join('');
 $('#look').innerHTML = LOOKS.map(([v, name]) => pick('radio', 'look', v, name)).join('');
+$('#breathe').innerHTML = BREATHERS.map(([v, name]) => pick('radio', 'breathe', v, name)).join('');
 $('#limit').innerHTML = LIMITS.map(([m, name]) => pick('radio', 'limit', m, name)).join('');
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 for (const el of $$('[name="time"]')) el.innerHTML = TIMES.map((t) => `<option value="${t}">${Xhale.clock(today(t))}</option>`).join('');
@@ -54,6 +56,7 @@ const fill = () => {
     else if (el.name === 'logo') el.checked = el.value === settings.logo;
     else if (el.name === 'level') el.checked = el.value === Xhale.presetOf(settings);
     else if (el.name === 'look') el.checked = el.value === String(settings.look);
+    else if (el.name === 'breathe') el.checked = el.value === settings.breathe;
     else if (el.name === 'limit') el.checked = Number(el.value) === settings.limit;
     else if (el.name === 'schedule') el.checked = settings.schedule[el.value];
     else if (el.name === 'day') el.checked = settings.schedule.days.includes(Number(el.value));
@@ -61,14 +64,20 @@ const fill = () => {
   }
   for (const el of $$('[name="time"]')) el.value = settings.schedule[el.dataset.key];
   $('#hours').inert = !settings.schedule.on;
+  $('#up').inert = !settings.look && !settings.limit; // no time to be up
   $('#tab-icon').hidden = !Xhale.LOGOS[settings.logo];
   $('#when').textContent = scheduleText(settings.schedule);
 };
 
-const draw = () => {
+/** The card over the picture. `changed` is the setting that was just touched. */
+const cardFor = ({ look, breathe }, changed) => {
+  if (changed === 'breathe') return breathe === 'auto' ? ['breathe'] : ['up', Number(look) || 5, breathe === 'offer' && 'offer'];
+  return look ? (look === 'ask' ? ['ask'] : ['pill', look * 60]) : [];
+};
+
+const draw = (changed) => {
   const id = steps[step].dataset.step;
-  const { look } = settings;
-  Xhale.drawCard($('#over'), id !== 'look' || !look ? null : look === 'ask' ? 'ask' : 'pill', look * 60);
+  Xhale.drawCard($('#over'), ...(id === 'look' ? cardFor(settings, changed) : []));
   if (id === 'hello') return drawMock(LOUD);
   const now = { ...settings, on: true };
   // This step is about the rest of the day, so that is what it shows.
@@ -79,10 +88,10 @@ const draw = () => {
 
 /** Brings the preview forward for a moment, so a change is easy to see. */
 let wakeTimer;
-const wake = () => {
+const wake = (ms = 2200) => {
   clearTimeout(wakeTimer);
   $('.stage').classList.add('awake');
-  wakeTimer = setTimeout(() => $('.stage').classList.remove('awake'), 2200);
+  wakeTimer = setTimeout(() => $('.stage').classList.remove('awake'), ms);
 };
 
 let saveTimer;
@@ -125,6 +134,7 @@ document.addEventListener('input', ({ target: el }) => {
   else if (el.name === 'level') settings.hide = Xhale.hideMap(Xhale.PRESETS.find((p) => p.id === el.value).hide);
   else if (el.name === 'logo') settings.logo = el.value;
   else if (el.name === 'look') settings.look = el.value === 'ask' ? 'ask' : Number(el.value);
+  else if (el.name === 'breathe') settings.breathe = el.value;
   else if (el.name === 'limit') settings.limit = Number(el.value);
   else if (el.name === 'words') settings.words = Xhale.parseWords(el.value);
   else if (el.name === 'schedule') settings.schedule[el.value] = el.checked;
@@ -134,8 +144,8 @@ document.addEventListener('input', ({ target: el }) => {
   // New hours start clean, without an old "off for today".
   if (['schedule', 'day', 'time'].includes(el.name)) Xhale.setHand(null);
   fill();
-  draw();
-  if (el.name !== 'words') wake();
+  draw(el.name);
+  if (el.name !== 'words') wake(el.name === 'breathe' && el.value === 'auto' ? 1000 * (Xhale.BREATH.ready + Xhale.BREATH.inn + Xhale.BREATH.out) : undefined);
   save();
 });
 

@@ -51,7 +51,7 @@ const gone = $('#look .closed');
 const RUN = 5000; // how long a look takes here, whatever was picked
 let spent = 0;
 show(Xhale.createMock($('#look .mock')), 'calm');
-const card = (kind, value) => Xhale.drawCard(over, kind, value);
+const card = (kind, ...values) => Xhale.drawCard(over, kind, ...values);
 const focusFirst = () => over.shadowRoot.querySelector('button')?.focus({ preventScroll: true });
 const run = (minutes) => {
   const start = performance.now();
@@ -60,13 +60,19 @@ const run = (minutes) => {
     const left = Math.ceil(minutes * 60 * (1 - (now - start) / RUN));
     if (left <= 0) {
       spent += minutes;
-      card('up', spent);
+      card('up', spent, 'offer');
       return focusFirst();
     }
     if (left !== last) card('pill', (last = left));
     requestAnimationFrame(tick);
   };
   tick(start);
+};
+let breathing;
+const breathe = () => {
+  card('breathe');
+  over.shadowRoot.querySelector('.calm').focus({ preventScroll: true });
+  breathing = setTimeout(() => (card('up', spent, 'done'), focusFirst()), Xhale.BREATH.total * 1000);
 };
 const finish = (text) => {
   card(null);
@@ -80,6 +86,8 @@ root.addEventListener('click', (e) => {
   if (!id) return;
   if (id === 'leave') finish('Tab closed. Back to it.');
   else if (id === 'write') $('.write textarea').focus();
+  else if (id === 'breathe') breathe();
+  else if (id === 'stop') (clearTimeout(breathing), card('up', spent, 'offer'), focusFirst());
   else if (id === 'stay') finish('Fair enough. No timer.');
   else run(id === 'more' ? Xhale.MORE : Number(id.split('-')[1]));
 });

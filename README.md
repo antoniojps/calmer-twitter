@@ -11,6 +11,7 @@ X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how l
 ## What it does
 
 - Asks "Just scrolling?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next visit is a new one.
+- Offers a breather when time is up: a minute of slow breathing along with an X that opens and closes. It can also start by itself, or stay away
 - Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
 - Has a Writer level: home is just the box to post in, no feed, and a click makes it full screen
 - Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
@@ -39,7 +40,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/timer.js` | Counts time per look and per day, and covers the page when either is up |
 | `src/write.js` | Writing mode: hides the page behind X's composer, and notices when it closes. Also the Writer level's home |
 | `src/sheet.js` | Puts a stylesheet on the page |
-| `src/card.js` | Draws that card and the countdown. Setup and the trailer use the same one |
+| `src/card.js` | Draws that card, the countdown and the breather. Setup and the trailer use the same one |
 | `src/background.js` | Opens setup after install, closes the tab for "Leave X" |
 | `pages/` | Setup, popup and the fake X used as a live preview |
 | `brand/` | The logo as SVG, and the sketches it was picked from |

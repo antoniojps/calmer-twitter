@@ -8,13 +8,31 @@ globalThis.Xhale = globalThis.Xhale || {};
   Xhale.BREATH.total = ready + breath * times;
   const turn = (100 * inn) / breath; // where in a breath it turns, in %
 
+  // The X that breathes. Three of them in each other, each made of two bars that start as a dot.
+  const X = `.x { position: relative; width: var(--x, min(360px, 44vh)); aspect-ratio: 1; margin-bottom: 36px; }
+  .x i { position: absolute; inset: 0; margin: auto; width: 100%; height: 26%; border-radius: 99px; background: var(--color, #32beff); rotate: 45deg; animation: open ${breath}s var(--wait, ${ready}s) var(--times, ${times}) both; }
+  .x i:nth-child(even) { rotate: -45deg; }
+  .x b { position: absolute; inset: 0; opacity: .22; animation: grow ${breath}s var(--wait, ${ready}s) var(--times, ${times}) both; }
+  .x b + b { inset: 17%; opacity: .4; }
+  .x b + b + b { inset: 32%; opacity: 1; }
+  @keyframes open { 0%, 100% { width: 26%; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } ${turn}% { width: 100%; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } }
+  @keyframes grow { 0%, 100% { scale: .8; } ${turn}% { scale: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .x i { animation: none; }
+    .x b { animation-name: glow; }
+    @keyframes glow { 0%, 100% { opacity: .1; } }
+  }`;
+  const xHtml = `<b><i></i><i></i></b>`.repeat(3);
+  /** That X on its own, breathing for as long as it is there. Its size is --x, its colour --color. */
+  Xhale.breathingX = () => `<style>${X}</style><div class="x" style="--wait: 0s; --times: infinite" aria-hidden="true">${xHtml}</div>`;
+
   const CSS = `
   :host { all: initial; }
   * { box-sizing: border-box; }
   .veil, .pill { font: 400 17px/1.5 system-ui, sans-serif; color: #f4f6f9; z-index: 2147483647; }
   .veil { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #0c0c10f2; }
   .card { max-width: 420px; display: grid; justify-items: start; zoom: var(--zoom, 1); }
-  .card svg { width: 88px; height: 88px; margin-bottom: 20px; }
+  .card svg { width: 76px; height: 78px; margin-bottom: 22px; }
   h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; margin: 0 0 8px; text-wrap: balance; }
   p { margin: 0 0 28px; color: #a3a9b5; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -30,14 +48,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   .pill.soon { background: #ff3385; }
   .veil.calm { background: #0c0c10; outline: none; }
   .breath { display: grid; justify-items: center; zoom: var(--zoom, 1); }
-  .x { position: relative; width: var(--x, min(360px, 44vh)); aspect-ratio: 1; margin-bottom: 36px; }
-  .x i { position: absolute; inset: 0; margin: auto; width: 100%; height: 26%; border-radius: 99px; background: #32beff; rotate: 45deg; animation: open ${breath}s ${ready}s ${times} both; }
-  .x i:nth-child(even) { rotate: -45deg; }
-  .x b { position: absolute; inset: 0; opacity: .22; animation: grow ${breath}s ${ready}s ${times} both; }
-  .x b + b { inset: 17%; opacity: .4; }
-  .x b + b + b { inset: 32%; opacity: 1; }
-  @keyframes open { 0%, 100% { width: 26%; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } ${turn}% { width: 100%; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } }
-  @keyframes grow { 0%, 100% { scale: .8; } ${turn}% { scale: 1; } }
+  ${X}
   .say { display: grid; justify-items: center; text-align: center; height: 84px; }
   .say > * { grid-area: 1 / 1; margin: 0; }
   .say h2 { margin-bottom: 8px; }
@@ -49,11 +60,6 @@ globalThis.Xhale = globalThis.Xhale || {};
   @keyframes in { 0%, ${turn}%, 100% { opacity: 0; } 5%, ${turn - 5}% { opacity: 1; } }
   @keyframes out { 0%, ${turn}%, 100% { opacity: 0; } ${turn + 5}%, 94% { opacity: 1; } }
   .calm button { margin-top: 36px; color: #a3a9b5; }
-  @media (prefers-reduced-motion: reduce) {
-    .x i { animation: none; }
-    .x b { animation-name: glow; }
-    @keyframes glow { 0%, 100% { opacity: .1; } }
-  }
   :host([inside]) > :is(.veil, .pill) { position: absolute; z-index: 5; }`;
 
   const minutes = (n) => `${n} minute${n === 1 ? '' : 's'}`;
@@ -94,7 +100,7 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   const cardHtml = ({ title, text, buttons, foot }) => `
 <div class="veil" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
-  ${Xhale.logoSvg('xhale')}
+  <svg viewBox="2.6 2.3 18.8 19.4" aria-hidden="true">${Xhale.bigX()}</svg>
   <h2 id="t">${title}</h2>
   <p>${text}</p>
   <div class="row">${buttons.map(([id, name], i) => `<button data-do="${id}"${i ? '' : ' class="main"'}>${name}</button>`).join('')}</div>${foot ? `
@@ -104,7 +110,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   /** `title` is what it says before the first breath. */
   const breatheHtml = (title = 'AI news can wait') => `
 <div class="veil calm" role="dialog" aria-modal="true" tabindex="-1" aria-label="Breathe in for ${inn} seconds and out for ${out}, ${times} times."><div class="breath">
-  <div class="x" aria-hidden="true">${'<b><i></i><i></i></b>'.repeat(3)}</div>
+  <div class="x" aria-hidden="true">${xHtml}</div>
   <div class="say" aria-hidden="true"><div class="ready"><h2>${title}</h2><p>Breathe with the X.</p></div><h2 class="in">Breathe in</h2><h2 class="out">Breathe out</h2></div>
   <button data-do="stop">Stop</button>
 </div></div>`;

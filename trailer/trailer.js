@@ -15,14 +15,17 @@ const SHOUT = 7.7; // X is a lot
 const HUSH = 10.2; // the finger goes up
 const NAME = 12.0; // introducing
 const PAGE = 14.6; // the page comes in, as loud as X is
-const UP = 19.42; // time is up
-const LEFT = 21.12; // back to the terminal
+const UP = 18.5; // time is up
+const BREATHE = 19.9; // the X breathes in
+const EXHALE = BREATHE + 1.75; // and out
+const LEFT = 23.65; // back to the terminal
 const DONE = LEFT + 0.85; // Claude is done
 const ASK = LEFT + 1.5; // and gets something else to do
-const DAY = 23.52; // nine to six
-const NIGHT = 25.72; // after six
-const END = 27.62;
-const DURATION = 31.02 - FEED;
+const DAY = 26; // nine to six
+const NIGHT = 28.15; // after six
+const END = 30; // in again, and out on the name
+const REST = END + 1.35;
+const DURATION = 33.75 - FEED;
 
 const BEAT = 60 / 131; // of the busy song
 const drop = (n) => PAGE + 0.1 + (2 + n * 0.75) * BEAT; // one goes every three quarters of a beat
@@ -44,12 +47,15 @@ const WORDS = [
   [NAME + 0.65, PAGE - 0.3, BRAND, 'mid', 190, 660, {}],
   [NAME + 1.1, PAGE - 0.3, 'X, for ADHD brains.', 'mid', 56, 880, { soft: true }],
   [PAGE + 0.2, UP - 0.75, 'Turn it\ndown.', '', 130, 300, { left: 96 }],
-  [UP + 0.1, LEFT, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
+  [UP + 0.1, BREATHE + 0.4, 'Time’s\nup.', '', 130, 410, { left: 96, cut: true }],
+  [BREATHE + 0.3, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],
+  [EXHALE + 0.05, EXHALE + 0.8, 'Breathe out', 'mid white', 110, 850, {}],
+  [EXHALE + 1.0, LEFT, 'You missed nothing.', 'mid white', 110, 850, { cut: true, word: 0.06 }],
   [DAY + 0.2, NIGHT - 0.05, 'No distractions\nduring\nfocus time.', '', 88, 340, { left: 96 }],
   [NIGHT + 0.2, END - 0.15, 'After that,\njust no ads.', 'white', 118, 330, { left: 96 }],
-  [END + 0.75, 99, BRAND, 'mid white', 170, 560, {}],
-  [END + 1.15, 99, 'Scroll a little. Not all day.', 'mid dim', 50, 755, { soft: true, white: 3 }],
-  [END + 1.6, 99, 'For Chrome', 'pill', 36, 870, { soft: true }],
+  [REST + 0.1, 99, BRAND, 'mid white', 170, 560, {}],
+  [REST + 0.5, 99, 'Scroll a little. Not all day.', 'mid dim', 50, 755, { soft: true, white: 3 }],
+  [REST + 0.9, 99, 'For Chrome', 'pill', 36, 870, { soft: true }],
 ];
 const ALWAYS = Xhale.PRESETS[0].hide; // the junk
 
@@ -58,6 +64,8 @@ $('#mock .following').classList.remove('active');
 for (const n of document.querySelectorAll('#mock [data-note]')) n.style.display = 'none';
 $('#mock').insertAdjacentHTML('beforeend', '<div id="over" inside></div>');
 $('#face').innerHTML = Xhale.face(null);
+$('#face > g').insertAdjacentHTML('beforeend', '<g class="inner"></g>');
+$('#breath').insertAdjacentHTML('beforeend', `<svg viewBox="-50 -50 100 100">${[[1, 0.22], [0.66, 0.4], [0.36, 1]].map(([size, o]) => `<g data-size="${size}" opacity="${o}"><path/></g>`).join('')}</svg>`);
 $('#words').innerHTML = WORDS.map(([, , text, look, size, top, o]) => {
   let n = 0;
   const words = text.replace(/[^\s]+/g, (w) => `<span${o.white <= n++ ? ' style="color:#fff"' : ''}>${w}</span>`);
@@ -183,16 +191,11 @@ const film = async (t) => {
 const voice = (t) => Math.abs(Math.sin(((t - SHOUT) * Math.PI) / (BEAT / 2))) ** 0.7;
 
 const face = (t) => {
-  // A whole screen of sky that shrinks into the icon, then the icon again at the end.
+  // A whole screen of sky that shrinks into the icon.
   const small = at(t, NAME, 0.8);
-  const again = t >= END;
-  const leave = again ? 0 : at(t, PAGE - 0.35, 0.3);
-  const pop = at(t, END + 0.3, 0.9, spring);
-  const on = t >= SHOUT && (t < PAGE || t > END + 0.3);
-  const size = again ? 280 * pop : mix(0, 300, small);
-  const box = again
-    ? { x: 960 - size / 2, y: 390 - size / 2, w: size, h: size, r: size * 0.23 }
-    : { x: mix(0, 810, small), y: mix(0, 250, small), w: mix(1920, 300, small), h: mix(1080, 300, small), r: 69 * small };
+  const leave = at(t, PAGE - 0.35, 0.3);
+  const on = t >= SHOUT && t < PAGE;
+  const box = { x: mix(0, 810, small), y: mix(0, 250, small), w: mix(1920, 300, small), h: mix(1080, 300, small), r: 69 * small };
   show($('#tile'), on ? 1 - leave : 0);
   show($('#face'), on ? 1 - leave : 0);
   if (!on) return;
@@ -203,9 +206,9 @@ const face = (t) => {
   const hit = t >= HUSH && t < HUSH + 1 ? Math.exp(-(t - HUSH) * 7) * Math.sin((t - HUSH) * 34) : 0;
   const shake = loud ? [Math.sin(t * 71) * 9 * flap, Math.sin(t * 57 + 1) * 9 * flap] : [0, 0];
   const grow = loud ? 1 + flap * 0.05 : 1 + hit * 0.05;
-  const s = again ? size * 0.92 : mix(980 * grow, 276, small);
-  const cx = again ? 960 : mix(1340, 960, small) + shake[0] * (1 - small);
-  const cy = again ? 390 : mix(540, 400, small) - 30 * leave + shake[1] * (1 - small);
+  const s = mix(980 * grow, 285, small);
+  const cx = mix(1340, 960, small) + shake[0] * (1 - small);
+  const cy = mix(540, 400, small) - 30 * leave + shake[1] * (1 - small);
   $('#face').style.transform = `translate(${cx - s / 2}px, ${cy - s / 2}px) scale(${s / 1000})`;
 
   const set = (name, transform, opacity) => {
@@ -216,20 +219,52 @@ const face = (t) => {
   const around = (x, y, sx, sy) => `translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`;
   set('wide', around(512, 405, 1, 1 + flap * 0.12), Number(loud));
   set('mouth', around(512, 503, 0.85 + flap * 0.15, 0.35 + flap * 0.65), Number(loud));
-  set('shut', '', Number(!loud));
+  // On the name the character breathes out: what makes it a face goes, and the small X opens in its place.
+  const calm = at(t, NAME + 0.5, 0.35);
+  set('shut', around(512, 440, 1 - calm, 1 - calm), Number(!loud && calm < 1));
+  // The light goes down with it, so it ends up in the colours of the logo.
+  const dim = at(t, NAME + 0.5, 0.6);
+  const blend = (a, b) => `rgb(${a.map((v, k) => Math.round(mix(v, b[k], dim)))})`;
+  const [INK, SKY, DEEP] = [[12, 12, 16], [50, 190, 255], [28, 109, 151]];
+  $('#tile').style.background = blend(SKY, INK);
+  $('#face > g > path').setAttribute('stroke', blend(INK, DEEP));
+  $('#face .inner').innerHTML = calm > 0.5 ? Xhale.innerX(at(t, NAME + 0.72, 0.75, spring)) : '';
   // The hand comes up from below, a little tilted, and taps the lips. Later it taps once more.
   const fly = at(t, HUSH - 0.3, 0.3, (v) => v ** 2);
-  const tap = Math.exp(-(((t - (again ? END + 2.3 : HUSH + 1.1)) / 0.09) ** 2));
-  set('hush', `translate(0 ${(1 - fly) * 730 - hit * 34 + tap * 24}) rotate(${(1 - fly) * 28 + hit * 3} 512 980)`, Number(fly > 0));
+  const tap = Math.exp(-(((t - HUSH - 1.1) / 0.09) ** 2));
+  set('hush', `translate(0 ${(1 - fly) * 730 - hit * 34 + tap * 24}) rotate(${(1 - fly) * 28 + hit * 3} 512 980) ${around(512, 760, 1 - calm, 1 - calm)}`, Number(fly > 0 && calm < 1));
   $('#face .hush circle').style.opacity = Number(fly === 1); // its dark edge only belongs on the X
 };
 
+/** The X from the breather, all three of it. `open` goes from a dot to an X. */
+const breath = (t) => {
+  const last = t >= END;
+  show($('#breath'), (t >= BREATHE && t < LEFT) || last ? 1 : 0);
+  if (t < BREATHE) return;
+  const slow = (v) => v * v * (3 - 2 * v);
+  // It grows out of the card. The last time it is simply there.
+  const wide = last ? 1 : at(t, BREATHE, 0.5);
+  const cut = [96, 70, 0, 730].map((v) => v * (1 - wide));
+  $('#breath').style.clipPath = `inset(${cut.map((v) => `${v}px`).join(' ')} round ${24 * (1 - wide)}px)`;
+  const open = last ? at(t, END + 0.1, REST - END - 0.1, slow) : at(t, BREATHE + 0.25, EXHALE - BREATHE - 0.25, slow) * (1 - at(t, EXHALE, 1.5, slow));
+  const size = last ? mix(430, 340, at(t, REST, 1.1, slow)) : 600;
+  const middle = last ? mix(400, 350, at(t, REST, 1.1, slow)) : 440;
+  const svg = $('#breath svg');
+  Object.assign(svg.style, { width: `${size}px`, height: `${size}px`, left: `${mix(1290, 960, wide) - size / 2}px`, top: `${middle - size / 2}px` });
+  for (const g of svg.children) {
+    const own = g.dataset.size * mix(0.8, 1, open);
+    const arm = own * 37 * open * Math.SQRT1_2 + 0.001;
+    g.firstChild.setAttribute('d', `M${-arm} ${-arm} ${arm} ${arm}M${arm} ${-arm} ${-arm} ${arm}`);
+    g.firstChild.setAttribute('stroke-width', own * 26);
+  }
+};
+
 const page = (t) => {
-  const again = t >= LEFT;
+  const again = t >= BREATHE + 0.5;
   const start = again ? DAY + 0.1 : PAGE;
   const enter = at(t, start, 0.8, out);
   const leave = at(t, END - 0.1, 0.5);
-  show($('#mock'), (t >= PAGE - 0.1 && t < LEFT) || (t >= DAY && t < END + 0.5) ? enter * (1 - leave) : 0);
+  show($('#mock'), (t >= PAGE - 0.1 && t < BREATHE + 0.5) || (t >= DAY && t < END + 0.5) ? enter * (1 - leave) : 0);
   $('#mock').style.transform = `translateY(${(1 - enter) * 300 + leave * 200}px) scale(${1 + 0.02 * clamp((t - start) / 9)})`;
 
   // Parts of the page leaving, and all but the junk coming back after six.
@@ -248,9 +283,9 @@ const page = (t) => {
 
   // Over it: the countdown, and the end of it.
   const left = Math.round(120 * (1 - clamp((t - PAGE) / (UP - 0.1 - PAGE))));
-  const [kind, value] = t < UP ? ['pill', left] : t < LEFT ? ['up', 2] : [];
-  if (drawn !== `${kind} ${value}`) Xhale.drawCard($('#over'), kind, value);
-  drawn = `${kind} ${value}`;
+  const [kind, ...values] = t < UP ? ['pill', left] : t < BREATHE + 0.5 ? ['up', 2, 'offer'] : [];
+  if (drawn !== `${kind} ${values}`) Xhale.drawCard($('#over'), kind, ...values);
+  drawn = `${kind} ${values}`;
 };
 let drawn = '';
 
@@ -270,7 +305,7 @@ const desk = (t) => {
   if (!back) return;
   $('#desk').style.clipPath = `inset(0 0 ${at(t, DAY - 0.1, 0.55) * 100}% 0)`;
 
-  // X is closed: it turns around into the terminal, which comes closer until there is nothing else.
+  // X is done: it turns around into the terminal, which comes closer until there is nothing else.
   const near = at(t, LEFT + 0.25, 0.45);
   const turn = 1 - at(t, LEFT - 0.12, 0.45);
   const high = mix(690, 480, turn);
@@ -300,16 +335,16 @@ const desk = (t) => {
   $('#app').style.transform = `translateY(${middle - 540}px) ${turned(180)} scale(${high / 400})`;
 };
 
-/** The mouse goes to the main button of the card and presses it. */
+/** The mouse goes to "Breathe" on the card and presses it. */
 const cursor = (t) => {
-  const press = LEFT - 0.15;
+  const press = BREATHE - 0.12;
   const come = at(t, press - 1, 0.8);
-  const button = $('#over').shadowRoot?.querySelector('.main')?.getBoundingClientRect();
-  show($('#cursor'), button ? clamp((t - press + 1) * 5) : 0);
+  const button = $('#over').shadowRoot?.querySelector('.link')?.getBoundingClientRect();
+  show($('#cursor'), button && t < BREATHE + 0.15 ? clamp((t - press + 1) * 5) : 0);
   if (!button) return;
   const down = 1 - Math.min(1, Math.abs(t - press) / 0.12);
   $('#cursor').style.transform = `translate(${mix(1500, button.x + button.width * 0.6, come)}px, ${mix(1080, button.y + button.height * 0.5, come)}px) scale(${1 - down * 0.16})`;
-  $('#over').shadowRoot.querySelector('.main').style.transform = `scale(${1 - down * 0.06})`;
+  $('#over').shadowRoot.querySelector('.link').style.transform = `scale(${1 - down * 0.06})`;
 };
 
 const dial = (t) => {
@@ -345,7 +380,7 @@ const hours = (t) => {
 
 window.seek = async (seconds) => {
   const t = FEED + seconds;
-  for (const scene of [words, face, page, cursor, desk, dial, hours]) scene(t);
+  for (const scene of [words, face, breath, page, cursor, desk, dial, hours]) scene(t);
   await film(t);
 };
 window.DURATION = DURATION;

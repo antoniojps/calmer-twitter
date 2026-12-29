@@ -7,18 +7,19 @@ under the names Epidemic Sound gives them. README.md lists them.
 import glob, os, subprocess, sys, wave
 import numpy as np
 
-SR, LEN = 48000, 31.02
+SR, LEN = 48000, 33.75
 N = int(SR * LEN)
 rng = np.random.default_rng(7)
 time = np.arange(N) / SR
 FEED, SHOUT, HUSH, NAME = 3.8, 7.7, 10.2, 12.0  # as in trailer.js. The video begins at FEED
-PAGE, UP, LEFT, DAY, NIGHT, END = 14.6, 19.42, 21.12, 23.52, 25.72, 27.62
+PAGE, UP, BREATHE, LEFT, DAY, NIGHT, END = 14.6, 18.5, 19.9, 23.65, 26, 28.15, 30
+EXHALE, REST = BREATHE + 1.75, END + 1.35
 
 BUSY, BUSY_BAR, BUSY_BEAT = "Trick Shot Trap", 51.07, 60 / 131  # where a bar starts, and how long a beat is
 CALM, CALM_BAR = "A Little More Shine to That", 4 * 60 / 72
 NOISE = PAGE + 0.1  # the page comes in loud, and two beats later it starts to lose its layers
 STEPS = [NOISE + BUSY_BEAT * (2 + 0.75 * k) for k in range(6)]  # ads, Grok, bait, news, menu, numbers
-QUIET = END - 3 * CALM_BAR  # the calm song is back, three bars before it ends on the logo
+QUIET = END - 15 * CALM_BAR / 4  # the calm song is back once the last layer has gone, on a beat, and ends on the logo
 
 
 def load(name, start=0.0, length=None):
@@ -114,10 +115,12 @@ for part, when in zip((layer["MELODY"], voices, layer["BASS"], crowd + layer["IN
 soft = track()
 for stem, db in zip(STEMS, (6, 1, 9, 7)):
     put(soft, NAME, calm(stem, 11.30, NOISE - NAME), db)
-    put(soft, QUIET, calm(stem, 101.30 - 3 * CALM_BAR, LEN - QUIET), db)
+    put(soft, QUIET, calm(stem, 101.30 - 15 * CALM_BAR / 4, LEN - QUIET), db)
 # It holds its breath while the time is up, and at night it is in the next room.
-away = ramp([(0, 0), (UP - 0.05, 0), (UP + 0.1, 1), (LEFT - 0.2, 1), (LEFT - 0.12, 0), (NIGHT - 0.1, 0), (NIGHT + 0.1, 0.85), (END - 0.2, 0.85), (END, 0), (99, 0)])
+# While the X breathes in there is only the breath. The song comes back with the air going out.
+away = ramp([(0, 0), (UP - 0.05, 0), (UP + 0.1, 1), (EXHALE + 0.2, 1), (LEFT - 0.3, 0), (NIGHT - 0.1, 0), (NIGHT + 0.1, 0.85), (END - 0.2, 0.85), (END, 0), (99, 0)])
 soft = soft * (1 - away) + band(soft, 20, 500) * away * 0.6
+soft *= ramp([(0, 1), (BREATHE - 0.1, 1), (BREATHE + 0.4, 0.3), (EXHALE, 0.3), (LEFT - 0.3, 1), (99, 1)])
 
 fx = track()
 click = effect("Computers, Keyboard & Mouse, Mouse, Apple, Mighty Mouse, Click")
@@ -175,17 +178,21 @@ for t in STEPS:
 for k in range(5):  # the last seconds of the countdown
     put(fx, UP - 1.45 + k * 0.29, tick, -16 + 1.5 * k, 0.3)
 put(fx, UP, chime, -11)
-put(fx, at_peak(LEFT - 0.15, click), click, -7, 0.1)
+put(fx, at_peak(BREATHE - 0.12, click), click, -7, 0.1)
+# In and out with the X, close by. Later once more, on the logo.
+deep = "Human, Breath, Inhale & Exhale, Close, Calm, Deep Breaths"
+put(fx, BREATHE + 0.25, effect(deep, 10.95, 1.5, 0.1), -5)
+put(fx, EXHALE + 0.02, effect(deep, 12.5, 1.5, 0.3), -5)
+put(fx, EXHALE + 1.0, thud, -17)
 put(fx, at_peak(LEFT + 0.1, flyby), past(flyby, 0.25)[:, ::-1], -11)  # and back
 put(fx, at_peak(LEFT + 0.47, swish), swish, -15)  # into the terminal
 put(fx, LEFT + 0.85, chime, -7)  # Claude is done
 put(fx, LEFT + 1.46, effect("Computers, Keyboard & Mouse, Keyboard, Corsair, Typing, Short Phrases", 0, 0.72, 0.05), -9, -0.2)
 put(fx, at_peak(DAY + 0.05, whoosh), whoosh, -21)
 put(fx, NIGHT, lamp, -9)
-put(fx, END, thud, -13)
-put(fx, END + 0.32, pop, -10)
-put(fx, END + 0.95, breath, -14)
-put(fx, END + 2.2, shh, -19)
+put(fx, END + 0.1, effect(deep, 7.25, 1.2, 0.08), -13)
+put(fx, REST, thud, -11)
+put(fx, REST + 0.05, effect(deep, 8.45, 1.4, 0.3), -9)
 
 mix = loud + soft + fx
 if len(sys.argv) > 2:  # for listening to one part of it

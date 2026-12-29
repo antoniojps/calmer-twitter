@@ -11,6 +11,7 @@ form:has(> :is([data-step="hello"], [data-step="done"]).now) { flex: none; }
 h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.04em; font-weight: 800; margin: 0 0 10px; text-wrap: balance; }
 [data-step="hello"] h1, [data-step="done"] h1 { font-size: 68px; }
 section .face { width: 112px; height: 112px; margin-bottom: 28px; }
+#calm { --x: 180px; margin: -20px 0 0 -26px; } /* its arms do not reach the edges */
 h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
 .lead { color: var(--soft); font-size: 18px; margin: 0 0 24px; max-width: 36ch; text-wrap: pretty; }
 

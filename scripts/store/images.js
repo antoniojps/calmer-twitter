@@ -4,6 +4,7 @@ const title = (text, at, size) => `<h1 style="${box(at)}font-size:${size}px">${t
 const sub = (text, at) => `<p class="sub" style="${box(at)}">${text}</p>`;
 const tag = (text, at, look = '') => `<div class="tag ${look}" style="${box(at)}">${text}</div>`;
 const face = (at, quiet = true) => `<svg viewBox="0 0 24 24" style="${box(at)}overflow:visible">${Xhale.face(quiet)}</svg>`;
+const logo = (at) => `<svg viewBox="0 0 24 24" style="${box(at)}">${Xhale.LOGOS.xhale()}</svg>`
 const picture = (src, at) => `<div class="win" style="${box(at)}"><img src="${src}" style="width:100%"></div>`;
 /** A window with the fake X. `size` sets its text, `slim` makes the menu icons only, as X does in a small window, `hide` a preset, `card` what lies over it. */
 const win = (at, { size, hide, card, slim, zoom = 1, up = 20 }) =>
@@ -29,9 +30,9 @@ const IMAGES = {
   'screenshot-5-you-choose': [1280, 800, 'pink', (s) =>
     title('You pick\nwhat goes.', [64, 250], 112) + sub('On for work, off after six.', [70, 494]) +
     picture(s.popup, [724, 84, 440])],
-  'promo-small': [440, 280, 'sky', () => face([90, 8, 260, 260])],
-  'promo-marquee': [1400, 560, 'sky', () =>
-    face([50, 36, 480, 480]) + win([620, 70, 900, 560], { size: 15.5, hide: 'quiet' }) +
+  'promo-small': [440, 280, 'ink', () => logo([65, -15, 310, 310])],
+  'promo-marquee': [1400, 560, 'ink', () =>
+    logo([20, 10, 540, 540]) + win([620, 70, 900, 560], { size: 15.5, hide: 'quiet' }) +
     `<div class="over" inside data-card="pill" style="position:absolute;left:0;top:0;width:1350px;height:520px;--zoom:2.4;--up:14px"></div>`],
   // Shown when someone shares the link to the site.
   og: [1200, 630, 'sky', () => face([40, 70, 480, 480]) + title('X, for\nADHD\nbrains.', [580, 150], 126)],
@@ -49,5 +50,5 @@ function draw(name, screens) {
     Xhale.createMock(el)({ ...Xhale.DEFAULTS, on: true, notes: false, logo: preset ? 'xhale' : 'none', hide: Xhale.hideMap(preset?.hide ?? []) });
     for (const part of el.children) part.style.fontSize = `${size}px`;
   }
-  for (const el of document.querySelectorAll('[data-card]')) Xhale.drawCard(el, el.dataset.card, { up: 5, pill: 107 }[el.dataset.card]);
+  for (const el of document.querySelectorAll('[data-card]')) Xhale.drawCard(el, el.dataset.card, ...({ up: [5, 'offer'], pill: [107] }[el.dataset.card] ?? []));
 }

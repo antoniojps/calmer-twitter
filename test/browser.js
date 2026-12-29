@@ -135,6 +135,8 @@ const shortBreather = () => {
     await setup.waitForTimeout(500);
     await shot(setup, '6b-logo');
     await next();
+    assert.equal(await visible(setup, '#calm .x'), true, 'it ends on the breathing X');
+    await setup.waitForTimeout(shots ? 3500 : 0);
     await shot(setup, '7-done');
     const s = await stored();
     assert.equal(s.setupDone, true);

@@ -58,6 +58,9 @@ body > * { position: absolute; }
 #racing b:first-child { right: 1180px; }
 #racing b:last-child { left: 1190px; }
 
+#breath { inset: 0; background: var(--ink); }
+#breath svg { position: absolute; }
+#breath path { fill: none; stroke: var(--sky); stroke-linecap: round; }
 #tile { background: var(--sky); }
 #face { left: 0; top: 0; width: 1000px; height: 1000px; transform-origin: 0 0; overflow: visible; }
 

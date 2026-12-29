@@ -2,6 +2,7 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
+$('.finale .calm').innerHTML = Xhale.breathingX();
 for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${Xhale.face(null)}</svg>`;
 
 // The page links to Chrome. In Firefox it links there instead, or says that it is not out yet.
@@ -24,10 +25,7 @@ const show = (draw, level) => {
 const feed = Xhale.createMock($('#feed .mock'));
 $('.levels').innerHTML = [['', 'X as it is'], ...Xhale.PRESETS.map((p) => [p.id, p.name])]
   .map(([id, name]) => `<label><input type="radio" name="level" value="${id}"${id ? '' : ' checked'}>${name}</label>`).join('');
-const setLevel = (id) => {
-  show(feed, id);
-  $('.brand .face').classList.toggle('quiet', Boolean(id));
-};
+const setLevel = (id) => show(feed, id);
 let touched = false;
 $('.levels').oninput = (e) => {
   touched = true;

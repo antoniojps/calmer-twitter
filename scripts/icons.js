@@ -19,7 +19,7 @@ const fs = require('fs');
     const pad = size === 128 ? 16 : 0;
     const box = size - pad * 2;
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<style>body{margin:${pad}px;background:none}svg{display:block;width:${box}px;height:${box}px}</style>${Xhale.logoSvg('xhale').replace('scale(.93)', size < 48 ? 'scale(1.12)' : 'scale(.93)')}`); // bigger in its tile when tiny
+    await page.setContent(`<style>body{margin:${pad}px;background:none}svg{display:block;width:${box}px;height:${box}px}</style>${svg(Xhale.LOGOS.xhale(size < 48 ? 1.12 : undefined))}`); // bigger in its tile when tiny
     await page.screenshot({ path: `${__dirname}/../icons/${size}.png`, omitBackground: true });
   }
   await browser.close();

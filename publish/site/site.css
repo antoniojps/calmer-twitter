@@ -15,7 +15,6 @@ section { padding: clamp(72px, 10vw, 140px) var(--side); }
 
 .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--side); }
 .brand { display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 5px; border-radius: 99px; background: #fff; font-size: 20px; font-weight: 750; letter-spacing: -.03em; text-decoration: none; }
-.brand .face { width: 34px; border-radius: 50%; }
 .get { display: inline-block; padding: 12px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; }
 .get.big { padding: 19px 30px; font-size: 20px; }
 .get[href]:hover { background: #2b2c36; }
@@ -94,7 +93,7 @@ video { display: block; width: 100%; max-width: 1280px; height: auto; margin: 40
 .facts dd { margin: 6px 0 0; color: var(--soft); max-width: 32em; }
 
 .finale { text-align: center; padding-bottom: clamp(48px, 7vw, 100px); }
-.finale .face { width: clamp(180px, 26vw, 340px); margin: 0 auto 16px; }
+.finale .calm { --x: clamp(180px, 26vw, 340px); --color: var(--ink); display: grid; justify-items: center; }
 .finale p { margin: 36px 0 0; }
 footer { display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 28px var(--side) 36px; font-size: 16px; }
 footer p { margin: 0; }
@@ -106,6 +105,7 @@ footer p:last-child { margin-left: auto; }
 .text h2 { font-size: 25px; letter-spacing: -.03em; margin: 44px 0 10px; line-height: 1.2; }
 .text li { margin: 0 0 10px; }
 .text ul { padding-left: 1.2em; }
+.brand img { border-radius: 50%; }
 .text .brand { background: none; padding-left: 0; }
 
 @media (max-width: 860px) {

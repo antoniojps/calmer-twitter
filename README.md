@@ -20,7 +20,7 @@ X (Twitter) for ADHD brains. An extension for Chrome and Firefox that asks how l
 - Hides Today's News, trends, Who to follow, footer, floating chat, unread badges and menu items you don't use
 - Hides posts with words you choose
 - Tells you when you have been on X for as long as you wanted today, if you set a daily limit
-- Swaps the X for the bird, Xhale's own quiet X, or nothing, if you want
+- Swaps the X for the bird, Xhale's own, or nothing, if you want
 
 It asks for one permission, storage. Settings sync with your Chrome profile. Nothing is sent anywhere.
 
@@ -43,7 +43,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/card.js` | Draws that card, the countdown and the breather. Setup and the trailer use the same one |
 | `src/background.js` | Opens setup after install, closes the tab for "Leave X" |
 | `pages/` | Setup, popup and the fake X used as a live preview |
-| `brand/` | The logo as SVG, and the sketches it was picked from |
+| `brand/` | The logo and the character (`mark`) as SVG, and the sketches the character was picked from |
 | `publish/` | Everything the store and the website need, see its README. `scripts/release.js` fills it |
 | `scripts/firefox.js` | Makes the Firefox version. Only the manifest differs |
 | `trailer/` | The announcement video, `trailer/index.html?play` to watch it in a browser. The name in it is `BRAND` in `trailer.js` |
@@ -67,6 +67,6 @@ The filmed part is a stock clip, named in `trailer/footage.js`. It is not in the
 
 ## Before publishing
 
-The bird is a trademark of X Corp., and a store reviewer can reject the extension for it. It is off unless someone picks it, and it is in no store text or image. To take it out, remove `bird` from `src/logos.js` and `pages/setup.js`. The extension's own icon, an X with a finger on its lips, is an original drawing (`brand/`).
+The bird is a trademark of X Corp., and a store reviewer can reject the extension for it. It is off unless someone picks it, and it is in no store text or image. To take it out, remove `bird` from `src/logos.js` and `pages/setup.js`. The extension's own logo, two X's that open as you breathe in, and its character, an X with a finger on its lips, are original drawings (`brand/`).
 
 Not affiliated with X Corp.

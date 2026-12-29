@@ -1,7 +1,7 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-const LOGOS = [['x', 'Keep the X'], ['bird', 'The bird'], ['xhale', 'The quiet X'], ['none', 'Nothing']];
+const LOGOS = [['x', 'Keep the X'], ['bird', 'The bird'], ['xhale', 'Xhale’s X'], ['none', 'Nothing']];
 const LOOKS = [['ask', 'Ask me'], ...Xhale.LOOKS.map((m) => [m, `${m} min`]), [0, 'No timer']];
 const BREATHERS = [['offer', 'Offer a breather'], ['auto', 'Start one'], ['off', 'No breather']];
 const LIMITS = [[0, 'Never'], [15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours']];
@@ -23,6 +23,7 @@ const pick = (type, name, value, label) =>
   `<label class="pick"><input type="${type}" name="${name}" value="${value}">${label}</label>`;
 
 for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24">${Xhale.face(null)}</svg>`;
+$('#calm').innerHTML = Xhale.breathingX();
 $('.logos').innerHTML = LOGOS.map(([id, name]) => pick('radio', 'logo', id, `${Xhale.logoMark(id)}<b>${name}</b>`)).join('');
 $('.levels').innerHTML = Xhale.PRESETS.map((p) => pick('radio', 'level', p.id, `<b>${p.name}</b><small>${p.note}</small>`)).join('');
 $('#look').innerHTML = LOOKS.map(([v, name]) => pick('radio', 'look', v, name)).join('');

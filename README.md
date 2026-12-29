@@ -19,6 +19,7 @@ X (Twitter) without the anxiety, made with ADHD brains in mind. An extension for
 - Stops videos and GIFs from playing until you press play
 - Hides Today's News, trends, Who to follow, footer, floating chat, unread badges and menu items you don't use
 - Hides posts with words you choose
+- Leaves a line where it hid a guess: open the post, or always show that account
 - Tells you when you have been on X for as long as you wanted today, if you set a daily limit
 - Swaps the X for the bird, Xhale's own, or nothing, if you want
 

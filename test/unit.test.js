@@ -61,6 +61,12 @@ test('words: whole words, any language, symbols and handles', () => {
   assert.equal(Xhale.wordMatcher([]), null);
 });
 
+test('accounts to always show: names, links, no doubles', () => {
+  assert.deepEqual(Xhale.parseHandles('@Ana, tom\nhttps://x.com/ana_b  @ana, not-a-name, @waytoolongforahandle'), ['@ana', '@tom', '@ana_b']);
+  assert.deepEqual(Xhale.parseHandles(''), []);
+  assert.deepEqual(Xhale.withDefaults({}).keep, []);
+});
+
 test('presets are recognised, and stored settings gain new defaults', () => {
   for (const p of Xhale.PRESETS) assert.equal(Xhale.presetOf({ hide: Xhale.hideMap(p.hide) }), p.id);
   const s = Xhale.withDefaults({ logo: 'x', hide: { ads: false } });

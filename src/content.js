@@ -4,6 +4,7 @@
   let hand = null; // switched on or off by hand, against the schedule
   let settings = null; // what counts right now, see schedule.js
   let words = null;
+  let kept = new Set(); // accounts to always show
   const sheet = Xhale.sheet();
   const opened = new Set();
 
@@ -28,7 +29,7 @@
     Xhale.AD_FROM.some(([before, after]) => label.startsWith(before) && label.endsWith(after) && /\S\.\S/.test(label));
   const isRepost = (post) =>
     [...post.querySelectorAll('[data-icon="icon-repost-fill"]')].some((icon) => !icon.closest('button, [id$="-counts"]'));
-  const author = (post) => post.querySelector('[id$="-author"] [dir="ltr"]')?.textContent ?? '';
+  const author = (post) => post.querySelector('[id$="-author"] [dir="ltr"]')?.textContent.trim() ?? '';
 
   /** Why this post should go, or null to keep it. */
   const reasonFor = (post, page) => {
@@ -37,7 +38,10 @@
     if (hide.ads && small.some(isAdLabel)) return 'ad';
     if (page.focus && post.dataset.href?.endsWith(`/status/${page.focus}`)) return null; // the post you opened
     if (hide.reposts && page.feed && isRepost(post)) return 'repost';
-    if (words && words.test(`${author(post)}\n${text(post)}`)) return 'word';
+    const who = author(post);
+    if (words?.test(who)) return 'word'; // muting an account wins over always showing it
+    if (kept.has(who.toLowerCase())) return null;
+    if (words?.test(text(post))) return 'word';
     if (hide.ai && small.some((label) => Xhale.AI_LABELS.has(label))) return 'ai';
     if (hide.bait && !page.profile && Xhale.isBait(text(post))) return 'bait';
     return null;
@@ -57,12 +61,28 @@
     else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   };
 
+  /** The button that always shows this account, inside a hidden post. */
+  const offerKeep = (post, who) => {
+    let button = post.querySelector(':scope > [data-xhale-keep]');
+    if (!who) return button?.remove();
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      post.append(button);
+    }
+    setAttr(button, 'data-xhale-keep', who);
+    if (button.textContent !== `Always show ${who}`) button.textContent = `Always show ${who}`;
+  };
+
   const scanPosts = () => {
     const page = readPage();
     for (const post of document.querySelectorAll('[role="article"][data-href]')) {
       const reason = settings.on && !opened.has(post.dataset.href) ? reasonFor(post, page) : null;
       setAttr(post, 'data-xhale-post', reason);
-      setAttr(post, 'data-xhale-note', reason && settings.notes && NOTES[reason] ? `${NOTES[reason]}. Show it` : null);
+      const note = reason && settings.notes && NOTES[reason];
+      setAttr(post, 'data-xhale-note', note ? `${NOTES[reason]}. Show it` : null);
+      const who = note && author(post);
+      offerKeep(post, /^@\w+$/.test(who) && !words?.test(who) ? who : null);
     }
   };
 
@@ -72,7 +92,15 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     opened.add(post.dataset.href);
+    const who = event.target.closest('[data-xhale-keep]')?.dataset.xhaleKeep;
+    if (who) keep(who);
     scanPosts();
+  };
+
+  const keep = async (who) => {
+    kept.add(who.toLowerCase()); // now, without waiting for the settings to come back
+    const saved = await Xhale.load();
+    await Xhale.save({ ...saved, keep: Xhale.parseHandles([...saved.keep, who].join()) });
   };
 
   // ---- Home tab, page title and tab icon -----------------------------------
@@ -145,6 +173,7 @@
   const apply = (next) => {
     settings = next;
     words = Xhale.wordMatcher(next.words);
+    kept = new Set(next.keep.map((who) => who.toLowerCase()));
     sheet.set(Xhale.buildCss(next));
     refresh();
     fixIcon(true);

@@ -103,6 +103,12 @@ const connect = () => new Promise((resolve, reject) => {
   await x.click('xhale-card [data-do="look-2"]');
   await x.waitForTimeout(2200);
   assert.match(await x.textContent('xhale-pill span'), /^1:5\d$/);
+  await x.click('#bait [data-xhale-keep]');
+  await settle();
+  assert.equal(await visible('#bait article'), true);
+  assert.deepEqual(await inSetup(`settings.keep.join()`), '@user');
+  await inSetup(`settings.keep = []; 1`);
+  console.log('ok   always shows an account when asked');
   await inSetup(`chrome.storage.local.set({ visit: { plan: 2, used: 119, seen: Date.now() } }); 1`);
   await x.waitForTimeout(2500);
   assert.equal(await x.textContent('xhale-card h2'), 'That was 2 minutes');

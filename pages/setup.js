@@ -70,6 +70,11 @@ const fill = () => {
   $('#when').textContent = scheduleText(settings.schedule);
 };
 
+/** The boxes to type in, except the one being typed in. */
+const fillText = () => {
+  for (const el of $$('textarea')) if (el !== document.activeElement) el.value = settings[el.name].join(', ');
+};
+
 /** The card over the picture. `changed` is the setting that was just touched. */
 const cardFor = ({ look, breathe }, changed) => {
   if (changed === 'breathe') return breathe === 'auto' ? ['breathe'] : ['up', Number(look) || 5, breathe === 'offer' && 'offer'];
@@ -95,10 +100,11 @@ const wake = (ms = 2200) => {
   wakeTimer = setTimeout(() => $('.stage').classList.remove('awake'), ms);
 };
 
-let saveTimer;
+let saveTimer = null;
 const save = () => {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
+    saveTimer = null;
     try {
       await Xhale.save(settings);
       $('#saved').textContent = editing ? 'Saved' : '';
@@ -127,6 +133,7 @@ const go = (to) => {
 const finish = async () => {
   settings.setupDone = true;
   clearTimeout(saveTimer);
+  saveTimer = null;
   await Xhale.save(settings);
 };
 
@@ -138,6 +145,7 @@ document.addEventListener('input', ({ target: el }) => {
   else if (el.name === 'breathe') settings.breathe = el.value;
   else if (el.name === 'limit') settings.limit = Number(el.value);
   else if (el.name === 'words') settings.words = Xhale.parseWords(el.value);
+  else if (el.name === 'keep') settings.keep = Xhale.parseHandles(el.value);
   else if (el.name === 'schedule') settings.schedule[el.value] = el.checked;
   else if (el.name === 'day') settings.schedule.days = DAYS.map(([d]) => d).filter((d) => $(`[name="day"][value="${d}"]`).checked);
   else if (el.name === 'time') settings.schedule[el.dataset.key] = el.value;
@@ -146,7 +154,7 @@ document.addEventListener('input', ({ target: el }) => {
   if (['schedule', 'day', 'time'].includes(el.name)) Xhale.setHand(null);
   fill();
   draw(el.name);
-  if (el.name !== 'words') wake(el.name === 'breathe' && el.value === 'auto' ? 1000 * (Xhale.BREATH.ready + Xhale.BREATH.inn + Xhale.BREATH.out) : undefined);
+  if (!['words', 'keep'].includes(el.name)) wake(el.name === 'breathe' && el.value === 'auto' ? 1000 * (Xhale.BREATH.ready + Xhale.BREATH.inn + Xhale.BREATH.out) : undefined);
   save();
 });
 
@@ -166,10 +174,24 @@ $('#skip').onclick = async () => {
   go(steps.length - 1);
 };
 
+/** The same text for the same settings, whatever order the browser gives them back in. */
+const keyOf = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+
+// The popup and "Always show" on X can change things while this page is open. Take those in, so saving here does not undo them.
+Xhale.onChange((s) => {
+  if (!settings || keyOf(s) === keyOf(settings)) return;
+  if (saveTimer) return void (settings.keep = s.keep); // a choice made here is about to be saved
+  settings = s;
+  fill();
+  fillText();
+  draw();
+});
+
 Xhale.load().then((s) => {
   settings = s;
   editing = s.setupDone;
-  $('[name="words"]').value = s.words.join(', ');
+  fillText();
+  $('#keep').hidden = !editing; // nobody to pick yet in setup
   fill();
   if (editing) {
     document.body.classList.add('settings');

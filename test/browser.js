@@ -194,9 +194,55 @@ const shortBreather = () => {
   });
 
   await check('a hidden post can be opened without leaving the page', async () => {
-    await x.click('#bait [data-xhale-note]');
+    await x.click('#bait [data-xhale-note]', { position: { x: 30, y: 18 } }); // on the words, not on "Always show"
     assert.equal(await visible(x, '#bait article'), true);
     assert.equal(await x.evaluate(() => postOpened), 0);
+  });
+
+  await check('an account can always be shown, and taken off the list again', async () => {
+    const bait = 'Comment “TEA” and I’ll send you the list';
+    await x.evaluate((text) => {
+      addPost('friend', { at: '@Friend', text });
+      addPost('friend-2', { at: '@friend', text });
+      addPost('friend-ad', { at: '@friend', promo: 1, text });
+      addPost('stranger', { at: '@stranger', text });
+      addPost('spam', { at: '@spammer', text });
+    }, bait);
+    await settle(x);
+    assert.equal(await x.textContent('#friend [data-xhale-keep]'), 'Always show @Friend');
+    assert.equal(await x.locator('#spam [data-xhale-keep]').count(), 0, 'not for an account you muted');
+    await shot(x, 'x-keep');
+    await x.click('#friend [data-xhale-keep]');
+    await settle(x);
+    for (const s of ['#friend article', '#friend-2 article']) assert.equal(await visible(x, s), true, s);
+    for (const s of ['#friend-ad article', '#stranger article', '#spam article']) assert.equal(await visible(x, s), false, s);
+    assert.equal(await x.locator('#friend [data-xhale-keep]').count(), 0, 'the button leaves with the line');
+    assert.equal(await x.evaluate(() => postOpened), 0);
+    assert.deepEqual((await stored()).keep, ['@Friend']);
+
+    // The settings page was open all along: a change there keeps the account.
+    await setup.click('.tabs [data-to="extras"]');
+    assert.equal(await setup.inputValue('[name="keep"]'), '@Friend');
+    await shot(setup, 'settings-keep');
+    await set({ limit: 30 }); // as the popup would
+    await setup.click('[name="notes"]');
+    await setup.click('[name="notes"]');
+    await setup.waitForTimeout(500);
+    assert.deepEqual((await stored()).keep, ['@Friend']);
+    assert.equal((await stored()).limit, 30, 'the open page does not put old settings back');
+    await set({ limit: 0 });
+    await setup.fill('[name="keep"]', '');
+    await setup.waitForTimeout(500);
+    await settle(x);
+    assert.deepEqual((await stored()).keep, []);
+    assert.equal(await visible(x, '#friend-2 article'), false);
+
+    await x.focus('#stranger [data-xhale-keep]');
+    await x.keyboard.press('Enter');
+    await settle(x);
+    assert.equal(await visible(x, '#stranger article'), true, 'with the keyboard too');
+    await set({ keep: [] });
+    await x.evaluate(() => { for (const id of ['friend', 'friend-2', 'friend-ad', 'stranger', 'spam']) document.getElementById(id).remove(); });
   });
 
   await check('posts added while scrolling are handled', async () => {

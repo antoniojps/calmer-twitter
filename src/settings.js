@@ -67,6 +67,7 @@ Xhale.DEFAULTS = {
   tabIcon: true,
   hide: Xhale.hideMap(CALM),
   words: [],
+  keep: [], // accounts whose posts are never hidden as bait, AI-made or for a word, like '@name'
   notes: true, // leave a one-line note where a post was hidden by a guess
   look: 'ask', // how long a visit may take: ask each time, minutes, or 0 for no timer
   limit: 0, // minutes a day, 0 = off
@@ -98,6 +99,12 @@ Xhale.presetOf = (settings) =>
 
 /** Turns what someone typed into a clean list of words. */
 Xhale.parseWords = (text) => [...new Set(text.split(/[,\n]/).map((w) => w.trim()).filter(Boolean))].slice(0, 200);
+
+/** Turns what someone typed into a clean list of accounts. */
+Xhale.parseHandles = (text) => {
+  const names = text.split(/[\s,]+/).map((w) => w.replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '')).filter((w) => /^\w{1,15}$/.test(w));
+  return [...new Map(names.map((name) => [name.toLowerCase(), `@${name}`])).values()].slice(-200);
+};
 
 /** Local calendar day, used to count time per day. */
 Xhale.today = (d = new Date()) =>

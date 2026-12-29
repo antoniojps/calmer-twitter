@@ -18,7 +18,7 @@
 
 **Why `storage`**
 
-> Saves the user's choices (what to hide, hours, time limits) and how long X was open today, so the timer and daily limit work.
+> Saves the user's choices (what to hide, accounts to always show, hours, time limits) and how long X was open today, so the timer and daily limit work.
 
 **Why it runs on x.com and twitter.com**
 

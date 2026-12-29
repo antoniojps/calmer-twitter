@@ -58,16 +58,21 @@ ${selectors.map((s) => `${s} > *`).join()} { display: none !important; }`;
   // Posts hidden by content.js. A post with a note keeps one quiet line that can be clicked open.
   const POSTS_CSS = `
 ${collapse(['[data-xhale-post]:not([data-xhale-note])'])}
-[data-xhale-note] > * { display: none !important; }
-[data-xhale-note] { cursor: pointer !important; padding: 0 !important; }
+[data-xhale-note] > :not([data-xhale-keep]) { display: none !important; }
+[data-xhale-note] { cursor: pointer !important; padding: 0 16px !important; display: flex !important; flex-flow: row wrap !important; column-gap: 14px !important; }
 [data-xhale-note]::before {
   content: attr(data-xhale-note) !important;
   position: static !important; display: block !important; inset: auto !important;
   width: auto !important; height: auto !important; opacity: .55 !important;
-  padding: 10px 16px !important; background: none !important; transform: none !important;
+  padding: 10px 0 !important; background: none !important; transform: none !important;
   font-size: 13px !important; line-height: 18px !important; color: inherit !important;
 }
-[data-xhale-note]:is(:hover, :focus-visible)::before { opacity: .9 !important; }`;
+[data-xhale-keep] {
+  all: unset; cursor: pointer; opacity: .55; padding: 10px 0;
+  font: inherit; font-size: 13px; line-height: 18px; color: inherit; text-decoration: underline; text-underline-offset: .2em;
+}
+[data-xhale-keep]:focus-visible { outline: 2px solid; outline-offset: -4px; border-radius: 6px; }
+[data-xhale-note]:is(:hover, :focus-visible):not(:has([data-xhale-keep]:hover))::before, [data-xhale-keep]:is(:hover, :focus-visible) { opacity: .9 !important; }`;
 
   Xhale.buildCss = (s) => {
     if (!s.on) return '';

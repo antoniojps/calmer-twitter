@@ -39,6 +39,6 @@ PRIVATE
 No account, no tracking, no ads. Xhale reads the page only to decide what to hide, and does that inside your browser. Your settings are kept by your browser, which syncs them between your devices if you have sync on.
 
 GOOD TO KNOW
-Bait is a guess and works on English posts. When one is hidden you see a short line in its place, so you can open it if we got it wrong.
+Bait is a guess and works on English posts. When one is hidden you see a short line in its place, so you can open it if we got it wrong, or always show that account.
 
 Xhale is an independent project, not affiliated with or endorsed by X Corp.

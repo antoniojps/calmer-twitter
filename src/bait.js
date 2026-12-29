@@ -1,46 +1,38 @@
-// Spots posts written to farm replies. It is a guess, so one clear trade is needed
-// ("comment X and I'll send it") or two softer signs together.
+// Spots posts that ask for something and offer something back: comment for a file,
+// repost to win, repost to vote. Questions, hooks and teasers are left alone.
+// It is a guess, and missing one is better than hiding a good post.
 globalThis.Xhale = globalThis.Xhale || {};
 
 (() => {
-  const CLEAR = 2;
-  const HINT = 1;
-
-  const SIGNS = [
-    // Do something, get something.
-    [CLEAR, /\b(comment|reply|type|drop|say)\b[^\n]{1,60}?\b((i|we)(['’]?ll| will) (send|dm|message|share|give|drop|email)|and get|to get|to receive)\b/i],
-    [CLEAR, /\b(like|rt|retweet|repost|follow)\b\s*(?:[+&,]|and)\s*\b(like|rt|retweet|repost|follow|comment|reply)\b[^.]{0,80}\b(send|dm|win|enter|get|free|access)\b/i],
-    [CLEAR, /\b(rt|retweet|repost|like) (this )?if (you|u)\b/i],
-    [CLEAR, /\b(must be following|make sure you(['’]re| are) following)\b/i],
-    [CLEAR, /\b(f4f|follow (4|for) follow|follow ?back)\b/i],
-    [CLEAR, /\b(giveaway|giving away)\b[\s\S]{0,300}\b(to enter|retweet|repost|rt|follow|tag)\b/i],
-    // Softer.
-    [HINT, /\b(bookmark|save) this\b/i],
-    [HINT, /\b(nobody|no one|no-one)(['’]s| is) talking about\b/i],
-    [HINT, /\b(let that sink in|read that again)\b/i],
-    [HINT, /\bfollow (me|@\w+) for more\b/i],
-    [HINT, /\btag (a friend|someone)\b/i],
-    [HINT, /\bagree( or disagree)?\?/i],
-    [HINT, /\b\d+ (ai )?(tools|prompts|websites|apps|habits|lessons)\b[^\n]{0,80}\b(you|your|feel illegal)\b/i],
-    [HINT, /\b(steal|copy) (this|my) (prompt|playbook|template|framework|system)/i],
-    [HINT, /\b(thread|🧵|👇)\s*$/iu],
+  const TRADES = [
+    // Comment a word, get a file.
+    /\b(comment|reply|drop)\b[^\n]{1,60}?\b(i|we)(['’]?ll| will) (send|dm|message|share|give|drop|email)\b/i,
+    /\b(?:[Cc]omment|COMMENT|[Rr]eply|REPLY) (?:with )?(?:the word )?(?:["“'‘][^"”'’\n]{1,30}["”'’]|#\w+|[A-Z]{3,}\b)(?! to (every|all))/,
+    /\b(like|rt|retweet|repost|follow)\b\s*(?:[+&,/]|and)\s*\b(like|rt|retweet|repost|follow|comment|reply)\b[^.]{0,80}\b(send|dm|win|enter|get|free|access|support)\b/i,
+    /\b(must be following|make sure you(['’]re| are) following)\b/i,
+    /\b(f4f|follow (4|for) follow|follow ?back)\b/i,
+    /\bsave (rn|this (post )?(now|before))\b/i,
+    // Repost to vote.
+    /\b(rt|retweet|repost) (this )?if\b/i,
+    /^like (this )?if (you|u)\b/i,
+    /\blike for\b[^\n]{1,40}\b(rt|retweet|repost) for\b/i,
   ];
 
-  /** Lots of one-line paragraphs, each on its own. */
-  const isBroetry = (text) => {
-    const blocks = text.split(/\n\s*\n/).filter((b) => b.trim());
-    return blocks.length >= 6 && blocks.filter((b) => b.length < 80 && !b.includes('\n')).length / blocks.length > 0.8;
-  };
+  const PRIZES = [
+    /\bchance (to win|at winning)(?=[!\s])(?! (it|back|over|both|tonight|today|at|in|on|against|and|when|as|games|matches|(a|an|the|another|his|her|their) (\w+ )?(game|match|title|league|championship|cup|race|series|medal|trophy|election|seat|set|point))\b)/i,
+    /\b(enter(ed)? (today |now |here )?to win|in the draw|enter (our|the|this) prize draw)\b/i,
+    /\b(win|grab|get|for|split) (your |a |the )?share of (the |our |over |up to )*([$€£]?\d|prize|reward)/i,
+    /\b(follow|like|rt|retweet|repost|enter|claim|trade)\b[\s\S]{0,200}\bprize pool\b|\bprize pool\b[\s\S]{0,200}\b(follow|like|rt|retweet|repost|enter|claim|trade)\b/i,
+    /\bgiveaway\b/i,
+    /\bgiving away\b[\s\S]{0,300}\b(to enter|retweet|repost|rt|follow|tag)\b/i,
+    /\bgiving away ([$€£]\d|[^\n]{1,140}\b(to|for) (\d+|one|two|three|five|ten|somebody|someone|anyone|whoever|people)\b)/i,
+    /\bgiving (away )?(x )?premium to\b/i,
+  ];
+  // A prize that is over, a charity's, or a warning about fake ones.
+  const NO_PRIZE = /\b(congrat\w*|we have a winner|giveaway winners?|winners? of|for winning|won(?!['’]t)|scam\w*|foundation|charity)\b/i;
 
-  Xhale.isBait = (text) => {
-    if (!text) return false;
-    let score = isBroetry(text) ? HINT : 0;
-    for (const [weight, sign] of SIGNS) {
-      if (sign.test(text)) score += weight;
-      if (score >= CLEAR) return true;
-    }
-    return false;
-  };
+  Xhale.isBait = (text) =>
+    Boolean(text) && (TRADES.some((sign) => sign.test(text)) || (PRIZES.some((sign) => sign.test(text)) && !NO_PRIZE.test(text)));
 
   /** Builds a matcher for whole words and phrases, or null when there are none. */
   Xhale.wordMatcher = (words) => {

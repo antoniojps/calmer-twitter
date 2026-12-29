@@ -2,15 +2,24 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 for (const f of ['settings', 'logos', 'labels', 'bait', 'rules', 'schedule', 'visit', 'card']) require(`../src/${f}.js`);
 
-test('bait: catches trades and stacked hooks', () => {
+test('bait: catches trades, prizes and votes', () => {
   for (const text of [
     'Comment “GUIDE” and I’ll DM you the full playbook',
     "I built a system that prints money.\n\nReply SYSTEM and I'll send it over (must be following)",
+    'The checklist is ready. Open the pinned post and comment CHECKLIST',
     'Like + RT and I will send you the PDF',
     'RT if you agree',
+    'REPOST if you would pick the blue one!',
+    'LIKE for tea. Retweet for coffee.',
     'GIVEAWAY! Winning is easy:\n- Follow me\n- Repost this',
-    '10 AI tools that feel illegal to know.\n\nBookmark this.',
-    'Nobody is talking about this. Read that again.',
+    'We are giving away three desk lamps.\n\nWhat to do:\n- Follow us\n- Tell us your desk color',
+    'I’m giving away $50 to two readers.',
+    'It won’t last long: our lamp giveaway closes on Friday.',
+    'Holiday fun is here! Enter for a chance to win! 🔥',
+    'Register today for your chance to win a signed shirt',
+    'Sign up this week and grab your share of $300!',
+    'Trade this week for a slice of the $900 prize pool',
+    'Six free fonts. SAVE RN.',
   ]) assert.equal(Xhale.isBait(text), true, text);
 });
 
@@ -23,6 +32,25 @@ test('bait: leaves normal posts alone', () => {
     'I like and follow a lot of small blogs. RSS is free and it works.',
     'If you reply to my email I will read it tomorrow',
     '',
+  ]) assert.equal(Xhale.isBait(text), false, text);
+});
+
+test('bait: leaves questions, hooks, sport and news of prizes alone', () => {
+  for (const text of [
+    'What is one habit that changed your life?',
+    '7 websites you have probably never heard about:',
+    '10 AI tools that feel illegal to know.\n\nBookmark this.',
+    'Nobody is talking about this. Read that again.',
+    'In town this week? DM me and come for coffee.',
+    'She had one more chance to win it and hit the post',
+    'They still have a chance to win the title',
+    'We had a chance to win tonight and we let it go',
+    'Every founder wants a share of the market',
+    'Congrats to the winner of our giveaway!',
+    'I never win anything, and today I won a kettle in a giveaway',
+    'How to spot a giveaway scam before you send anything',
+    'Pack light, or drop half of it when the hill starts',
+    'This is what our old boiler sounds like if you were curious',
   ]) assert.equal(Xhale.isBait(text), false, text);
 });
 

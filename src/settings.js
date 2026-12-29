@@ -10,7 +10,7 @@ Xhale.GROUPS = [
       { id: 'grok', name: 'Grok', note: 'On posts, in the menu and the floating button.' },
       { id: 'premium', name: 'Premium prompts', note: 'Get verified, upgrade, subscribe.' },
       { id: 'autoplay', name: 'Autoplay', note: 'Videos and GIFs wait until you press play.' },
-      { id: 'bait', name: 'Engagement bait', note: '“Comment GUIDE and I’ll DM you”.' },
+      { id: 'bait', name: 'Engagement bait', note: 'Giveaways and “Comment GUIDE and I’ll DM you”.' },
       { id: 'ai', name: 'AI-made posts', note: 'Only the ones X labels “Made with AI”.' },
       { id: 'reposts', name: 'Reposts', note: 'In your home feed and lists.' },
       { id: 'forYou', name: 'The For you tab', note: 'Home opens on Following.' },

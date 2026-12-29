@@ -70,7 +70,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   const CALMER = 'You missed nothing';
   /** `breather` is "offer", "done" when one just ended, or nothing to leave it out. */
   const breatherLink = (breather) =>
-    breather && (breather === 'done' ? ['One more?', 'breathe', 'Breathe again'] : ['AI news can wait.', 'breathe', 'Breathe']);
+    breather && (breather === 'done' ? ['One more?', 'breathe', 'Breathe again'] : ['Scrolling can wait.', 'breathe', 'Breathe']);
 
   /** What each card says. The first button is the main one. */
   Xhale.CARDS = {
@@ -113,7 +113,7 @@ globalThis.Xhale = globalThis.Xhale || {};
 </div></div>`;
 
   /** `title` is what it says before the first breath. */
-  const breatheHtml = (title = 'AI news can wait') => `
+  const breatheHtml = (title = 'Scrolling can wait') => `
 <div class="veil calm" role="dialog" aria-modal="true" tabindex="-1" aria-label="Breathe in for ${inn} seconds and out for ${out}, ${times} times."><div class="breath">
   <div class="x" aria-hidden="true">${xHtml}</div>
   <div class="say" aria-hidden="true"><div class="ready"><h2>${title}</h2><p>Breathe with the X.</p></div><h2 class="in">Breathe in</h2><h2 class="out">Breathe out</h2></div>

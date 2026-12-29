@@ -5,6 +5,38 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 $('.finale .calm').innerHTML = Xhale.breathingX();
 for (const el of $$('.face')) el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${Xhale.face(null)}</svg>`;
 
+// One minute of it, as in the extension. It starts once it is in view.
+const { inn, out, times } = Xhale.BREATH;
+const minute = $('.breathe .calm');
+const breatheAlong = () => {
+  minute.classList.remove('done');
+  minute.style.setProperty('--times', times);
+  minute.innerHTML = `${Xhale.breathingX()}<span>Breathe in</span><span>Breathe out</span>`;
+  $('.x', minute).style.setProperty('--times', times);
+  setTimeout(() => {
+    minute.classList.add('done');
+    $('span', minute).textContent = 'You missed nothing.';
+  }, (inn + out) * times * 1000);
+};
+$('.again').onclick = breatheAlong;
+new IntersectionObserver(([entry], watch) => {
+  if (!entry.isIntersecting) return;
+  watch.disconnect();
+  breatheAlong();
+}, { threshold: 0.4 }).observe(minute);
+
+// X is a lot. Then: shh.
+setTimeout(() => $('.pitch .face').classList.add('quiet'), 1600);
+
+const film = $('.film video');
+const play = $('.film button');
+film.controls = play.hidden = false;
+play.onclick = () => {
+  play.hidden = film.controls = true;
+  film.play();
+  film.focus({ preventScroll: true });
+};
+
 // The page links to Chrome. In Firefox it links there instead, or says that it is not out yet.
 const { firefox } = document.body.dataset;
 const inFirefox = /Firefox/.test(navigator.userAgent);
@@ -21,26 +53,42 @@ const show = (draw, level) => {
   draw({ ...Xhale.DEFAULTS, notes: false, logo: preset ? 'xhale' : 'none', hide: Xhale.hideMap(preset?.hide ?? []) });
 };
 
-// How quiet
+// Turn it down. The slider goes from the quietest level, on the left, to X as it is.
 const feed = Xhale.createMock($('#feed .mock'));
-$('.levels').innerHTML = [['', 'X as it is'], ...Xhale.PRESETS.map((p) => [p.id, p.name])]
-  .map(([id, name]) => `<label><input type="radio" name="level" value="${id}"${id ? '' : ' checked'}>${name}</label>`).join('');
-const setLevel = (id) => show(feed, id);
-let touched = false;
-$('.levels').oninput = (e) => {
-  touched = true;
-  setLevel(e.target.value);
+const LEVELS = [...Xhale.PRESETS].reverse().concat({ name: 'X as it is', note: 'Ads, Grok, trends, bait. All of it.' });
+const slider = $('.down input');
+let level;
+const setLevel = () => {
+  slider.style.setProperty('--level', slider.value / 4);
+  const next = LEVELS[Math.round(slider.value)];
+  if (next === level) return;
+  level = next;
+  $('.level b').textContent = level.name;
+  $('.level span').textContent = level.note;
+  slider.setAttribute('aria-valuetext', level.name);
+  show(feed, level.id);
 };
-setLevel('');
-// Once it is in view it goes quiet by itself, so nobody has to find the buttons to get the point.
+let touched = false;
+slider.oninput = slider.onpointerdown = () => {
+  touched = true;
+  slider.step = 1;
+  setLevel();
+};
+setLevel();
+// Once it is in view it goes down by itself, so nobody has to find the slider to get the point.
 new IntersectionObserver(([entry], watch) => {
   if (!entry.isIntersecting) return;
   watch.disconnect();
-  setTimeout(() => {
+  const start = performance.now() + 1000;
+  const tick = (now) => {
     if (touched) return;
-    $('.levels [value="calm"]').checked = true;
-    setLevel('calm');
-  }, 1600);
+    const t = Math.max(0, Math.min(1, (now - start) / 2200));
+    slider.step = t < 1 ? 'any' : 1;
+    slider.value = 4 - 2 * t * t * (3 - 2 * t);
+    setLevel();
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }, { threshold: 0.35 }).observe($('#feed'));
 
 // Say how long
@@ -106,7 +154,7 @@ $('.write form').onsubmit = (e) => e.preventDefault();
 
 // Nine to six
 const hours = $('.hours');
-const range = $('input[type=range]');
+const range = $('.hours input');
 const setTime = () => {
   const half = Number(range.value);
   const time = `${half >> 1}:${half % 2 ? '30' : '00'}`;

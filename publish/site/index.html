@@ -47,12 +47,26 @@
 
 <main id="top">
   <section class="hero">
-    <h1>X without the anxiety.</h1>
-    <p class="lead">Xhale is a browser extension that asks how long you want on X (Twitter), hides the noise, and tells you when time’s up. Made with ADHD brains in mind.</p>
-    <p><a class="get big" href="https://chromewebstore.google.com/detail/xhale-clean-feed-focus-mo/adbknamagfjaljkffjnmpjdbepfckhbh">Add to Chrome</a></p>
-    <p class="note soon">Coming soon to Firefox.</p>
-    <h2>A clean Twitter feed, as quiet as you like</h2>
-    <div class="levels" role="radiogroup" aria-label="How quiet should X be?"></div>
+    <div class="pitch">
+      <div>
+        <h1>X without the anxiety.</h1>
+        <p class="lead">Xhale is a browser extension that asks how long you want on X (Twitter), hides the noise, and tells you when time’s up. Made with ADHD brains in mind.</p>
+        <p><a class="get big" href="https://chromewebstore.google.com/detail/xhale-clean-feed-focus-mo/adbknamagfjaljkffjnmpjdbepfckhbh">Add to Chrome</a></p>
+        <p class="note soon">Coming soon to Firefox.</p>
+      </div>
+      <span class="face"></span>
+    </div>
+    <div class="film">
+      <video controls playsinline preload="none" poster="trailer.jpg" width="1280" height="720" src="trailer.mp4" aria-label="Xhale trailer"></video>
+      <button type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Watch, 27 seconds</button>
+    </div>
+  </section>
+
+  <section class="down">
+    <h2>Turn it down.</h2>
+    <p class="lead">A clean Twitter feed, as quiet as you like.</p>
+    <input type="range" min="0" max="4" value="4" aria-label="How loud should X be?">
+    <p class="level"><b></b> <span></span></p>
     <div class="win" id="feed" data-nosnippet><div class="mock light"></div></div>
   </section>
 
@@ -60,7 +74,6 @@
     <div>
       <h2>Say how long.</h2>
       <p class="lead">Set a time limit each time you open X (Twitter): 2, 5 or 10 minutes. When it’s up, Xhale steps in, and one click closes the tab.</p>
-      <p>AI news never stops. You can. Breathe for a minute, then get back to it.</p>
       <p class="note">Go on, try it. The clock runs fast here.</p>
     </div>
     <div class="win" id="look" data-nosnippet>
@@ -68,6 +81,13 @@
       <div class="over" inside></div>
       <div class="closed" hidden><p></p><button type="button">Open X again</button></div>
     </div>
+  </section>
+
+  <section class="breathe">
+    <h2>Scrolling can wait.</h2>
+    <p class="lead">When time’s up, take a minute. Six slow breaths with the X, if you like. Then it stops by itself.</p>
+    <div class="calm"></div>
+    <button type="button" class="again">Breathe again</button>
   </section>
 
   <section class="write">
@@ -95,11 +115,6 @@
       <span>Reposts</span> <span>The For you tab</span> <span>Like counts</span> <span>View counts</span> <span>Unread badges</span> <span>Any word you like</span>
     </p>
     <p class="lead">Crossed out means gone from the start. The rest is up to you.</p>
-  </section>
-
-  <section class="ink">
-    <h2>The whole thing in 27 seconds</h2>
-    <video controls playsinline preload="none" poster="trailer.jpg" width="1280" height="720" src="trailer.mp4" aria-label="Xhale trailer"></video>
   </section>
 
   <section class="facts">

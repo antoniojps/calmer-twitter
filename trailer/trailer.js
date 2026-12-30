@@ -17,8 +17,8 @@ const SHOUT = 7.7; // X is a lot
 const HUSH = 10.2; // the finger goes up
 const NAME = 12.0; // introducing
 const PAGE = 14.6; // the page comes in, already calm
-const UP = 18.33; // time is up, and the light goes down
-const BREATHE = 20.35; // the X breathes in
+const UP = 18.33; // time is up
+const BREATHE = 20.35; // the light goes down and the X breathes in
 const EXHALE = BREATHE + 1.75; // and out
 const LEFT = 24.1; // back to the terminal
 const DONE = LEFT + 0.85; // Claude is done
@@ -34,7 +34,7 @@ const drop = (n) => END - (13.5 - n / 2) * SLOW; // one goes every half beat
 const STEPS = [
   [drop(0), 'Ads', ['ads', 'premium']],
   [drop(1), 'Grok', ['grok']],
-  [drop(2), 'Bait and BREAKING posts', ['bait', 'alarm', 'ai']],
+  [drop(2), 'Bait posts', ['bait', 'alarm', 'ai']],
   [drop(3), 'News and trends', ['news', 'trends', 'suggestions', 'footer', 'chatButton']],
   [drop(4), 'Menu clutter', ['navFollow', 'navCalls', 'navStudio', 'navArticles']],
   [drop(5), 'Numbers', ['counts', 'views', 'badges']],
@@ -47,7 +47,7 @@ const WORDS = [
   [NAME + 0.65, PAGE - 0.3, BRAND, 'mid', 190, 660, {}],
   [NAME + 1.1, PAGE - 0.3, 'X without the anxiety.', 'mid', 56, 880, { soft: true }],
   [PAGE + 0.2, UP - 0.25, 'Turn it down.', 'mid', 130, 64, {}],
-  [UP + 0.4, BREATHE + 0.1, 'Time’s up.', 'mid white', 130, 130, { slow: 1.3 }],
+  [UP + 0.4, BREATHE + 0.1, 'Time’s up.', 'mid', 130, 130, { slow: 1.3 }],
   [BREATHE + 0.5, EXHALE - 0.2, 'Breathe in', 'mid white', 110, 850, {}],
   [EXHALE + 0.05, EXHALE + 0.8, 'Breathe out', 'mid white', 110, 850, {}],
   [EXHALE + 1.0, LEFT, 'You missed nothing.', 'mid white', 110, 850, { cut: true, word: 0.06 }],
@@ -261,7 +261,7 @@ const page = (t) => {
   const enter = at(t, PAGE, 0.9, out);
   show($('#mock'), t >= PAGE - 0.1 && t < BREATHE + 0.5 ? Math.min(1, enter * 1.5) : 0);
   $('#mock').style.transform = `translateY(${(1 - enter) * 640}px)`; // up from below
-  show($('#dusk'), t < BREATHE + 0.5 ? at(t, UP, 0.9, slow) : 0);
+  show($('#dusk'), t < BREATHE + 0.5 ? at(t, BREATHE - 0.05, 0.5, slow) : 0);
 
   // Parts of the page leaving.
   for (const p of parts) {

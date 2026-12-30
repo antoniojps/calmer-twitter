@@ -49,5 +49,5 @@ function draw(name, screens) {
     Xhale.createMock(el)({ ...Xhale.DEFAULTS, on: true, notes: false, logo: preset ? 'xhale' : 'none', hide: Xhale.hideMap(preset?.hide ?? []) });
     for (const part of el.children) part.style.fontSize = `${size}px`;
   }
-  for (const el of document.querySelectorAll('[data-card]')) Xhale.drawCard(el, el.dataset.card, ...({ up: [5, 'offer'], pill: [107] }[el.dataset.card] ?? []));
+  for (const el of document.querySelectorAll('[data-card]')) Xhale.drawCard(el, el.dataset.card, ...({ up: [5, 'offer', Xhale.hiddenLine({ bait: 6, ai: 2, ad: 3 })], pill: [107] }[el.dataset.card] ?? []));
 }

@@ -28,8 +28,8 @@ Xhale.visitLeft = (visit, look) => Math.max(0, Xhale.visitPlan(visit, look) * 60
 // ---- What was hidden: only how many, never which posts ----
 
 /** What a hidden post counts as. Both kinds of bait are bait. */
-Xhale.COUNTS_AS = { bait: 'bait', alarm: 'bait', ai: 'ai', ad: 'ad', repost: 'repost', word: 'word' };
-Xhale.HIDDEN_NAMES = [['bait', 'bait post'], ['ai', 'AI post'], ['ad', 'ad'], ['repost', 'repost'], ['word', 'muted post']];
+Xhale.COUNTS_AS = { bait: 'bait', alarm: 'bait', ai: 'ai', noted: 'noted', ad: 'ad', repost: 'repost', word: 'word' };
+Xhale.HIDDEN_NAMES = [['bait', 'bait post'], ['ai', 'AI post'], ['noted', 'noted post'], ['ad', 'ad'], ['repost', 'repost'], ['word', 'muted post']];
 
 /** Adds what was hidden since to the counts so far. Both look like { bait: 3, ad: 1 }. */
 Xhale.addHidden = (before, more) => {

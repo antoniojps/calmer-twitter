@@ -24,7 +24,7 @@ let n=100;
 window.addPost=(name,o)=>{const id=o.id||String(++n);const li=document.createElement('li');li.id=name;li.dataset.index=n;if(name!=='ad-from')li.dataset.key=(o.promo?'promoted-tweet-':'tweet-')+id;
 li.innerHTML=`<div role="article" tabindex="0" data-href="/u/status/${id}"><article role="none">${o.social?`<div id="r${id}-social"><svg data-icon="icon-repost-fill" width="9" height="9"></svg><span>${o.social}</span></div>`:''}
 <div id="r${id}-author"><a href="/u"><div dir="auto">Name</div></a><a href="/u"><span dir="ltr">${o.at||'@user'}</span></a></div>${o.label?`<span id="r${id}-social">${o.label}</span>`:''}
-<div dir="auto"><span id="r${id}-text"><span style="white-space:pre-wrap">${o.text}</span></span></div>${o.card?`<a href="#"><div>${o.card}</div></a>`:''}${o.ai?'<div><svg width="9" height="9"></svg><span>Made with AI</span></div>':''}
+<div dir="auto"><span id="r${id}-text"><span style="white-space:pre-wrap">${o.text}</span></span></div>${o.card?`<a href="#"><div>${o.card}</div></a>`:''}${o.note||''}${o.ai?'<div><svg width="9" height="9"></svg><span>Made with AI</span></div>':''}
 <div role="group" id="r${id}-counts"><div data-engagement-action="like"><button><span class="x-engagement-pill"><svg width="9" height="9"></svg><span class="n">820</span></span></button></div><a class="v" href="/u/status/${id}/analytics">9K</a><button class="g"><svg data-icon="icon-logo-grok" width="9" height="9"></svg>g</button></div></article></div>`;
 document.getElementById('feed').append(li)};
 // An offer X puts between the posts. Its row has no name.
@@ -39,6 +39,10 @@ addPost('bait',{text:'Comment “SLEEP” and I’ll DM you the playbook'});
 addPost('alarm',{text:'🚨 BREAKING: The kettle is on'});
 addPost('repost',{social:'Tom reposted',text:'Soup is wet salad'});
 addPost('ai',{ai:1,text:'She baked this'});
+// A Community Note, on the post itself and inside one it quotes.
+const note='<div><a href="/i/birdwatch/n/1">Readers added context</a><div>It was a cat.</div><a href="/i/birdwatch/n/1">Rate it</a></div>';
+addPost('noted',{id:'60',text:'Look at this dog',note});
+addPost('quotes-noted',{id:'61',text:'That is a cat',note:`<div data-slot="embedded-tweet-frame" role="link" data-href="/u/status/60"><article>Look at this dog${note}</article></div>`});
 addPost('muted',{text:'My hot take on crypto'});
 addPost('says-ai',{text:'Made with AI'});
 // Videos behave like X's player: play() muted when scrolled to, play() with sound on a click.

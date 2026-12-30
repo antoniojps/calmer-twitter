@@ -180,9 +180,9 @@ const shortBreather = () => {
   await shot(x, 'x-home');
 
   await check('Xhale hides ads, bait, muted words and clutter, keeps the rest', async () => {
-    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#alarm article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#promo', '#offer img', '#offer [role=heading]', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
+    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#alarm article', '#ai article', '#noted article', '#muted article', '#news', '#trends', '#upsell', '#promo', '#offer img', '#offer [role=heading]', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
       assert.equal(await visible(x, s), false, s);
-    for (const s of ['#normal article', '#says-premium article', '#repost article', '#says-ai article', '#says-ad article', '#nav a[href="/home"]', '#nav a[href="/me"]', 'form', '#normal .n', '#normal .v', '[data-pinned-timeline="for-you"]'])
+    for (const s of ['#normal article', '#says-premium article', '#repost article', '#says-ai article', '#says-ad article', '#quotes-noted > div > article', '#nav a[href="/home"]', '#nav a[href="/me"]', 'form', '#normal .n', '#normal .v', '[data-pinned-timeline="for-you"]'])
       assert.equal(await visible(x, s), true, s);
     // X's list ignores rows of height 0 and would leave a hole, so exactly 1px is what we want.
     for (const s of ['#ad-key', '#ad-label', '#ad-from', '#offer']) assert.equal((await x.locator(s).boundingBox()).height, 1, s);
@@ -200,6 +200,14 @@ const shortBreather = () => {
     assert.equal(await visible(x, '#bait article'), false);
     await set({ hide: { alarm: true } });
     assert.equal(await visible(x, '#alarm article'), false);
+  });
+
+  await check('posts with a Community Note have their own switch and line', async () => {
+    assert.match(await x.getAttribute('#noted [data-xhale-note]', 'data-xhale-note'), /Community Note/);
+    await set({ hide: { noted: false } });
+    assert.equal(await visible(x, '#noted article'), true);
+    await set({ hide: { noted: true } });
+    assert.equal(await visible(x, '#noted article'), false);
   });
 
   await check('a hidden post can be opened without leaving the page', async () => {
@@ -474,7 +482,7 @@ const shortBreather = () => {
     const local = (patch) => setup.evaluate((p) => chrome.storage.local.set(p), patch);
     const line = () => x.textContent('xhale-card .hidden');
     await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
-    await set({ look: 'ask', limit: 0, words: ['crypto'], schedule: { on: false }, hide: { ads: true, bait: true, alarm: true, ai: true, reposts: false } });
+    await set({ look: 'ask', limit: 0, words: ['crypto'], schedule: { on: false }, hide: { ads: true, bait: true, alarm: true, ai: true, noted: true, reposts: false } });
     await x.bringToFront();
     await x.goto('about:blank'); // so that nothing counts before this visit
     await local({ visit: { plan: 2, used: 117, seen: Date.now() } });
@@ -483,7 +491,7 @@ const shortBreather = () => {
     await x.click('#alarm [data-xhale-note]', { position: { x: 20, y: 18 } }); // opened after all, so it does not count
     await x.evaluate(() => document.getElementById('feed').append(document.getElementById('bait'))); // the same post again
     await x.waitForSelector('xhale-card .hidden');
-    assert.equal(await line(), 'Xhale hid 1 bait post, 1 AI post, 3 ads and 1 muted post.');
+    assert.equal(await line(), 'Xhale hid 1 bait post, 1 AI post, 1 noted post, 3 ads and 1 muted post.');
     await shot(x, 'x-up-hidden');
     assert.doesNotMatch(await setup.evaluate(async () => JSON.stringify(await chrome.storage.local.get())), /status|@user/, 'only numbers are saved');
 

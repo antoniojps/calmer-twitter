@@ -13,6 +13,7 @@ Xhale.GROUPS = [
       { id: 'bait', name: 'Engagement bait', note: 'Giveaways and “Comment GUIDE and I’ll DM you”.' },
       { id: 'alarm', name: 'Emotional bait', note: '“BREAKING:”, “JUST IN:”, “SITUATION DETECTED:”.' },
       { id: 'ai', name: 'AI-made posts', note: 'Only the ones X labels “Made with AI”.' },
+      { id: 'noted', name: 'Posts with a Community Note', note: 'Readers had to add context.' },
       { id: 'reposts', name: 'Reposts', note: 'In your home feed and lists.' },
       { id: 'forYou', name: 'The For you tab', note: 'Home opens on Following.' },
       { id: 'counts', name: 'Likes and repost counts', note: 'The buttons stay, the numbers go.' },
@@ -48,7 +49,7 @@ Xhale.GROUPS = [
 Xhale.ITEMS = Xhale.GROUPS.flatMap((g) => g.items);
 
 const JUNK = ['ads', 'grok', 'premium'];
-const CALM = [...JUNK, 'autoplay', 'bait', 'alarm', 'ai', 'news', 'trends', 'suggestions', 'footer', 'chatButton', 'navFollow', 'navCalls', 'navStudio', 'navArticles'];
+const CALM = [...JUNK, 'autoplay', 'bait', 'alarm', 'ai', 'noted', 'news', 'trends', 'suggestions', 'footer', 'chatButton', 'navFollow', 'navCalls', 'navStudio', 'navArticles'];
 const QUIET = [...CALM, 'reposts', 'forYou', 'counts', 'views', 'badges', 'navExplore'];
 const WRITER = [...QUIET, 'feed'];
 
@@ -81,8 +82,8 @@ const OLD_LOGOS = { sleepy: 'xhale', calm: 'xhale' }; // names our mark had befo
 Xhale.withDefaults = (stored = {}) => ({
   ...Xhale.DEFAULTS,
   ...stored,
-  // Settings from before emotional bait had a switch: it follows engagement bait, so a level stays the same level.
-  hide: { ...Xhale.DEFAULTS.hide, alarm: stored.hide?.bait ?? Xhale.DEFAULTS.hide.alarm, ...(stored.hide || {}) },
+  // Settings from before these two had a switch: they follow engagement bait, so a level stays the same level.
+  hide: { ...Xhale.DEFAULTS.hide, ...(stored.hide && { alarm: stored.hide.bait ?? true, noted: stored.hide.bait ?? true }), ...stored.hide },
   schedule: { ...Xhale.DEFAULTS.schedule, ...(stored.schedule || {}) },
   logo: OLD_LOGOS[stored.logo] ?? stored.logo ?? Xhale.DEFAULTS.logo,
 });

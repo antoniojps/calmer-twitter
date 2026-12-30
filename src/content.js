@@ -9,7 +9,7 @@
   const opened = new Set();
   const counted = new Set(); // hidden posts that are in the count, X puts the same one on the page many times
 
-  const NOTES = { bait: 'Hidden: looks like engagement bait', alarm: 'Hidden: looks like emotional bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
+  const NOTES = { bait: 'Hidden: looks like engagement bait', alarm: 'Hidden: looks like emotional bait', ai: 'Hidden: made with AI', noted: 'Hidden: has a Community Note', word: 'Hidden: has a word you muted' };
 
   /** autoplay.js and title.js run inside the page and cannot read settings, so they look for these. */
   const markPage = () => {
@@ -30,6 +30,8 @@
     Xhale.AD_FROM.some(([before, after]) => label.startsWith(before) && label.endsWith(after) && /\S\.\S/.test(label));
   const isRepost = (post) =>
     [...post.querySelectorAll('[data-icon="icon-repost-fill"]')].some((icon) => !icon.closest('button, [id$="-counts"]'));
+  /** Has a Community Note itself. One inside a post that is quoted does not count: quoting it is often how people correct it. */
+  const isNoted = (post) => [...post.querySelectorAll('a[href^="/i/birdwatch/n/"]')].some((link) => !link.closest('[data-slot="embedded-tweet-frame"]'));
   const author = (post) => post.querySelector('[id$="-author"] [dir="ltr"]')?.textContent.trim() ?? '';
 
   /** Why this post should go, or null to keep it. */
@@ -44,6 +46,7 @@
     if (kept.has(who.toLowerCase())) return null;
     if (words?.test(text(post))) return 'word';
     if (hide.ai && small.some((label) => Xhale.AI_LABELS.has(label))) return 'ai';
+    if (hide.noted && isNoted(post)) return 'noted';
     if (hide.bait && !page.profile && Xhale.isBait(text(post))) return 'bait';
     if (hide.alarm && !page.profile && Xhale.isAlarm(text(post))) return 'alarm';
     return null;

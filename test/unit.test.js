@@ -95,9 +95,17 @@ test('alarms: only a label with a colon, at the start', () => {
   ]) assert.equal(Xhale.isAlarm(text), false, text);
 });
 
-test('alarms: settings from before the switch follow bait', () => {
-  const old = (id) => { const { alarm, ...hide } = Xhale.hideMap(Xhale.PRESETS.find((p) => p.id === id).hide); return Xhale.withDefaults({ hide }); };
-  for (const id of ['junk', 'calm', 'quiet', 'writer']) assert.equal(Xhale.presetOf(old(id)), id);
+test('settings from before a switch keep their level: emotional bait and noted posts follow bait', () => {
+  const old = (id, ...missing) => {
+    const hide = Xhale.hideMap(Xhale.PRESETS.find((p) => p.id === id).hide);
+    for (const name of missing) delete hide[name];
+    return Xhale.withDefaults({ hide });
+  };
+  for (const id of ['junk', 'calm', 'quiet', 'writer']) {
+    assert.equal(Xhale.presetOf(old(id, 'alarm', 'noted')), id);
+    assert.equal(Xhale.presetOf(old(id, 'noted')), id);
+  }
+  assert.equal(Xhale.presetOf(Xhale.withDefaults()), 'calm');
   assert.equal(Xhale.withDefaults({ hide: { bait: true, alarm: false } }).hide.alarm, false);
 });
 
@@ -189,7 +197,7 @@ test('breather: about a minute, out for longer than in', () => {
 
 test('every option does something, and off means no css at all', () => {
   const none = Xhale.hideMap([]);
-  const byScript = ['autoplay', 'bait', 'alarm', 'ai', 'reposts', 'feed'];
+  const byScript = ['autoplay', 'bait', 'alarm', 'ai', 'noted', 'reposts', 'feed'];
   const base = Xhale.buildCss({ ...Xhale.DEFAULTS, hide: none });
   for (const i of Xhale.ITEMS) {
     if (byScript.includes(i.id)) continue;

@@ -38,11 +38,12 @@ globalThis.Xhale = globalThis.Xhale || {};
   .card svg { width: 76px; height: 78px; margin-bottom: 22px; }
   h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; margin: 0 0 8px; text-wrap: balance; }
   p { margin: 0 0 28px; color: #a3a9b5; }
-  .hidden { margin: 0 0 4px; color: #f4f6f9; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   button { font: 600 15px/1 system-ui, sans-serif; border: 0; border-radius: 99px; padding: 14px 20px; cursor: pointer; background: #ffffff1a; color: inherit; }
   button.main { background: #32beff; color: #0c0c10; }
   .foot { margin: 24px 0 0; font-size: 15px; }
+  .hidden { margin: 20px 0 0; font-size: 13px; color: #8d93a0; }
+  .foot + .hidden { margin-top: 10px; }
   button.link { padding: 4px 2px; border-radius: 4px; background: none; color: #f4f6f9; text-decoration: underline; text-underline-offset: 3px; }
   button:hover { filter: brightness(1.12); }
   button:focus-visible { outline: 3px solid #ff3385; outline-offset: 3px; }
@@ -109,11 +110,11 @@ globalThis.Xhale = globalThis.Xhale || {};
   const cardHtml = ({ title, hidden, text, buttons, foot, soft }) => `
 <div class="veil${soft ? ' late' : ''}" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
   <svg viewBox="2.6 2.3 18.8 19.4" aria-hidden="true">${Xhale.bigX()}</svg>
-  <h2 id="t">${title}</h2>${hidden ? `
-  <p class="hidden">${hidden}</p>` : ''}
+  <h2 id="t">${title}</h2>
   <p>${text}</p>
   <div class="row">${buttons.map(([id, name], i) => `<button data-do="${id}"${i ? '' : ' class="main"'}>${name}</button>`).join('')}</div>${foot ? `
-  <p class="foot">${foot[0]} <button class="link" data-do="${foot[1]}">${foot[2]}</button></p>` : ''}
+  <p class="foot">${foot[0]} <button class="link" data-do="${foot[1]}">${foot[2]}</button></p>` : ''}${hidden ? `
+  <p class="hidden">${hidden}</p>` : ''}
 </div></div>`;
 
   /** `title` is what it says before the first breath. */

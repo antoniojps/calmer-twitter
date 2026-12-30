@@ -9,7 +9,11 @@ globalThis.Xhale = globalThis.Xhale || {};
   // Whole rows of the feed. Not every version of X names its rows, content.js covers the rest.
   const ROWS = {
     ads: ['li[data-key*="promoted"]'],
-    premium: ['li[data-key^="messageprompt"]'],
+    premium: [
+      'li[data-key^="messageprompt"]',
+      // An offer between the posts, like "Try Grok Bot for $1": a row that is not a post and links to Premium.
+      'main li[data-index]:not(:has(article)):has(a[href^="/i/premium"], a[href^="/i/verified"], img[src*="/onboarding/subscriptions/"])',
+    ],
     suggestions: ['li[data-key^="who-to-"]', 'main li[data-index]:has([data-who-to-follow])'],
   };
 

@@ -27,7 +27,10 @@ li.innerHTML=`<div role="article" tabindex="0" data-href="/u/status/${id}"><arti
 <div dir="auto"><span id="r${id}-text"><span style="white-space:pre-wrap">${o.text}</span></span></div>${o.card?`<a href="#"><div>${o.card}</div></a>`:''}${o.ai?'<div><svg width="9" height="9"></svg><span>Made with AI</span></div>':''}
 <div role="group" id="r${id}-counts"><div data-engagement-action="like"><button><span class="x-engagement-pill"><svg width="9" height="9"></svg><span class="n">820</span></span></button></div><a class="v" href="/u/status/${id}/analytics">9K</a><button class="g"><svg data-icon="icon-logo-grok" width="9" height="9"></svg>g</button></div></article></div>`;
 document.getElementById('feed').append(li)};
+// An offer X puts between the posts. Its row has no name.
+document.getElementById('feed').insertAdjacentHTML('beforeend','<li id="offer" data-index="0"><div><div><div><img alt="" width="560" height="280" src="data:image/png;base64,x"></div><div><div aria-level="1" role="heading">Try a helper for $1</div><div>Offer ends soon.</div><div><a data-slot="xds-button" href="/i/premium_sign_up?paywall_threshold_tier=x">Try it</a></div></div></div></div></li>');
 addPost('normal',{text:'Finally fixed the squeaky door.'});
+addPost('says-premium',{id:'50',text:'Is <a href="/i/premium">Premium</a> worth it?'});
 addPost('ad-key',{promo:1,text:'Buy this'});
 addPost('ad-label',{label:'Anúncio',text:'Buy that'});
 addPost('ad-from',{card:'Ad from vault.com',text:'Buy it all'});

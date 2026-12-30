@@ -35,7 +35,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   Xhale.isBait = (text) =>
     Boolean(text) && (TRADES.some((sign) => sign.test(text)) || (PRIZES.some((sign) => sign.test(text)) && !NO_PRIZE.test(text)));
 
-  // News that opens with an alarm for a label: "BREAKING:", "🚨 JUST IN:", "SITUATION DETECTED:".
+  // Emotional bait: news that opens with an alarm for a label: "BREAKING:", "🚨 JUST IN:", "SITUATION DETECTED:".
   // The colon is what makes it a label, so "breaking changes" and "just in time" stay.
   // Shops write "Just in: a new book", so that one has to shout.
   const ALARMS = [

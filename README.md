@@ -15,7 +15,7 @@ X (Twitter) without the anxiety, made with ADHD brains in mind. An extension for
 - Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
 - Has a Writer level: home is just the box to post in, no feed, and a click makes it full screen
 - Keeps to your hours, 9 to 18 on weekdays unless you change it. Outside them X is back to normal, except that ads, Grok and Premium prompts can stay hidden at any hour. The popup turns it on or off for today.
-- Hides ads, Grok, Premium prompts, engagement bait, alarm posts ("BREAKING:"), posts labelled "Made with AI", reposts, the For you tab, like and view counts
+- Hides ads, Grok, Premium prompts, engagement bait, emotional bait ("BREAKING:"), posts labelled "Made with AI", reposts, the For you tab, like and view counts
 - Stops videos and GIFs from playing until you press play
 - Hides Today's News, trends, Who to follow, footer, floating chat, unread badges and menu items you don't use
 - Hides posts with words you choose
@@ -34,7 +34,7 @@ It asks for one permission, storage. Settings sync with your Chrome profile. Not
 | `src/content.js` | Hides posts that have to be read first, fixes tab, title and icon |
 | `src/title.js` | Runs inside the page and keeps the unread number out of the tab title |
 | `src/autoplay.js` | Runs inside the page and refuses `play()` calls that no click asked for |
-| `src/bait.js` | Guesses engagement bait and alarm posts (English only) and matches muted words |
+| `src/bait.js` | Guesses engagement and emotional bait (English only) and matches muted words |
 | `src/labels.js` | X's own words for "Ad" and "Made with AI" in all its languages |
 | `src/schedule.js` | Works out from the clock whether Xhale is on, and what stays hidden when it is not |
 | `src/visit.js` | The sums for one visit: how long you said, how much is gone |

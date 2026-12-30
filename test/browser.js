@@ -193,8 +193,8 @@ const shortBreather = () => {
     assert.match(await x.$eval('link[rel=icon]', (e) => decodeURIComponent(e.href)), /M23\.95/);
   });
 
-  await check('an alarm has its own switch and its own line', async () => {
-    assert.match(await x.getAttribute('#alarm [data-xhale-note]', 'data-xhale-note'), /sounds the alarm/);
+  await check('emotional bait has its own switch and its own line', async () => {
+    assert.match(await x.getAttribute('#alarm [data-xhale-note]', 'data-xhale-note'), /emotional bait/);
     await set({ hide: { alarm: false } });
     assert.equal(await visible(x, '#alarm article'), true);
     assert.equal(await visible(x, '#bait article'), false);

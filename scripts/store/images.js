@@ -3,7 +3,6 @@ const box = ([left, top, width, height]) => `left:${left}px;top:${top}px;${width
 const title = (text, at, size) => `<h1 style="${box(at)}font-size:${size}px">${text}</h1>`;
 const sub = (text, at) => `<p class="sub" style="${box(at)}">${text}</p>`;
 const tag = (text, at, look = '') => `<div class="tag ${look}" style="${box(at)}">${text}</div>`;
-const face = (at, quiet = true) => `<svg viewBox="0 0 24 24" style="${box(at)}overflow:visible">${Xhale.face(quiet)}</svg>`;
 const logo = (at) => `<svg viewBox="0 0 24 24" style="${box(at)}">${Xhale.LOGOS.xhale()}</svg>`
 const picture = (src, at) => `<div class="win" style="${box(at)}"><img src="${src}" style="width:100%"></div>`;
 /** A window with the fake X. `size` sets its text, `slim` makes the menu icons only, as X does in a small window, `hide` a preset, `card` what lies over it. */
@@ -35,7 +34,7 @@ const IMAGES = {
     logo([20, 10, 540, 540]) + win([620, 70, 900, 560], { size: 15.5, hide: 'quiet' }) +
     `<div class="over" inside data-card="pill" style="position:absolute;left:0;top:0;width:1350px;height:520px;--zoom:2.4;--up:14px"></div>`],
   // Shown when someone shares the link to the site.
-  og: [1200, 630, 'sky', () => face([40, 70, 480, 480]) + title('X without\nthe anxiety.', [560, 200], 112)],
+  og: [1200, 630, 'ink', () => logo([20, 55, 520, 520]) + title('X without\nthe anxiety.', [560, 200], 112)],
 };
 
 function draw(name, screens) {

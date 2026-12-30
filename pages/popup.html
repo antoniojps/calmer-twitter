@@ -8,7 +8,11 @@
   body { width: 320px; padding: 8px 20px 16px; }
   .top { justify-content: flex-start; gap: 12px; }
   .top b { flex: 1; font-size: 21px; font-weight: 750; letter-spacing: -.03em; }
-  .face { width: 44px; height: 44px; }
+  .logo, .logo svg { display: block; width: 44px; height: 44px; }
+  /* The small X opens and closes at the pace of the breather (Xhale.BREATH): 4 seconds in, 6 out. */
+  .logo path:last-of-type { transform-box: fill-box; transform-origin: center; }
+  .logo.on path:last-of-type { animation: breathe 10s infinite; }
+  @keyframes breathe { 0%, 100% { scale: .45; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 40% { scale: 1; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } }
   .top { border-bottom: 1px solid var(--line); }
   #today { cursor: default; padding: 14px 0 6px; color: var(--soft); }
   #left { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -23,7 +27,7 @@
 </style>
 </head>
 <body hidden>
-<label class="row top"><span class="face"></span><b>Xhale</b><input type="checkbox" class="switch" id="on" aria-label="Xhale is on"></label>
+<label class="row top"><span class="logo"></span><b>Xhale</b><input type="checkbox" class="switch" id="on" aria-label="Xhale is on"></label>
 <div class="row" id="today"><span id="time"></span><b id="left"></b></div>
 <div id="panel">
 <div class="row" id="plan"><small id="when"></small><button id="hand"></button></div>

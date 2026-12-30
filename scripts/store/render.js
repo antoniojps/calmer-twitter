@@ -21,6 +21,7 @@ async function realScreens() {
   const popup = await ctx.newPage();
   await popup.clock.setFixedTime(new Date('2026-01-14T10:20:00'));
   await popup.setViewportSize({ width: 320, height: 520 });
+  await popup.emulateMedia({ reducedMotion: 'reduce' }); // the logo holds still for its picture
   await popup.goto(setup.url().replace('setup.html', 'popup.html'));
   await popup.waitForSelector('#quick .row');
   await popup.waitForTimeout(300);

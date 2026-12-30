@@ -67,6 +67,40 @@ test('words: whole words, any language, symbols and handles', () => {
   assert.equal(Xhale.wordMatcher([]), null);
 });
 
+test('alarms: only a label with a colon, at the start', () => {
+  for (const text of [
+    'BREAKING: The kettle is on',
+    '🚨 BREAKING: 🇵🇹 The kettle is on',
+    'BREAKING 🚨: The kettle is on',
+    'Breaking News: The kettle is on',
+    'JUST IN: The kettle is on',
+    'SITUATION DETECTED: The kettle is on',
+    '⚠️ ALERT: The kettle is on',
+    '🚨 HUGE: The kettle is on',
+  ]) assert.equal(Xhale.isAlarm(text), true, text);
+  for (const text of [
+    'Breaking changes: the kettle API now needs a key',
+    'BREAKING CHANGE: the kettle API now needs a key',
+    'Breaking the kettle was not my plan',
+    'Just in time for tea: a new kettle',
+    'JUST IN time for tea',
+    'Just in: a lovely old book about kettles',
+    'URGENT! Tea',
+    'HUGE: a kettle for ten people',
+    'Alert: the kettle is on',
+    '🚨 The kettle is back in stock',
+    'NEW EPISODE ALERT: kettles',
+    'They wrote “BREAKING: the kettle is on” again',
+    '',
+  ]) assert.equal(Xhale.isAlarm(text), false, text);
+});
+
+test('alarms: settings from before the switch follow bait', () => {
+  const old = (id) => { const { alarm, ...hide } = Xhale.hideMap(Xhale.PRESETS.find((p) => p.id === id).hide); return Xhale.withDefaults({ hide }); };
+  for (const id of ['junk', 'calm', 'quiet', 'writer']) assert.equal(Xhale.presetOf(old(id)), id);
+  assert.equal(Xhale.withDefaults({ hide: { bait: true, alarm: false } }).hide.alarm, false);
+});
+
 test('accounts to always show: names, links, no doubles', () => {
   assert.deepEqual(Xhale.parseHandles('@Ana, tom\nhttps://x.com/ana_b  @ana, not-a-name, @waytoolongforahandle'), ['@ana', '@tom', '@ana_b']);
   assert.deepEqual(Xhale.parseHandles(''), []);
@@ -145,7 +179,7 @@ test('breather: about a minute, out for longer than in', () => {
 
 test('every option does something, and off means no css at all', () => {
   const none = Xhale.hideMap([]);
-  const byScript = ['autoplay', 'bait', 'ai', 'reposts', 'feed'];
+  const byScript = ['autoplay', 'bait', 'alarm', 'ai', 'reposts', 'feed'];
   const base = Xhale.buildCss({ ...Xhale.DEFAULTS, hide: none });
   for (const i of Xhale.ITEMS) {
     if (byScript.includes(i.id)) continue;

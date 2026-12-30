@@ -11,6 +11,7 @@ Xhale.GROUPS = [
       { id: 'premium', name: 'Premium prompts', note: 'Get verified, upgrade, subscribe.' },
       { id: 'autoplay', name: 'Autoplay', note: 'Videos and GIFs wait until you press play.' },
       { id: 'bait', name: 'Engagement bait', note: 'Giveaways and “Comment GUIDE and I’ll DM you”.' },
+      { id: 'alarm', name: 'Alarm posts', note: '“BREAKING:”, “JUST IN:”, “SITUATION DETECTED:”.' },
       { id: 'ai', name: 'AI-made posts', note: 'Only the ones X labels “Made with AI”.' },
       { id: 'reposts', name: 'Reposts', note: 'In your home feed and lists.' },
       { id: 'forYou', name: 'The For you tab', note: 'Home opens on Following.' },
@@ -47,13 +48,13 @@ Xhale.GROUPS = [
 Xhale.ITEMS = Xhale.GROUPS.flatMap((g) => g.items);
 
 const JUNK = ['ads', 'grok', 'premium'];
-const CALM = [...JUNK, 'autoplay', 'bait', 'ai', 'news', 'trends', 'suggestions', 'footer', 'chatButton', 'navFollow', 'navCalls', 'navStudio', 'navArticles'];
+const CALM = [...JUNK, 'autoplay', 'bait', 'alarm', 'ai', 'news', 'trends', 'suggestions', 'footer', 'chatButton', 'navFollow', 'navCalls', 'navStudio', 'navArticles'];
 const QUIET = [...CALM, 'reposts', 'forYou', 'counts', 'views', 'badges', 'navExplore'];
 const WRITER = [...QUIET, 'feed'];
 
 Xhale.PRESETS = [
   { id: 'junk', name: 'Without the junk', note: 'Ads, Grok and Premium prompts go. The rest is X as you know it.', hide: JUNK },
-  { id: 'calm', name: 'Calm', note: 'Also stops autoplay and clears bait, AI-made posts, trends, suggestions and the menu items few people use.', hide: CALM },
+  { id: 'calm', name: 'Calm', note: 'Also stops autoplay and clears bait, alarm posts, AI-made posts, trends, suggestions and the menu items few people use.', hide: CALM },
   { id: 'quiet', name: 'Very quiet', note: 'Only people you follow. No numbers, no reposts, no badges.', hide: QUIET },
   { id: 'writer', name: 'Writer', note: 'No feed. X opens on just the box to post in, and a click makes it full screen.', hide: WRITER },
 ];
@@ -67,7 +68,7 @@ Xhale.DEFAULTS = {
   tabIcon: true,
   hide: Xhale.hideMap(CALM),
   words: [],
-  keep: [], // accounts whose posts are never hidden as bait, AI-made or for a word, like '@name'
+  keep: [], // accounts whose posts are never hidden as bait, an alarm, AI-made or for a word, like '@name'
   notes: true, // leave a one-line note where a post was hidden by a guess
   look: 'ask', // how long a visit may take: ask each time, minutes, or 0 for no timer
   limit: 0, // minutes a day, 0 = off
@@ -80,7 +81,8 @@ const OLD_LOGOS = { sleepy: 'xhale', calm: 'xhale' }; // names our mark had befo
 Xhale.withDefaults = (stored = {}) => ({
   ...Xhale.DEFAULTS,
   ...stored,
-  hide: { ...Xhale.DEFAULTS.hide, ...(stored.hide || {}) },
+  // Settings from before alarm posts had a switch: they follow bait, so a level stays the same level.
+  hide: { ...Xhale.DEFAULTS.hide, alarm: stored.hide?.bait ?? Xhale.DEFAULTS.hide.alarm, ...(stored.hide || {}) },
   schedule: { ...Xhale.DEFAULTS.schedule, ...(stored.schedule || {}) },
   logo: OLD_LOGOS[stored.logo] ?? stored.logo ?? Xhale.DEFAULTS.logo,
 });

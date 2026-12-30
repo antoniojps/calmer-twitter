@@ -180,7 +180,7 @@ const shortBreather = () => {
   await shot(x, 'x-home');
 
   await check('Xhale hides ads, bait, muted words and clutter, keeps the rest', async () => {
-    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#promo', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
+    for (const s of ['#ad-key article', '#ad-label article', '#ad-from article', '#bait article', '#alarm article', '#ai article', '#muted article', '#news', '#trends', '#upsell', '#promo', '#wtf', '#footer', '#dock-grok', '#dock-chat', '#normal .g', '#nav a[href="/i/grok"]', '#nav a[href="/i/premium"]', '#nav a[href="/i/calls"]', '#nav a[href="/i/chat"]'])
       assert.equal(await visible(x, s), false, s);
     for (const s of ['#normal article', '#repost article', '#says-ai article', '#says-ad article', '#nav a[href="/home"]', '#nav a[href="/me"]', 'form', '#normal .n', '#normal .v', '[data-pinned-timeline="for-you"]'])
       assert.equal(await visible(x, s), true, s);
@@ -191,6 +191,15 @@ const shortBreather = () => {
   await check('the bird is in the header and the tab', async () => {
     assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/);
     assert.match(await x.$eval('link[rel=icon]', (e) => decodeURIComponent(e.href)), /M23\.95/);
+  });
+
+  await check('an alarm has its own switch and its own line', async () => {
+    assert.match(await x.getAttribute('#alarm [data-xhale-note]', 'data-xhale-note'), /sounds the alarm/);
+    await set({ hide: { alarm: false } });
+    assert.equal(await visible(x, '#alarm article'), true);
+    assert.equal(await visible(x, '#bait article'), false);
+    await set({ hide: { alarm: true } });
+    assert.equal(await visible(x, '#alarm article'), false);
   });
 
   await check('a hidden post can be opened without leaving the page', async () => {
@@ -631,7 +640,7 @@ const shortBreather = () => {
   await check('outside the hours X is back, without the junk', async () => {
     await set({ hide: await setup.evaluate(() => Xhale.hideMap(Xhale.PRESETS[1].hide)), words: ['crypto'], schedule: elsewhen() });
     await shot(x, 'x-after-hours');
-    for (const s of ['#news', '#trends', '#bait article', '#ai article', '#muted article', '#nav a[href="/i/calls"]']) assert.equal(await visible(x, s), true, s);
+    for (const s of ['#news', '#trends', '#bait article', '#alarm article', '#ai article', '#muted article', '#nav a[href="/i/calls"]']) assert.equal(await visible(x, s), true, s);
     for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#promo', '#nav a[href="/i/grok"]']) assert.equal(await visible(x, s), false, s);
     assert.match(await x.$eval('#logo', (e) => getComputedStyle(e).backgroundImage), /svg/, 'the logo is a look, it stays');
 
@@ -653,7 +662,11 @@ const shortBreather = () => {
     await p.goto(`chrome-extension://${id}/pages/popup.html`);
     await p.waitForSelector('#quick label');
     await shot(p, 'popup');
-    assert.equal(await faceInTile(p, '.face'), true);
+    assert.equal(await p.locator('.logo svg').isVisible(), true);
+    const smallX = () => p.$eval('.logo path:last-of-type', (el) => el.getBoundingClientRect().width);
+    const before = await smallX();
+    await p.waitForTimeout(1500);
+    assert.ok(Math.abs((await smallX()) - before) > 1, 'the logo breathes');
     assert.match(await p.textContent('#time'), /30 min/);
     const rows = () => p.locator('#quick label:visible').count();
     assert.equal(await rows(), 6);

@@ -25,14 +25,13 @@ const planText = ({ on, until }) => {
     return `<label class="row"><span>Hide ${item.name[0].toLowerCase()}${item.name.slice(1)}</span><input type="checkbox" class="switch" value="${id}"${settings.hide[id] ? ' checked' : ''}></label>`;
   }).join('').replace('Hide grok', 'Hide Grok');
 
-  const face = document.querySelector('.face');
-  face.innerHTML = `<svg viewBox="0 0 24 24">${Xhale.face(null)}</svg>`;
+  document.querySelector('.logo').innerHTML = Xhale.logoSvg('xhale');
 
   let state;
   const draw = async () => {
     state = Xhale.scheduleState(settings, await Xhale.loadHand());
     $('on').checked = settings.on;
-    face.classList.toggle('quiet', settings.on && state.on);
+    document.querySelector('.logo').classList.toggle('on', settings.on && state.on); // it breathes while Xhale works
     $('panel').inert = !settings.on;
     $('plan').hidden = !settings.schedule.on;
     $('when').textContent = planText(state);

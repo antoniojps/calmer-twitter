@@ -34,7 +34,7 @@ const drop = (n) => END - (13.5 - n / 2) * SLOW; // one goes every half beat
 const STEPS = [
   [drop(0), 'Ads', ['ads', 'premium']],
   [drop(1), 'Grok', ['grok']],
-  [drop(2), 'Bait and AI posts', ['bait', 'ai']],
+  [drop(2), 'Bait and AI posts', ['bait', 'alarm', 'ai']],
   [drop(3), 'News and trends', ['news', 'trends', 'suggestions', 'footer', 'chatButton']],
   [drop(4), 'Menu clutter', ['navFollow', 'navCalls', 'navStudio', 'navArticles']],
   [drop(5), 'Numbers', ['counts', 'views', 'badges']],

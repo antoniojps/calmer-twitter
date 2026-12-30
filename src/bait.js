@@ -35,6 +35,16 @@ globalThis.Xhale = globalThis.Xhale || {};
   Xhale.isBait = (text) =>
     Boolean(text) && (TRADES.some((sign) => sign.test(text)) || (PRIZES.some((sign) => sign.test(text)) && !NO_PRIZE.test(text)));
 
+  // News that opens with an alarm for a label: "BREAKING:", "🚨 JUST IN:", "SITUATION DETECTED:".
+  // The colon is what makes it a label, so "breaking changes" and "just in time" stay.
+  // Shops write "Just in: a new book", so that one has to shout.
+  const ALARMS = [
+    /^[^\p{L}\p{N}@#$]*(breaking( news)?|situation (detected|developing|updated?|alert)|urgent)[\s\p{Extended_Pictographic}\p{RI}\uFE0F]*:/iu,
+    /^[^\p{L}\p{N}@#$]*(JUST IN|ALERT|DEVELOPING|SITUATION)[\s\p{Extended_Pictographic}\p{RI}\uFE0F]*:/u,
+    /^[^\p{L}\p{N}]*🚨[^\p{L}\p{N}@#$]*(HUGE|BIG|MASSIVE|IMPORTANT|WARNING|INSANE|SHOCKING|HAPPENING NOW)\s*:/u, // only after a siren
+  ];
+  Xhale.isAlarm = (text) => Boolean(text) && ALARMS.some((sign) => sign.test(text));
+
   /** Builds a matcher for whole words and phrases, or null when there are none. */
   Xhale.wordMatcher = (words) => {
     if (!words.length) return null;

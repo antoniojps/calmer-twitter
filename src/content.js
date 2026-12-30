@@ -8,7 +8,7 @@
   const sheet = Xhale.sheet();
   const opened = new Set();
 
-  const NOTES = { bait: 'Hidden: looks like engagement bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
+  const NOTES = { bait: 'Hidden: looks like engagement bait', alarm: 'Hidden: sounds the alarm', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
 
   /** autoplay.js and title.js run inside the page and cannot read settings, so they look for these. */
   const markPage = () => {
@@ -44,6 +44,7 @@
     if (words?.test(text(post))) return 'word';
     if (hide.ai && small.some((label) => Xhale.AI_LABELS.has(label))) return 'ai';
     if (hide.bait && !page.profile && Xhale.isBait(text(post))) return 'bait';
+    if (hide.alarm && !page.profile && Xhale.isAlarm(text(post))) return 'alarm';
     return null;
   };
 

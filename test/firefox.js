@@ -86,7 +86,7 @@ const connect = () => new Promise((resolve, reject) => {
   await x.bringToFront();
   await x.goto('https://x.com/home');
   await settle();
-  for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#promo', '#nav a[href="/i/grok"]', '#news', '#bait article', '#ai article']) assert.equal(await visible(s), false, s);
+  for (const s of ['#ad-key article', '#ad-label article', '#upsell', '#promo', '#nav a[href="/i/grok"]', '#news', '#bait article', '#alarm article', '#ai article']) assert.equal(await visible(s), false, s);
   assert.equal(await visible('#normal article'), true);
   assert.equal(await x.evaluate(() => scrolledTo('clip')), 'NotAllowedError');
   console.log('ok   hides ads, Grok, bait and news, and holds videos');

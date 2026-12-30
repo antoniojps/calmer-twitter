@@ -11,7 +11,7 @@ Xhale.GROUPS = [
       { id: 'premium', name: 'Premium prompts', note: 'Get verified, upgrade, subscribe.' },
       { id: 'autoplay', name: 'Autoplay', note: 'Videos and GIFs wait until you press play.' },
       { id: 'bait', name: 'Engagement bait', note: 'Giveaways and “Comment GUIDE and I’ll DM you”.' },
-      { id: 'alarm', name: 'Emotional bait', note: '“BREAKING:”, “JUST IN:”, “SITUATION DETECTED:”.' },
+      { id: 'alarm', name: 'Emotional bait', note: '“BREAKING:”, “JUST IN:” and posts that start with 🚨.' },
       { id: 'ai', name: 'AI-made posts', note: 'Only the ones X labels “Made with AI”.' },
       { id: 'noted', name: 'Posts with a Community Note', note: 'Readers had to add context.' },
       { id: 'reposts', name: 'Reposts', note: 'In your home feed and lists.' },

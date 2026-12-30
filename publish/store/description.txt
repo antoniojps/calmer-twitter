@@ -22,7 +22,7 @@ JUST WRITE
 A CLEAN FEED
 • Hide ads, Grok and Premium prompts
 • Hide engagement bait and posts labelled "Made with AI"
-• Hide emotional bait: "BREAKING:", "JUST IN:", "SITUATION DETECTED:"
+• Hide emotional bait: "BREAKING:", "JUST IN:", "SITUATION DETECTED:" and posts that start with 🚨
 • Hide posts that got a Community Note
 • Hide reposts, the For you tab, and like and view counts
 • Hide trends, Today's News and Who to follow

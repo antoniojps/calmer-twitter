@@ -35,13 +35,13 @@ globalThis.Xhale = globalThis.Xhale || {};
   Xhale.isBait = (text) =>
     Boolean(text) && (TRADES.some((sign) => sign.test(text)) || (PRIZES.some((sign) => sign.test(text)) && !NO_PRIZE.test(text)));
 
-  // Emotional bait: news that opens with an alarm for a label: "BREAKING:", "🚨 JUST IN:", "SITUATION DETECTED:".
+  // Emotional bait: news that opens with a siren, or with an alarm for a label: "BREAKING:", "SITUATION DETECTED:".
   // The colon is what makes it a label, so "breaking changes" and "just in time" stay.
   // Shops write "Just in: a new book", so that one has to shout.
   const ALARMS = [
     /^[^\p{L}\p{N}@#$]*(breaking( news)?|situation (detected|developing|updated?|alert)|urgent)[\s\p{Extended_Pictographic}\p{RI}\uFE0F]*:/iu,
     /^[^\p{L}\p{N}@#$]*(JUST IN|ALERT|DEVELOPING|SITUATION)[\s\p{Extended_Pictographic}\p{RI}\uFE0F]*:/u,
-    /^[^\p{L}\p{N}]*🚨[^\p{L}\p{N}@#$]*(HUGE|BIG|MASSIVE|IMPORTANT|WARNING|INSANE|SHOCKING|HAPPENING NOW)\s*:/u, // only after a siren
+    /^[^\p{L}\p{N}@#$]*🚨/u, // a siren before the first word is an alarm by itself, in any language
   ];
   Xhale.isAlarm = (text) => Boolean(text) && ALARMS.some((sign) => sign.test(text));
 

@@ -67,7 +67,7 @@ test('words: whole words, any language, symbols and handles', () => {
   assert.equal(Xhale.wordMatcher([]), null);
 });
 
-test('alarms: only a label with a colon, at the start', () => {
+test('alarms: a siren, or a label with a colon, at the start', () => {
   for (const text of [
     'BREAKING: The kettle is on',
     '🚨 BREAKING: 🇵🇹 The kettle is on',
@@ -76,7 +76,10 @@ test('alarms: only a label with a colon, at the start', () => {
     'JUST IN: The kettle is on',
     'SITUATION DETECTED: The kettle is on',
     '⚠️ ALERT: The kettle is on',
-    '🚨 HUGE: The kettle is on',
+    '🚨 The kettle is on',
+    '🚨🚨🚨 the kettle is on',
+    '☕️ 🚨 A chaleira está ligada',
+    '\n🚨The kettle is on',
   ]) assert.equal(Xhale.isAlarm(text), true, text);
   for (const text of [
     'Breaking changes: the kettle API now needs a key',
@@ -88,7 +91,9 @@ test('alarms: only a label with a colon, at the start', () => {
     'URGENT! Tea',
     'HUGE: a kettle for ten people',
     'Alert: the kettle is on',
-    '🚨 The kettle is back in stock',
+    'The kettle is on 🚨',
+    'The kettle is on\n\n🚨 Mind the steam',
+    '@maya 🚨 the kettle is on',
     'NEW EPISODE ALERT: kettles',
     'They wrote “BREAKING: the kettle is on” again',
     '',

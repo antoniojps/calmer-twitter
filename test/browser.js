@@ -470,6 +470,34 @@ const shortBreather = () => {
     await x.bringToFront();
   });
 
+  await check('says what it hid when time is up', async () => {
+    const local = (patch) => setup.evaluate((p) => chrome.storage.local.set(p), patch);
+    const line = () => x.textContent('xhale-card .hidden');
+    await setup.evaluate(() => chrome.storage.local.remove(['visit', 'usage']));
+    await set({ look: 'ask', limit: 0, words: ['crypto'], schedule: { on: false }, hide: { ads: true, bait: true, alarm: true, ai: true, reposts: false } });
+    await x.bringToFront();
+    await x.goto('about:blank'); // so that nothing counts before this visit
+    await local({ visit: { plan: 2, used: 117, seen: Date.now() } });
+    await x.goto('https://x.com/home');
+    await settle(x);
+    await x.click('#alarm [data-xhale-note]', { position: { x: 20, y: 18 } }); // opened after all, so it does not count
+    await x.evaluate(() => document.getElementById('feed').append(document.getElementById('bait'))); // the same post again
+    await x.waitForSelector('xhale-card .hidden');
+    assert.equal(await line(), 'Xhale hid 1 bait post, 1 AI post, 3 ads and 1 muted post.');
+    await shot(x, 'x-up-hidden');
+    assert.doesNotMatch(await setup.evaluate(async () => JSON.stringify(await chrome.storage.local.get())), /status|@user/, 'only numbers are saved');
+
+    // The daily limit speaks for the whole day.
+    const day = await setup.evaluate(() => Xhale.today());
+    await set({ look: 0, limit: 30 });
+    await local({ usage: { day, seconds: 1800, extra: 0, dismissed: false, hidden: { bait: 12, ad: 40 } } });
+    await settle(x);
+    assert.equal(await line(), 'Xhale hid 12 bait posts and 40 ads.');
+    await local({ usage: { day, seconds: 1801, extra: 0, dismissed: false } });
+    await settle(x);
+    assert.equal(await x.locator('xhale-card .hidden').count(), 0, 'nothing hidden, nothing said');
+  });
+
   group = 'breathe';
   await check('a breather when time is up: offered, by itself, or not at all', async () => {
     const local = (patch) => setup.evaluate((p) => chrome.storage.local.set(p), patch);

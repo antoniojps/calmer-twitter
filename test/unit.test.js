@@ -171,6 +171,16 @@ test('visit: asks, runs, ends, and starts over after a break', () => {
   assert.equal(Xhale.visitStage(Xhale.visitNow(done, now + Xhale.AWAY), 'ask'), 'ask');
 });
 
+test('what was hidden: adds up, and says it in one line', () => {
+  let counts = Xhale.addHidden(undefined, { bait: 2, alarm: 1, ai: 1, other: 4 });
+  assert.deepEqual(counts, { bait: 3, ai: 1 });
+  assert.equal(Xhale.hiddenLine(counts), 'Xhale hid 3 bait posts and 1 AI post.');
+  counts = Xhale.addHidden(counts, { alarm: -1, ai: -1, ad: 1, repost: 2, word: 1 });
+  assert.equal(Xhale.hiddenLine(counts), 'Xhale hid 2 bait posts, 1 ad, 2 reposts and 1 muted post.');
+  assert.deepEqual(Xhale.addHidden({}, { bait: -1 }), { bait: 0 }, 'never below nothing');
+  for (const none of [undefined, {}, { bait: 0 }]) assert.equal(Xhale.hiddenLine(none), '');
+});
+
 test('breather: about a minute, out for longer than in', () => {
   const { inn, out, total } = Xhale.BREATH;
   assert.ok(out > inn);

@@ -7,6 +7,7 @@
   let kept = new Set(); // accounts to always show
   const sheet = Xhale.sheet();
   const opened = new Set();
+  const counted = new Set(); // hidden posts that are in the count, X puts the same one on the page many times
 
   const NOTES = { bait: 'Hidden: looks like engagement bait', alarm: 'Hidden: looks like emotional bait', ai: 'Hidden: made with AI', word: 'Hidden: has a word you muted' };
 
@@ -35,7 +36,7 @@
   const reasonFor = (post, page) => {
     const { hide } = settings;
     const small = hide.ads || hide.ai ? labels(post) : [];
-    if (hide.ads && small.some(isAdLabel)) return 'ad';
+    if (hide.ads && (post.closest('li[data-key*="promoted"]') || small.some(isAdLabel))) return 'ad';
     if (page.focus && post.dataset.href?.endsWith(`/status/${page.focus}`)) return null; // the post you opened
     if (hide.reposts && page.feed && isRepost(post)) return 'repost';
     const who = author(post);
@@ -80,6 +81,10 @@
     for (const post of document.querySelectorAll('[role="article"][data-href]')) {
       const reason = settings.on && !opened.has(post.dataset.href) ? reasonFor(post, page) : null;
       setAttr(post, 'data-xhale-post', reason);
+      if (reason && !counted.has(post.dataset.href)) {
+        counted.add(post.dataset.href);
+        Xhale.countHidden(reason);
+      }
       const note = reason && settings.notes && NOTES[reason];
       setAttr(post, 'data-xhale-note', note ? `${NOTES[reason]}. Show it` : null);
       const who = note && author(post);
@@ -93,6 +98,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     opened.add(post.dataset.href);
+    Xhale.countHidden(post.dataset.xhalePost, -1);
     const who = event.target.closest('[data-xhale-keep]')?.dataset.xhaleKeep;
     if (who) keep(who);
     scanPosts();

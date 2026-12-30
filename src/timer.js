@@ -9,6 +9,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   let visit = null;
   let written = '';
   let front = false;
+  let hidden = {}; // posts hidden since the last count, by reason
   let ticks = 0;
 
   // ---- What is remembered. Shared by all X tabs, the one in front does the counting. ----
@@ -72,7 +73,7 @@ globalThis.Xhale = globalThis.Xhale || {};
       return ['breathe', Xhale.CARDS[kind](value).title];
     }
     if (breather === 'on') return shown.startsWith('breathe') ? shown.split('|') : ['breathe'];
-    return [kind, value, breather ?? (s.breathe === 'off' ? null : 'offer')];
+    return [kind, value, breather ?? (s.breathe === 'off' ? null : 'offer'), Xhale.hiddenLine(once.hidden)];
   };
 
   const draw = () => {
@@ -155,12 +156,17 @@ globalThis.Xhale = globalThis.Xhale || {};
       if (!cardNow(s)[0]) {
         usage.seconds += seconds;
         visit.used += seconds;
+        for (const count of [usage, visit]) count.hidden = Xhale.addHidden(count.hidden, hidden);
+        hidden = {};
       }
       visit.seen = Date.now();
       if (seconds && ++ticks % SAVE_EVERY === 0) save();
     }
     draw();
   };
+
+  /** Says that a post was hidden, or with -1 that it was opened after all. */
+  Xhale.countHidden = (reason, n = 1) => (hidden[reason] = (hidden[reason] ?? 0) + n);
 
   /** `read` returns the settings that count now. */
   Xhale.startTimer = async (read) => {

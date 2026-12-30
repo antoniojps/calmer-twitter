@@ -11,6 +11,7 @@ X (Twitter) without the anxiety, made with ADHD brains in mind. An extension for
 ## What it does
 
 - Asks "Just scrolling?" when you open X: 2, 5 or 10 minutes, or no timer. A small countdown runs in the corner, and when it ends a card offers to close the tab. Time only counts while X is in front, all X tabs share it, and after 5 minutes away the next visit is a new one.
+- Says what it hid when time is up: how many bait posts, AI posts and ads. Only the numbers are kept, never which posts
 - Offers a breather when time is up: a minute of slow breathing along with an X that opens and closes. It can also start by itself, or stay away
 - Lets you just write: X's composer on an empty page, from the question or the popup. No feed behind it, none when it closes, and no clock
 - Has a Writer level: home is just the box to post in, no feed, and a click makes it full screen

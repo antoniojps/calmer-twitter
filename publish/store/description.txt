@@ -6,6 +6,7 @@ SAY HOW LONG
 • Open X and pick 2, 5 or 10 minutes, or no timer
 • A small countdown sits in the corner
 • When it's up, one click closes the tab
+• See what you were spared: how many bait posts, AI posts and ads
 • Want a cap for the whole day? You can set that too
 
 BREATHE

@@ -38,6 +38,7 @@ globalThis.Xhale = globalThis.Xhale || {};
   .card svg { width: 76px; height: 78px; margin-bottom: 22px; }
   h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; margin: 0 0 8px; text-wrap: balance; }
   p { margin: 0 0 28px; color: #a3a9b5; }
+  .hidden { margin: 0 0 4px; color: #f4f6f9; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   button { font: 600 15px/1 system-ui, sans-serif; border: 0; border-radius: 99px; padding: 14px 20px; cursor: pointer; background: #ffffff1a; color: inherit; }
   button.main { background: #32beff; color: #0c0c10; }
@@ -80,9 +81,10 @@ globalThis.Xhale = globalThis.Xhale || {};
       buttons: [...Xhale.LOOKS.map((m) => [`look-${m}`, `${m} min`]), ['stay', 'No timer']],
       foot: ['Only here to post?', 'write', 'Just write'],
     }),
-    up: (spent, breather) => ({
+    up: (spent, breather, hidden) => ({
       soft: breather !== 'done', // it comes over the page slowly
       title: breather === 'done' ? CALMER : `That was ${minutes(spent)}`,
+      hidden,
       text: 'Back to what you were doing.',
       buttons: [['leave', 'Leave X'], ['more', `${minutes(Xhale.MORE)} more`], ['stay', 'I’m staying']],
       foot: breatherLink(breather),
@@ -92,9 +94,10 @@ globalThis.Xhale = globalThis.Xhale || {};
       text: 'The feed can wait.',
       buttons: [['leave', 'Leave X'], ['write', 'Write another'], ['read', 'Show the feed']],
     }),
-    limit: (limit, breather) => ({
+    limit: (limit, breather, hidden) => ({
       soft: breather !== 'done',
       title: breather === 'done' ? CALMER : `That’s your ${minutes(limit)}`,
+      hidden,
       text: 'X will still be here tomorrow.',
       buttons: [['leave', 'Leave X'], ['extra', '5 more minutes'], ['off', 'Don’t remind me today']],
       foot: breatherLink(breather),
@@ -103,10 +106,11 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   Xhale.countdown = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-  const cardHtml = ({ title, text, buttons, foot, soft }) => `
+  const cardHtml = ({ title, hidden, text, buttons, foot, soft }) => `
 <div class="veil${soft ? ' late' : ''}" role="dialog" aria-modal="true" aria-labelledby="t"><div class="card">
   <svg viewBox="2.6 2.3 18.8 19.4" aria-hidden="true">${Xhale.bigX()}</svg>
-  <h2 id="t">${title}</h2>
+  <h2 id="t">${title}</h2>${hidden ? `
+  <p class="hidden">${hidden}</p>` : ''}
   <p>${text}</p>
   <div class="row">${buttons.map(([id, name], i) => `<button data-do="${id}"${i ? '' : ' class="main"'}>${name}</button>`).join('')}</div>${foot ? `
   <p class="foot">${foot[0]} <button class="link" data-do="${foot[1]}">${foot[2]}</button></p>` : ''}

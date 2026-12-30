@@ -24,3 +24,26 @@ Xhale.visitStage = (visit, look) => {
 };
 
 Xhale.visitLeft = (visit, look) => Math.max(0, Xhale.visitPlan(visit, look) * 60 - visit.used);
+
+// ---- What was hidden: only how many, never which posts ----
+
+/** What a hidden post counts as. Both kinds of bait are bait. */
+Xhale.COUNTS_AS = { bait: 'bait', alarm: 'bait', ai: 'ai', ad: 'ad', repost: 'repost', word: 'word' };
+Xhale.HIDDEN_NAMES = [['bait', 'bait post'], ['ai', 'AI post'], ['ad', 'ad'], ['repost', 'repost'], ['word', 'muted post']];
+
+/** Adds what was hidden since to the counts so far. Both look like { bait: 3, ad: 1 }. */
+Xhale.addHidden = (before, more) => {
+  const sum = { ...before };
+  for (const [reason, n] of Object.entries(more)) {
+    const id = Xhale.COUNTS_AS[reason];
+    if (id) sum[id] = Math.max(0, (sum[id] ?? 0) + n);
+  }
+  return sum;
+};
+
+/** "Xhale hid 3 bait posts and 1 ad.", or nothing when nothing was. */
+Xhale.hiddenLine = (counts) => {
+  const list = Xhale.HIDDEN_NAMES.filter(([id]) => counts?.[id] > 0).map(([id, name]) => `${counts[id]} ${name}${counts[id] === 1 ? '' : 's'}`);
+  const last = list.pop();
+  return last ? `Xhale hid ${list.length ? `${list.join(', ')} and ` : ''}${last}.` : '';
+};

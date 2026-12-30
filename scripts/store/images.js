@@ -15,11 +15,11 @@ const composer = (at) => `<div class="win" style="${box(at)}"><div class="write"
 // name: [width, height, background, what is on it]. The store shows screenshots at half this size, so text stays big and short.
 const IMAGES = {
   'screenshot-1-clean-feed': [1280, 800, 'sky', () =>
-    title('X, minus the noise.', [64, 58], 112) +
+    title('X, without doomscrolling.', [64, 61], 107.5) +
     tag('Before', [64, 212], '') + tag('With Xhale', [664, 212], 'dark') +
     win([64, 276, 552, 620], { size: 15, slim: true }) + win([664, 276, 552, 620], { size: 15, hide: 'quiet', slim: true })],
   'screenshot-2-time-limit': [1280, 800, 'pink', () =>
-    title('Say how\nlong.', [64, 250], 118) + sub('A timer for each visit.', [70, 506]) +
+    title('Time\ncontrol.', [64, 250], 118) + sub('A timer for each visit.', [70, 506]) +
     win([560, 84, 780, 800], { size: 14, hide: 'calm', card: 'ask', zoom: 1.45 })],
   'screenshot-3-time-is-up': [1280, 800, 'sky', () =>
     title('Get out\non time.', [64, 250], 118) + sub('It speaks up when you’re done.', [70, 506]) +
@@ -27,8 +27,8 @@ const IMAGES = {
   'screenshot-4-just-write': [1280, 800, 'ink', () =>
     title('Just\nwrite.', [64, 250], 118) + sub('Post without seeing the feed.', [70, 506]) + composer([560, 84, 780, 800])],
   'screenshot-5-you-choose': [1280, 800, 'pink', (s) =>
-    title('You pick\nwhat goes.', [64, 250], 112) + sub('On for work, off after six.', [70, 494]) +
-    picture(s.popup, [724, 84, 440])],
+    title('Fully\ncustomizable.', [64, 256], 106) + sub('On for work, off after six.', [70, 488]) +
+    picture(s.popup, [776, 84, 440])],
   'promo-small': [440, 280, 'ink', () => logo([65, -15, 310, 310])],
   'promo-marquee': [1400, 560, 'ink', () =>
     logo([20, 10, 540, 540]) + win([620, 70, 900, 560], { size: 15.5, hide: 'quiet' }) +

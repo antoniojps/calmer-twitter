@@ -34,7 +34,7 @@ const drop = (n) => END - (13.5 - n / 2) * SLOW; // one goes every half beat
 const STEPS = [
   [drop(0), 'Ads', ['ads', 'premium']],
   [drop(1), 'Grok', ['grok']],
-  [drop(2), 'Bait and AI posts', ['bait', 'alarm', 'ai']],
+  [drop(2), 'Bait and BREAKING posts', ['bait', 'alarm', 'ai']],
   [drop(3), 'News and trends', ['news', 'trends', 'suggestions', 'footer', 'chatButton']],
   [drop(4), 'Menu clutter', ['navFollow', 'navCalls', 'navStudio', 'navArticles']],
   [drop(5), 'Numbers', ['counts', 'views', 'badges']],
@@ -73,7 +73,8 @@ $('#words').innerHTML = WORDS.map(([, , text, look, size, top, o]) => {
 const posts = [...document.querySelectorAll('#mock main > .fold:not(.note)')].map((el) => el.outerHTML);
 const RINGS = [430, 760]; // how high each ring is, in the middle
 const rings = [...document.querySelectorAll('.ring')];
-for (const el of rings) el.innerHTML = RINGS.map((_, r) => posts.map((_, i) => `<div class="mock card">${posts[(i * 3 + r * 2) % posts.length]}</div>`).join('')).join('');
+// Every fourth post, so they mix, and "BREAKING" is the first to pass right in front of him.
+for (const el of rings) el.innerHTML = RINGS.map((_, r) => posts.map((_, i) => `<div class="mock card">${posts[(i * 4 + r * 2 + 5) % posts.length]}</div>`).join('')).join('');
 for (const el of document.querySelectorAll('.ring [data-part]')) el.removeAttribute('data-part');
 
 const parts = [...document.querySelectorAll('#mock [data-part]')].map((el) => {

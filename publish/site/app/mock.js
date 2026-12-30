@@ -37,10 +37,10 @@ globalThis.Xhale = globalThis.Xhale || {};
 
   const POSTS = [
     { who: 'Maya Lind', at: 'mayalind', t: '12m', c: '#c0694e', text: 'Finally fixed the squeaky door. It took four years and one drop of oil.', n: [14, 6, 312, '9.1K'] },
+    { part: 'alarm', who: 'Doom Desk', at: 'doomdesk', t: '18m', c: '#5b5f66', text: '🚨 BREAKING: Everything is slightly worse than it was ten minutes ago.', n: ['3K', '2.2K', '5K', '2.4M'] },
     { part: 'ads', who: 'VaultMaxx', at: 'vaultmaxx', t: 'Ad', c: '#111', text: 'Your savings are ASLEEP. Wake them up.', extra: '<div class="banner"><b>Earn up to 900%*</b><span>*Up to</span><i>Get started</i></div>', n: [2, 1, 9, '4.2M'] },
     { part: 'bait', note: 'Hidden: looks like engagement bait. Show it', who: 'Chad Growth', at: 'chadgrowth', t: '1h', c: '#2f6b3c', text: 'I made $48,212 in my sleep.\n\nComment “SLEEP” and I’ll DM you the playbook.', n: ['2.1K', 804, '3.3K', '1.8M'] },
     { who: 'Jonas Reed', at: 'jonasreed', t: '2h', c: '#3d6f8e', text: 'Took the long way home.', extra: `<div class="clip">${ROAD}<b></b></div>`, n: [5, 11, 428, '12K'] },
-    { part: 'alarm', who: 'Doom Desk', at: 'doomdesk', t: '2h', c: '#5b5f66', text: '🚨 BREAKING: Everything is slightly worse than it was ten minutes ago.', n: ['3K', '2.2K', '5K', '2.4M'] },
     { part: 'reposts', by: 'Tom', who: 'Hot Takes Daily', at: 'hottakes', t: '3h', c: '#b3261e', text: 'Soup is just wet salad and nobody is ready for this conversation.', n: ['4K', '1.2K', '9K', '3M'] },
     { part: 'ai', who: 'Dreamfeed', at: 'dreamfeed', t: '4h', c: '#7a3fd0', text: 'She baked this at 104 years old and nobody congratulated her.', extra: `${BLOBS}<small>Made with AI</small>`, n: [320, 91, '6K', '880K'] },
     { who: 'Ines Prado', at: 'inesprado', t: '5h', c: '#8a7a2e', text: 'My neighbour has started naming the pigeons. The big one is Kevin.', n: [21, 30, 690, '15K'] },
